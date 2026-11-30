@@ -28,7 +28,9 @@
 
     // Serializes camera changes (track creation is asynchronous)
     let videoChange = Promise.resolve()
+    let audioChange = Promise.resolve()
     let screenSharingChange = Promise.resolve()
+    let noiseSuppression = null
 
     // Remote audio track -> element playing it
     const remoteAudioElements = new Map()
@@ -38,7 +40,12 @@
     control.on('setVideoMuted', message => {
         videoChange = videoChange.then(() => setVideoMuted(message.isMuted))
     })
-    control.on('setAudioInputDevice', message => setAudioInputDevice(message.deviceId))
+    control.on('setAudioInputDevice', message => {
+        audioChange = audioChange.then(() => setAudioInputDevice(message.deviceId))
+    })
+    control.on('setNoiseSuppression', message => {
+        audioChange = audioChange.then(() => setNoiseSuppression(message.isEnabled))
+    })
     control.on('setAudioOutputDevice', message => setAudioOutputDevice(message.deviceId))
     control.on('kickParticipant', message => conference?.kickParticipant(message.participantId))
     control.on('grantModerator', message => conference?.grantOwner(message.participantId))
@@ -266,6 +273,7 @@
         if (audioTrack) {
             await conference.addTrack(audioTrack)
         }
+        reportNoiseSuppression()
 
         conference.join()
 
@@ -476,6 +484,7 @@
         try {
             const [ track ] = await JitsiMeetJS.createLocalTracks({ devices: [ 'audio' ],
                                                                     micDeviceId: deviceId })
+            await applyNoiseSuppression(track)
             if (isMuted) {
                 await track.mute()
             }
@@ -539,6 +548,43 @@
         audioTrack = track
         await conference.replaceTrack(previousTrack, track)
         await previousTrack?.dispose()
+        reportNoiseSuppression()
+    }
+
+    async function setNoiseSuppression(isEnabled) {
+        noiseSuppression = isEnabled
+        try {
+            await applyNoiseSuppression(audioTrack)
+        } catch (error) {
+            console.error('GOnnect session cannot change noise suppression:', error?.message ?? error)
+        }
+        reportNoiseSuppression()
+    }
+
+    // Reopen microphone
+    async function applyNoiseSuppression(track) {
+        if (!track || noiseSuppression === null || isNoiseSuppressionActive(track) === noiseSuppression) {
+            return
+        }
+
+        await track.applyConstraints({
+            autoGainControl: !config.disableAGC && !config.disableAP,
+            echoCancellation: !config.disableAEC && !config.disableAP,
+            noiseSuppression
+        })
+    }
+
+    function isNoiseSuppressionActive(track) {
+        return Boolean(track.getTrack().getSettings().noiseSuppression)
+    }
+
+    function reportNoiseSuppression() {
+        if (audioTrack) {
+            control.send({
+                type: 'noiseSuppressionChanged', 
+                isEnabled: isNoiseSuppressionActive(audioTrack)
+            })
+        }
     }
 
     async function setVideoMuted(isMuted) {

@@ -36,6 +36,7 @@ private:
     void handle(const JitsiSessionProtocol::LobbyWaiting &lobbyWaiting);
     void handle(const JitsiSessionProtocol::MediaConnectionChanged &mediaConnectionChanged);
     void handle(const JitsiSessionProtocol::MessageReceived &message);
+    void handle(const JitsiSessionProtocol::NoiseSuppressionChanged &noiseSuppressionChanged);
     void handle(const JitsiSessionProtocol::ParticipantMuted &participantMuted);
     void handle(const JitsiSessionProtocol::PasswordRequired &passwordRequired);
     void handle(const JitsiSessionProtocol::RoleChanged &roleChanged);

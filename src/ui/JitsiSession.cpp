@@ -106,6 +106,10 @@ JitsiSession::JitsiSession(JitsiConnector *connector, JitsiVideoBridge *bridge, 
     connect(m_connector, &JitsiConnector::executeToggleRaiseHandCommand, this, [this]() {
         sendIfJoined(JitsiSessionProtocol::setHandRaisedCommand(!m_connector->isHandRaised()));
     });
+    connect(m_connector, &JitsiConnector::executeSetNoiseSupressionCommand, this,
+            [this](bool isEnabled) {
+                sendIfJoined(JitsiSessionProtocol::setNoiseSuppressionCommand(isEnabled));
+            });
 
     connect(m_connector, &JitsiConnector::executePasswordCommand, this,
             [this](const QString &password) {
@@ -254,6 +258,13 @@ void JitsiSession::handle(const JitsiSessionProtocol::MessageReceived &message)
 {
     m_connector->addIncomingMessage(message.participantId, message.displayName, message.text,
                                     message.dateTime, false, message.isFromHistory);
+}
+
+void JitsiSession::handle(
+        const JitsiSessionProtocol::NoiseSuppressionChanged &noiseSuppressionChanged)
+{
+    qCInfo(lcJitsiSession) << "Noise suppression:" << noiseSuppressionChanged.isEnabled;
+    m_connector->setIsNoiseSuppressionEnabledInternal(noiseSuppressionChanged.isEnabled);
 }
 
 void JitsiSession::handle(const JitsiSessionProtocol::AudioMuted &audioMuted)

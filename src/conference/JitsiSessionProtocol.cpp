@@ -221,6 +221,11 @@ Event parseMediaConnectionChanged(EventFields &fields)
     return MediaConnectionChanged{ .isInterrupted = fields.requiredBool("isInterrupted"_L1) };
 }
 
+Event parseNoiseSuppressionChanged(EventFields &fields)
+{
+    return NoiseSuppressionChanged{ .isEnabled = fields.requiredBool("isEnabled"_L1) };
+}
+
 Event parseFailed(EventFields &fields)
 {
     return Failed{ .reason = fields.optionalString("reason"_L1) };
@@ -246,6 +251,7 @@ constexpr EventParser eventParsers[] = {
     { "lobbyWaiting"_L1, parseLobbyWaiting },
     { "mediaConnectionChanged"_L1, parseMediaConnectionChanged },
     { "messageReceived"_L1, parseMessageReceived },
+    { "noiseSuppressionChanged"_L1, parseNoiseSuppressionChanged },
     { "participantMuted"_L1, parseParticipantMuted },
     { "passwordRequired"_L1, parsePasswordRequired },
     { "roleChanged"_L1, parseRoleChanged },
@@ -382,4 +388,9 @@ QString JitsiSessionProtocol::setOnHoldCommand(bool isOnHold)
 QString JitsiSessionProtocol::setScreenSharingCommand(bool isSharing)
 {
     return commandMessage("setScreenSharing"_L1, { { "isSharing"_L1, isSharing } });
+}
+
+QString JitsiSessionProtocol::setNoiseSuppressionCommand(bool isEnabled)
+{
+    return commandMessage("setNoiseSuppression"_L1, { { "isEnabled"_L1, isEnabled } });
 }

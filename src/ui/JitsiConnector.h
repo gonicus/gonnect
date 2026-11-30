@@ -67,6 +67,7 @@ public:
     void setIsRoomLockedInternal(bool value);
     void setIsWaitingInLobbyInternal(bool value);
     void setIsConnectionInterruptedInternal(bool value);
+    void setIsNoiseSuppressionEnabledInternal(bool value);
     void removeKnockingParticipant(const QString &id);
 
     Q_INVOKABLE void onPasswordRequired();

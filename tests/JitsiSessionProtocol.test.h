@@ -27,6 +27,7 @@ private slots:
     void parsesLobbyEvents();
     void parsesScreenSharing();
     void parsesMediaConnectionChanged();
+    void parsesNoiseSuppressionChanged();
     void parsesFailed();
 
     void rejectsInvalidEvent_data();
@@ -45,4 +46,5 @@ private slots:
     void createsEndConferenceCommand();
     void createsOnHoldCommand();
     void createsScreenSharingCommand();
+    void createsNoiseSuppressionCommand();
 };

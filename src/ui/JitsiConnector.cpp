@@ -1037,6 +1037,14 @@ void JitsiConnector::setIsConnectionInterruptedInternal(bool value)
     }
 }
 
+void JitsiConnector::setIsNoiseSuppressionEnabledInternal(bool value)
+{
+    if (m_isNoiseSupression != value) {
+        m_isNoiseSupression = value;
+        Q_EMIT isNoiseSuppressionEnabledChanged();
+    }
+}
+
 void JitsiConnector::removeKnockingParticipant(const QString &id)
 {
     if (m_knockedIds.remove(id)) {
@@ -1906,8 +1914,8 @@ void JitsiConnector::setTileView(bool showTileView)
 void JitsiConnector::setNoiseSuppressionEnabled(bool enabled)
 {
     if (m_isNoiseSupression != enabled) {
-        Q_EMIT executeSetNoiseSupressionCommand(m_isNoiseSupression);
-        Q_EMIT isNoiseSuppressionEnabledChanged();
+        Q_EMIT executeSetNoiseSupressionCommand(enabled);
+        setIsNoiseSuppressionEnabledInternal(enabled);
     }
 }
 

@@ -281,6 +281,17 @@ void JitsiSessionProtocolTest::parsesMediaConnectionChanged()
     QVERIFY(changed->isInterrupted);
 }
 
+void JitsiSessionProtocolTest::parsesNoiseSuppressionChanged()
+{
+    const auto event = JitsiSessionProtocol::parseEvent(
+            uR"({"type":"noiseSuppressionChanged","isEnabled":true})"_s);
+
+    QVERIFY2(event.has_value(), errorText(event).constData());
+    const auto *changed = std::get_if<JitsiSessionProtocol::NoiseSuppressionChanged>(&*event);
+    QVERIFY(changed);
+    QVERIFY(changed->isEnabled);
+}
+
 void JitsiSessionProtocolTest::parsesFailed()
 {
     const auto event = JitsiSessionProtocol::parseEvent(
@@ -324,6 +335,7 @@ void JitsiSessionProtocolTest::rejectsInvalidEvent_data()
     QTest::newRow("lobby leave without id") << uR"({"type":"lobbyUserLeft"})"_s;
     QTest::newRow("screen sharing without state") << uR"({"type":"screenSharing"})"_s;
     QTest::newRow("media connection without state") << uR"({"type":"mediaConnectionChanged"})"_s;
+    QTest::newRow("noise suppression without state") << uR"({"type":"noiseSuppressionChanged"})"_s;
 }
 void JitsiSessionProtocolTest::rejectsInvalidEvent()
 {
@@ -484,6 +496,17 @@ void JitsiSessionProtocolTest::createsScreenSharingCommand()
                     .object();
     QCOMPARE(object.value("type"_L1).toString(), u"setScreenSharing"_s);
     QCOMPARE(object.value("isSharing"_L1).toBool(), true);
+}
+
+void JitsiSessionProtocolTest::createsNoiseSuppressionCommand()
+{
+    const QJsonObject object =
+            QJsonDocument::fromJson(
+                    JitsiSessionProtocol::setNoiseSuppressionCommand(false).toUtf8())
+                    .object();
+    QCOMPARE(object.value("type"_L1).toString(), u"setNoiseSuppression"_s);
+    QVERIFY(object.contains("isEnabled"_L1));
+    QCOMPARE(object.value("isEnabled"_L1).toBool(), false);
 }
 
 QTEST_GUILESS_MAIN(JitsiSessionProtocolTest)

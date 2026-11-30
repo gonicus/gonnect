@@ -75,6 +75,10 @@ struct MediaConnectionChanged
 {
     bool isInterrupted = false;
 };
+struct NoiseSuppressionChanged
+{
+    bool isEnabled = false;
+};
 struct Failed
 {
     QString reason;
@@ -157,6 +161,7 @@ using Event = std::variant<
     LobbyWaiting,
     MediaConnectionChanged,
     MessageReceived,
+    NoiseSuppressionChanged,
     ParticipantMuted,
     PasswordRequired,
     RoleChanged,
@@ -189,5 +194,6 @@ QString setVideoQualityCommand(uint maxHeight);
 QString endConferenceCommand();
 QString setOnHoldCommand(bool isOnHold);
 QString setScreenSharingCommand(bool isSharing);
+QString setNoiseSuppressionCommand(bool isEnabled);
 
 } // namespace JitsiSessionProtocol
