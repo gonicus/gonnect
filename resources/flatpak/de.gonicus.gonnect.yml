@@ -137,7 +137,7 @@ modules:
       - --enable-ext-sound
       - --with-opus
       - --enable-libwebrtc-aec3
-      - CFLAGS=-fPIC
+      - CFLAGS=-fPIC -O3 -DNDEBUG
     sources:
       - type: git
         url: https://github.com/pjsip/pjproject.git
