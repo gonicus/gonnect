@@ -66,6 +66,7 @@
     let maxVideoHeight = null  // Not selected by GOnnect yet
     let isOnHold = false
     let sentTracks = ''
+    let sentDevices = ''
     let isLeaving = false
     let isTranscriptionReported = null
 
@@ -778,11 +779,17 @@
                 label: device.label
             })
 
-            control.send({
+            const message = {
                 type: 'devices',
                 audioInputs: devices.filter(device => device.kind === 'audioinput').map(toDevice),
                 audioOutputs: devices.filter(device => device.kind === 'audiooutput').map(toDevice)
-            })
+            }
+
+            const snapshot = JSON.stringify(message)
+            if (snapshot !== sentDevices) {
+                sentDevices = snapshot
+                control.send(message)
+            }
         })
     }
 
