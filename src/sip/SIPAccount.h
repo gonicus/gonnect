@@ -71,6 +71,9 @@ public:
     quint16 oldVoiceMessages() const { return m_readVoiceMessages; }
     bool callVoiceBox();
 
+    bool isCiscoDevice() const { return !m_ciscoDeviceMac.isEmpty(); }
+    bool isCiscoRemoteCcHoldEnabled() const { return m_ciscoRemoteCcHoldEnabled; }
+
     void setAfterResume() { m_afterResume = true; }
 
     long sendMessage(const QString &recipient, const QString &message,
@@ -117,6 +120,11 @@ private:
 
     pj::PresenceStatus createPresenceStatusFromGlobal() const;
 
+    /// Cisco related methods
+    void ciscoSetup();
+    void ciscoUpdateSrtpFallback(const pjsip_msg *msg);
+    void registerCiscoSupportedCapability();
+
     static constexpr qsizetype maxBuddies = PJSUA_MAX_BUDDIES;
     QList<SIPCall *> m_calls;
 
@@ -130,6 +138,10 @@ private:
     QString m_messageAccount;
     QString m_voiceMailUri;
 
+    QString m_ciscoDeviceMac;
+    unsigned m_ciscoDeviceModel = 588;
+    bool m_ciscoSrtpFallbackEnabled = false;
+    bool m_ciscoRemoteCcHoldEnabled = false;
     bool m_isRegistered = false;
     quint64 m_registrationCount = 0;
     bool m_isInstantMessagingAllowed = false;

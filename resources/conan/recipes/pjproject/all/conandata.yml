@@ -7,3 +7,5 @@ patches:
     - patch_file: patches/03-pjsip-mwi-crash.patch
     - patch_file: patches/04-pjsua-ice-media-ioqueue.patch
     - patch_file: patches/05-cpu-flags.patch
+    - patch_file: patches/06-cisco-dlg-transport-pinning.patch
+    - patch_file: patches/07-cisco-srtp-to-rtp-fallback.patch
