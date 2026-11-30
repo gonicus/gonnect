@@ -568,7 +568,7 @@ Item {
                 // TODO: correct design
                 Label {
                     id: connectionInterruptedHint
-                    visible: confConn.isConnectinInterrupted && !confConn.isWaitingInLobby
+                    visible: confConn.isConnectionInterrupted && !confConn.isWaitingInLobby
                     text: qsTr("Connection interrupted, trying to restore...")
                     anchors {
                         top: nativeVideoLoader.top

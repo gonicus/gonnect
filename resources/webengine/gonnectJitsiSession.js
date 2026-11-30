@@ -75,6 +75,12 @@
 
         const events = JitsiMeetJS.events.connection
         connection.addEventListener(events.CONNECTION_ESTABLISHED, () => {
+            // Resumed conference
+            if (conference) {
+                console.info('GOnnect session connection resumed')
+                return
+            }
+
             joinConference().catch(error => {
                 console.error('GOnnect session join error:', error?.stack ?? error)
                 fail('conference.setupFailed')
