@@ -613,8 +613,12 @@ qt_add_qml_module(gonnect
         sip/SIPAudioDevice.cpp
         sip/SIPBuddy.h
         sip/SIPBuddy.cpp
+        sip/SIPCallInfo.h
+        sip/SIPCallInfo.cpp
         sip/SIPCallRoutingHop.h
         sip/SIPCallRoutingHop.cpp
+        sip/SIPRemotePartyId.h
+        sip/SIPRemotePartyId.cpp
         sip/SIPCall.h
         sip/SIPCall.cpp
         sip/SIPCallManager.h

@@ -149,6 +149,10 @@ modules:
       - type: patch
         path: patches/pjproject-site-config.patch
       - type: patch
+        path: patches/pjproject-cisco-dlg-transport-pinning.patch
+      - type: patch
+        path: patches/pjproject-cisco-srtp-to-rtp-fallback.patch
+      - type: patch
         path: patches/pjsip-mwi-crash.patch
       - type: patch
         path: patches/pjsip-ice-media-ioqueue.patch
