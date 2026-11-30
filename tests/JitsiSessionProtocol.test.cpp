@@ -337,6 +337,8 @@ void JitsiSessionProtocolTest::rejectsInvalidEvent_data()
 
     QTest::newRow("no JSON") << u"joined"_s;
     QTest::newRow("unknown type") << uR"({"type":"dance"})"_s;
+    QTest::newRow("JSON array") << uR"([{"type":"userLeft","participantId":"abcd"}])"_s;
+    QTest::newRow("no type") << uR"({"participantId":"abcd"})"_s;
     QTest::newRow("joined without id") << uR"({"type":"joined","role":"moderator"})"_s;
     QTest::newRow("role change without id") << uR"({"type":"roleChanged","role":"moderator"})"_s;
     QTest::newRow("user join without id") << uR"({"type":"userJoined","displayName":"Alice"})"_s;
@@ -345,7 +347,12 @@ void JitsiSessionProtocolTest::rejectsInvalidEvent_data()
             << uR"({"type":"displayNameChanged","displayName":"Bob"})"_s;
     QTest::newRow("participant mute incomplete")
             << uR"({"type":"participantMuted","participantId":"abcd","isAudioMuted":true})"_s;
+    QTest::newRow("participant mute without id")
+            << uR"({"type":"participantMuted","isAudioMuted":true,"isVideoMuted":false})"_s;
+    QTest::newRow("participant mute without audio state")
+            << uR"({"type":"participantMuted","participantId":"abcd","isVideoMuted":false})"_s;
     QTest::newRow("hand without timestamp") << uR"({"type":"handRaised","participantId":"abcd"})"_s;
+    QTest::newRow("hand without id") << uR"({"type":"handRaised","timestamp":0})"_s;
     QTest::newRow("speaker without id") << uR"({"type":"dominantSpeaker"})"_s;
     QTest::newRow("message without id")
             << uR"({"type":"messageReceived","text":"Hi","timestamp":1,"isFromHistory":false})"_s;
@@ -354,6 +361,7 @@ void JitsiSessionProtocolTest::rejectsInvalidEvent_data()
     QTest::newRow("message without timestamp")
             << uR"({"type":"messageReceived","participantId":"abcd","text":"Hi","isFromHistory":false})"_s;
     QTest::newRow("audio mute without state") << uR"({"type":"audioMuted"})"_s;
+    QTest::newRow("hand without id") << uR"({"type":"handRaised","timestamp":0})"_s;
     QTest::newRow("message without history flag")
             << uR"({"type":"messageReceived","participantId":"abcd","text":"Hi","timestamp":1})"_s;
     QTest::newRow("room lock without state") << uR"({"type":"roomLockChanged"})"_s;
@@ -369,6 +377,12 @@ void JitsiSessionProtocolTest::rejectsInvalidEvent_data()
             << uR"({"type":"transcriptionReceived","text":"Hallo","isFinal":true})"_s;
     QTest::newRow("transcription chunk without text")
             << uR"({"type":"transcriptionReceived","messageId":"m1","isFinal":true})"_s;
+    QTest::newRow("transcription chunk without final flag")
+            << uR"({"type":"transcriptionReceived","messageId":"m1","text":"Hallo"})"_s;
+    QTest::newRow("empty required string") << uR"({"type":"userLeft","participantId":""})"_s;
+    QTest::newRow("string instead of bool") << uR"({"type":"videoMuted","isMuted":"true"})"_s;
+    QTest::newRow("string instead of number")
+            << uR"({"type":"handRaised","participantId":"abcd","timestamp":"0"})"_s;
 }
 void JitsiSessionProtocolTest::rejectsInvalidEvent()
 {
