@@ -69,7 +69,6 @@ static int runApplication(int &argc, char *argv[])
     const QStringList fontPaths = { ":/font/NotoColorEmoji-Regular.ttf" };
 
     for (const QString &fontPath : fontPaths) {
-
         QFileInfo fontFileInfo(fontPath);
         fontFileInfo.makeAbsolute();
         qInfo().noquote().nospace()
@@ -113,12 +112,14 @@ static int runApplication(int &argc, char *argv[])
     return app.exec();
 }
 
-static void restartApplication(std::vector<std::string> arguments)
+static bool restartApplication(std::vector<std::string> arguments)
 {
 #ifdef Q_OS_LINUX
     // Replace the process image instead of spawning a child process. This keeps the PID that
     // bwrap watches alive, so the Flatpak sandbox is not torn down together with the old process.
     std::vector<char *> execArguments;
+    execArguments.reserve(arguments.size() + 1);
+
     for (auto &argument : arguments) {
         execArguments.push_back(argument.data());
     }
@@ -129,8 +130,24 @@ static void restartApplication(std::vector<std::string> arguments)
 
     ::execv("/proc/self/exe", execArguments.data());
     qCritical() << "Restart failed:" << std::strerror(errno);
+    return false;
 #else
-    QProcess::startDetached(QString::fromLocal8Bit(arguments.front()));
+    QProcess process;
+    process.setProgram(QCoreApplication::applicationFilePath());
+
+    QStringList args;
+    for (size_t i = 1; i < arguments.size(); ++i) {
+        args << QString::fromLocal8Bit(arguments[i].data());
+    }
+    process.setArguments(args);
+
+    qint64 pid = 0;
+    bool ok = process.startDetached(&pid);
+    if (!ok) {
+        qWarning() << "Restart failed:" << process.error() << process.errorString();
+    }
+
+    return ok;
 #endif
 }
 
@@ -205,8 +222,8 @@ int main(int argc, char *argv[])
     }
 
     int exitCode = runApplication(argc, argv);
-    if (exitCode == RESTART_CODE) {
-        restartApplication(originalArguments);
+    if (exitCode == RESTART_CODE && !restartApplication(originalArguments)) {
+        return -1;
     }
 
     return exitCode;
