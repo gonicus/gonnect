@@ -1603,7 +1603,11 @@ bool JitsiConnector::hasCapability(const Capability capabilityToCheck) const
         Capability::Transcription, Capability::VirtualBackground, Capability::Whiteboard,
     };
 
-    if (m_isNativeVideoEnabled && webUiCapabilities.contains(capabilityToCheck)) {
+    const bool isProvidedBySessionPage =
+            m_isLibJitsiMeetEnabled && capabilityToCheck == Capability::Transcription;
+
+    if (m_isNativeVideoEnabled && !isProvidedBySessionPage
+        && webUiCapabilities.contains(capabilityToCheck)) {
         return false;
     }
 

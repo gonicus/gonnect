@@ -28,6 +28,8 @@ private slots:
     void parsesScreenSharing();
     void parsesMediaConnectionChanged();
     void parsesNoiseSuppressionChanged();
+    void parsesTranscriptionChanged();
+    void parsesTranscriptionReceived();
     void parsesFailed();
 
     void rejectsInvalidEvent_data();
@@ -47,4 +49,5 @@ private slots:
     void createsOnHoldCommand();
     void createsScreenSharingCommand();
     void createsNoiseSuppressionCommand();
+    void createsTranscriptionCommand();
 };

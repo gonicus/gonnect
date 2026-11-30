@@ -14,6 +14,9 @@
     const control = createControl()
 
     const cameraDeviceId = 'gonnect-camera'  // As in gonnectCamera.js
+    const transcriberId = 'transcriber'
+    const transcriberDialNumber = 'jitsi_meet_transcribe'
+    const recordingMetadataKey = 'recording'  // RECORDING_METADATA_ID in jitsi-meet
 
     let connection = null
     let conference = null
@@ -25,6 +28,7 @@
     let isOnHold = false
     let sentTracks = ''
     let isLeaving = false
+    let isTranscriptionReported = null
 
     // Serializes camera changes (track creation is asynchronous)
     let videoChange = Promise.resolve()
@@ -45,6 +49,9 @@
     })
     control.on('setNoiseSuppression', message => {
         audioChange = audioChange.then(() => setNoiseSuppression(message.isEnabled))
+    })
+    control.on('setTranscriptionRequested', message => {
+        setTranscriptionRequested(message.isRequested)
     })
     control.on('setAudioOutputDevice', message => setAudioOutputDevice(message.deviceId))
     control.on('kickParticipant', message => conference?.kickParticipant(message.participantId))
@@ -124,6 +131,7 @@
                 role: conference.getRole()
             })
             reportAudioMuted()
+            reportTranscription()
         })
 
         conference.on(events.USER_ROLE_CHANGED, (participantId, role) => {
@@ -179,7 +187,18 @@
 
                 setHandRaised(false)
             }
+
+            if (participant?.isHidden()) {
+                reportTranscriptionResult(data)
+            }
         })
+        conference.on(events.NON_PARTICIPANT_MESSAGE_RECEIVED, (id, data) => {
+            if (id === transcriberId) {
+                reportTranscriptionResult(data)
+            }
+        })
+        conference.on(events.TRANSCRIPTION_STATUS_CHANGED, reportTranscription)
+        conference.on(events.METADATA_UPDATED, reportTranscription)
 
         conference.on(events.DOMINANT_SPEAKER_CHANGED, participantId => {
             control.send({ type: 'dominantSpeaker', participantId })
@@ -280,6 +299,69 @@
         reportDevices()
         JitsiMeetJS.mediaDevices.addEventListener(
             JitsiMeetJS.events.mediaDevices.DEVICE_LIST_CHANGED, reportDevices)
+    }
+
+    function setTranscriptionRequested(isRequested) {
+        if (!conference) {
+            return
+        }
+
+        conference.setLocalParticipantProperty('requestingTranscription', isRequested)
+
+        const metadataHandler = conference.getMetadataHandler()
+        if (metadataHandler.getMetadata()?.asyncTranscription) {
+            metadataHandler.setMetadata(recordingMetadataKey, isRequested
+                                                              ? { isTranscribingEnabled: true }
+                                                              : { isRecordingRequested: false, isTranscribingEnabled: false })
+            return
+        }
+
+        if (isRequested && !isTranscriptionOn(conference.getTranscriptionStatus())) {
+            Promise.resolve(conference.dial(transcriberDialNumber)).catch(error => {
+                console.error('GOnnect session cannot invite transcriber:',
+                    error?.outerHTML ?? error?.message ?? error)
+            })
+        }
+    }
+
+    function isTranscriptionOn(status) {
+        return String(status).toLowerCase() === 'on'
+    }
+
+    function isTranscriptionActive() {
+        const metadata = conference.getMetadataHandler().getMetadata()
+
+        return isTranscriptionOn(conference.getTranscriptionStatus()) || Boolean(metadata?.[recordingMetadataKey]?.isTranscribingEnabled)
+    }
+
+    function reportTranscription() {
+        const isActive = isTranscriptionActive()
+        if (isActive === isTranscriptionReported) {
+            return
+        }
+
+        isTranscriptionReported = isActive
+        control.send({
+            type: 'transcriptionChanged',
+            isActive
+        })
+    }
+
+    function reportTranscriptionResult(json) {
+        const text = json?.transcript?.[0]?.text
+        if (json?.type !== 'transcription-result' || !json.message_id || !text) {
+            return
+        }
+
+        control.send({
+            type: 'transcriptionReceived',
+            messageId: json.message_id,
+            participantId: json.participant?.id ?? '',
+            displayName: json.participant?.name ?? '',
+            language: json.language ?? '',
+            text,
+            isFinal: !json.is_interim
+        })
     }
 
     function conferenceOptions() {

@@ -106,10 +106,16 @@ JitsiSession::JitsiSession(JitsiConnector *connector, JitsiVideoBridge *bridge, 
     connect(m_connector, &JitsiConnector::executeToggleRaiseHandCommand, this, [this]() {
         sendIfJoined(JitsiSessionProtocol::setHandRaisedCommand(!m_connector->isHandRaised()));
     });
+
     connect(m_connector, &JitsiConnector::executeSetNoiseSupressionCommand, this,
             [this](bool isEnabled) {
                 sendIfJoined(JitsiSessionProtocol::setNoiseSuppressionCommand(isEnabled));
             });
+
+    connect(m_connector, &JitsiConnector::executeToggleSubtitlesCommand, this, [this]() {
+        sendIfJoined(JitsiSessionProtocol::setTranscriptionRequestedCommand(
+                !m_connector->isTranscriptionActive()));
+    });
 
     connect(m_connector, &JitsiConnector::executePasswordCommand, this,
             [this](const QString &password) {
@@ -303,6 +309,22 @@ void JitsiSession::handle(const JitsiSessionProtocol::ScreenSharing &screenShari
 {
     qCInfo(lcJitsiSession) << "Sharing screen:" << screenSharing.isSharing;
     m_connector->setIsSharingScreenInternal(screenSharing.isSharing);
+}
+
+void JitsiSession::handle(const JitsiSessionProtocol::TranscriptionChanged &transcriptionChanged)
+{
+    qCInfo(lcJitsiSession) << "Transcription active:" << transcriptionChanged.isActive;
+    m_connector->setTranscriptionActive(transcriptionChanged.isActive);
+}
+
+void JitsiSession::handle(const JitsiSessionProtocol::TranscriptionReceived &transcription)
+{
+    const QString finalText = transcription.isFinal ? transcription.text : QString();
+    const QString pendingText = transcription.isFinal ? QString() : transcription.text;
+
+    m_connector->addTranscriptionChunk(transcription.messageId, transcription.participantId,
+                                       transcription.displayName, QString(), transcription.language,
+                                       finalText, pendingText, QString());
 }
 
 void JitsiSession::handle(const JitsiSessionProtocol::LobbyWaiting &)

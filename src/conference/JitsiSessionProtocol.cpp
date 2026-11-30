@@ -226,6 +226,21 @@ Event parseNoiseSuppressionChanged(EventFields &fields)
     return NoiseSuppressionChanged{ .isEnabled = fields.requiredBool("isEnabled"_L1) };
 }
 
+Event parseTranscriptionChanged(EventFields &fields)
+{
+    return TranscriptionChanged{ .isActive = fields.requiredBool("isActive"_L1) };
+}
+
+Event parseTranscriptionReceived(EventFields &fields)
+{
+    return TranscriptionReceived{ .messageId = fields.requiredString("messageId"_L1),
+                                  .participantId = fields.optionalString("participantId"_L1),
+                                  .displayName = fields.optionalString("displayName"_L1),
+                                  .language = fields.optionalString("language"_L1),
+                                  .text = fields.requiredString("text"_L1),
+                                  .isFinal = fields.requiredBool("isFinal"_L1) };
+}
+
 Event parseFailed(EventFields &fields)
 {
     return Failed{ .reason = fields.optionalString("reason"_L1) };
@@ -257,6 +272,8 @@ constexpr EventParser eventParsers[] = {
     { "roleChanged"_L1, parseRoleChanged },
     { "roomLockChanged"_L1, parseRoomLockChanged },
     { "screenSharing"_L1, parseScreenSharing },
+    { "transcriptionChanged"_L1, parseTranscriptionChanged },
+    { "transcriptionReceived"_L1, parseTranscriptionReceived },
     { "userJoined"_L1, parseUserJoined },
     { "userLeft"_L1, parseUserLeft },
     { "videoMuted"_L1, parseVideoMuted },
@@ -393,4 +410,9 @@ QString JitsiSessionProtocol::setScreenSharingCommand(bool isSharing)
 QString JitsiSessionProtocol::setNoiseSuppressionCommand(bool isEnabled)
 {
     return commandMessage("setNoiseSuppression"_L1, { { "isEnabled"_L1, isEnabled } });
+}
+
+QString JitsiSessionProtocol::setTranscriptionRequestedCommand(bool isRequested)
+{
+    return commandMessage("setTranscriptionRequested"_L1, { { "isRequested"_L1, isRequested } });
 }

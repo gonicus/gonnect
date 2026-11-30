@@ -79,6 +79,19 @@ struct NoiseSuppressionChanged
 {
     bool isEnabled = false;
 };
+struct TranscriptionChanged
+{
+    bool isActive = false;
+};
+struct TranscriptionReceived
+{
+    QString messageId;
+    QString participantId;
+    QString displayName;
+    QString language;
+    QString text;
+    bool isFinal = false;
+};
 struct Failed
 {
     QString reason;
@@ -167,6 +180,8 @@ using Event = std::variant<
     RoleChanged,
     RoomLockChanged,
     ScreenSharing,
+    TranscriptionChanged,
+    TranscriptionReceived,
     UserJoined,
     UserLeft,
     VideoMuted
@@ -195,5 +210,6 @@ QString endConferenceCommand();
 QString setOnHoldCommand(bool isOnHold);
 QString setScreenSharingCommand(bool isSharing);
 QString setNoiseSuppressionCommand(bool isEnabled);
+QString setTranscriptionRequestedCommand(bool isRequested);
 
 } // namespace JitsiSessionProtocol

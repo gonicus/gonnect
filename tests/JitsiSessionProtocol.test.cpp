@@ -292,6 +292,34 @@ void JitsiSessionProtocolTest::parsesNoiseSuppressionChanged()
     QVERIFY(changed->isEnabled);
 }
 
+void JitsiSessionProtocolTest::parsesTranscriptionChanged()
+{
+    const auto event = JitsiSessionProtocol::parseEvent(
+            uR"({"type":"transcriptionChanged","isActive":true})"_s);
+
+    QVERIFY2(event.has_value(), errorText(event).constData());
+    const auto *changed = std::get_if<JitsiSessionProtocol::TranscriptionChanged>(&*event);
+    QVERIFY(changed);
+    QVERIFY(changed->isActive);
+}
+
+void JitsiSessionProtocolTest::parsesTranscriptionReceived()
+{
+    const auto event = JitsiSessionProtocol::parseEvent(
+            uR"({"type":"transcriptionReceived","messageId":"m1","participantId":"abcd",)"
+            uR"("displayName":"Alice","language":"de","text":"Hallo","isFinal":false})"_s);
+
+    QVERIFY2(event.has_value(), errorText(event).constData());
+    const auto *received = std::get_if<JitsiSessionProtocol::TranscriptionReceived>(&*event);
+    QVERIFY(received);
+    QCOMPARE(received->messageId, u"m1"_s);
+    QCOMPARE(received->participantId, u"abcd"_s);
+    QCOMPARE(received->displayName, u"Alice"_s);
+    QCOMPARE(received->language, u"de"_s);
+    QCOMPARE(received->text, u"Hallo"_s);
+    QVERIFY(!received->isFinal);
+}
+
 void JitsiSessionProtocolTest::parsesFailed()
 {
     const auto event = JitsiSessionProtocol::parseEvent(
@@ -336,6 +364,11 @@ void JitsiSessionProtocolTest::rejectsInvalidEvent_data()
     QTest::newRow("screen sharing without state") << uR"({"type":"screenSharing"})"_s;
     QTest::newRow("media connection without state") << uR"({"type":"mediaConnectionChanged"})"_s;
     QTest::newRow("noise suppression without state") << uR"({"type":"noiseSuppressionChanged"})"_s;
+    QTest::newRow("transcription without state") << uR"({"type":"transcriptionChanged"})"_s;
+    QTest::newRow("transcription chunk without message id")
+            << uR"({"type":"transcriptionReceived","text":"Hallo","isFinal":true})"_s;
+    QTest::newRow("transcription chunk without text")
+            << uR"({"type":"transcriptionReceived","messageId":"m1","isFinal":true})"_s;
 }
 void JitsiSessionProtocolTest::rejectsInvalidEvent()
 {
@@ -507,6 +540,16 @@ void JitsiSessionProtocolTest::createsNoiseSuppressionCommand()
     QCOMPARE(object.value("type"_L1).toString(), u"setNoiseSuppression"_s);
     QVERIFY(object.contains("isEnabled"_L1));
     QCOMPARE(object.value("isEnabled"_L1).toBool(), false);
+}
+
+void JitsiSessionProtocolTest::createsTranscriptionCommand()
+{
+    const QJsonObject object =
+            QJsonDocument::fromJson(
+                    JitsiSessionProtocol::setTranscriptionRequestedCommand(true).toUtf8())
+                    .object();
+    QCOMPARE(object.value("type"_L1).toString(), u"setTranscriptionRequested"_s);
+    QCOMPARE(object.value("isRequested"_L1).toBool(), true);
 }
 
 QTEST_GUILESS_MAIN(JitsiSessionProtocolTest)

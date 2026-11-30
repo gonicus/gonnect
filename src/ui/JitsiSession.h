@@ -42,6 +42,8 @@ private:
     void handle(const JitsiSessionProtocol::RoleChanged &roleChanged);
     void handle(const JitsiSessionProtocol::RoomLockChanged &roomLockChanged);
     void handle(const JitsiSessionProtocol::ScreenSharing &screenSharing);
+    void handle(const JitsiSessionProtocol::TranscriptionChanged &transcriptionChanged);
+    void handle(const JitsiSessionProtocol::TranscriptionReceived &transcriptionReceived);
     void handle(const JitsiSessionProtocol::UserJoined &userJoined);
     void handle(const JitsiSessionProtocol::UserLeft &userLeft);
     void handle(const JitsiSessionProtocol::VideoMuted &videoMuted);
