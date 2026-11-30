@@ -18,6 +18,45 @@
     const transcriberDialNumber = 'jitsi_meet_transcribe'
     const recordingMetadataKey = 'recording'  // RECORDING_METADATA_ID in jitsi-meet
 
+    // Check symbols of lib-jitsi-meet
+    const requiredLibraryApi = [
+        'init',
+        'setLogLevel',
+        'logLevels.WARN',
+        'createLocalTracks',
+        'mediaDevices.enumerateDevices',
+        'mediaDevices.setAudioOutputDevice',
+        'mediaDevices.addEventListener',
+        'events.mediaDevices.DEVICE_LIST_CHANGED',
+        'errors.conference.PASSWORD_REQUIRED',
+        'errors.conference.MEMBERS_ONLY_ERROR',
+        ...['addEventListener', 'connect', 'disconnect', 'initJitsiConference']
+            .map(name => `JitsiConnection.prototype.${name}`),
+        ...['CONNECTION_ESTABLISHED', 'CONNECTION_FAILED', 'CONNECTION_DISCONNECTED']
+            .map(name => `events.connection.${name}`),
+        ...['CONFERENCE_JOINED', 'CONFERENCE_FAILED', 'KICKED', 'CONNECTION_INTERRUPTED',
+            'CONNECTION_RESTORED', 'USER_JOINED', 'USER_LEFT', 'USER_ROLE_CHANGED',
+            'DISPLAY_NAME_CHANGED', 'PARTICIPANT_PROPERTY_CHANGED', 'PARTICIPANT_SOURCE_UPDATED',
+            'DOMINANT_SPEAKER_CHANGED', 'ENDPOINT_MESSAGE_RECEIVED',
+            'NON_PARTICIPANT_MESSAGE_RECEIVED', 'MESSAGE_RECEIVED', 'PRIVATE_MESSAGE_RECEIVED',
+            'TRANSCRIPTION_STATUS_CHANGED', 'METADATA_UPDATED', 'LOCK_STATE_CHANGED',
+            'MEMBERS_ONLY_CHANGED', 'LOBBY_USER_JOINED', 'LOBBY_USER_LEFT', 'TRACK_ADDED',
+            'TRACK_REMOVED', 'TRACK_MUTE_CHANGED']
+            .map(name => `events.conference.${name}`),
+        ...['TRACK_MUTE_CHANGED', 'TRACK_VIDEOTYPE_CHANGED', 'TRACK_OWNER_SET',
+            'LOCAL_TRACK_STOPPED']
+            .map(name => `events.track.${name}`)
+    ]
+    const requiredConferenceMethods = [
+        'on', 'join', 'leave', 'end', 'myUserId', 'getRole', 'isModerator', 'getParticipants',
+        'getParticipantById', 'setDisplayName', 'setLocalParticipantProperty', 'addTrack',
+        'removeTrack', 'replaceTrack', 'setReceiverConstraints', 'setSenderVideoConstraint',
+        'sendTextMessage', 'muteParticipant', 'kickParticipant', 'grantOwner', 'lock', 'unlock',
+        'joinLobby', 'enableLobby', 'disableLobby', 'lobbyApproveAccess', 'lobbyDenyAccess',
+        'getTranscriptionStatus', 'getMetadataHandler', 'dial'
+    ]
+
+
     let connection = null
     let conference = null
     let audioTrack = null
@@ -77,6 +116,12 @@
         return
     }
 
+    const missingApi = missingLibraryApi()
+    if (missingApi.length > 0) {
+        failIncompatible(missingApi)
+        return
+    }
+
     connect()
 
     function connect() {
@@ -121,6 +166,13 @@
 
     async function joinConference() {
         conference = connection.initJitsiConference(roomName, conferenceOptions())
+
+        const missingMethods = requiredConferenceMethods.filter(name => typeof conference[name] !== 'function')
+        if (missingMethods.length > 0) {
+            failIncompatible(missingMethods.map(name => `JitsiConference.${name}`))
+            return
+        }
+
         applyReceiverConstraints()
 
         const events = JitsiMeetJS.events.conference
@@ -827,6 +879,23 @@
         await videoTrack?.dispose()
         await desktopTrack?.dispose()
         connection?.disconnect()
+    }
+
+    function missingLibraryApi() {
+        const missing = requiredLibraryApi.filter(path => {
+            const value = path.split('.').reduce((object, key) => object?.[key], JitsiMeetJS)
+            return value === undefined
+        })
+
+        if (!config.websocket && !config.bosh) {
+            missing.push('config.websocket or config.bosh')
+        }
+        return missing
+    }
+
+    function failIncompatible(missing) {
+        console.error('GOnnect session misses lib-jitsi-meet API:', missing.join(', '))
+        fail('libraryIncompatible')
     }
 
     function fail(reason) {

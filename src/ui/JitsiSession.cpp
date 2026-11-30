@@ -178,6 +178,10 @@ QString JitsiSession::failureMessage(const QString &reason) const
     if (reason == "libraryNotLoaded"_L1) {
         return tr("The conference software could not be loaded from the server.");
     }
+    if (reason == "libraryIncompatible"_L1) {
+        return tr("The conference software on the server is incompatible with this version of "
+                  "GOnnect.");
+    }
     return tr("Conference failed: %1").arg(reason);
 }
 
