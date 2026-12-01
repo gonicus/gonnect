@@ -85,9 +85,11 @@ Menu {
     MenuSeparator {}
 
     HideableMenuItem {
-        text: qsTr("Toggle subtitles")
-        visible: control.iConferenceConnector.hasCapability(IConferenceConnector.Capability.Subtitles)
-        icon.source: control.iConferenceConnector.isSubtitlesEnabled ? Icons.checkbox : Icons.addSubtitle
+        text: control.iConferenceConnector.isTranscriptionActive ? qsTr("Disable transcription") : qsTr("Enable transcription")
+        visible: control.iConferenceConnector.ownRole === ConferenceUser.Role.Moderator
+                 && control.iConferenceConnector.hasCapability(IConferenceConnector.Capability.Transcription)
+                 && control.iConferenceConnector.hasTranscription
+        icon.source: control.iConferenceConnector.isTranscriptionActive ? Icons.waveformOff : Icons.waveform
         onClicked: () => control.iConferenceConnector.setSubtitlesEnabled(!control.iConferenceConnector.isSubtitlesEnabled)
     }
 
@@ -105,6 +107,14 @@ Menu {
         text: qsTr("Set room password...")
         icon.source: Icons.documentEncrypted
         onClicked: () => control.openSetPasswordDialog()
+    }
+
+    HideableMenuItem {
+        visible: control.iConferenceConnector.ownRole === ConferenceUser.Role.Moderator
+                 && control.iConferenceConnector.hasCapability(IConferenceConnector.Capability.Lobby)
+        text: control.iConferenceConnector.isLobbyEnabled ? qsTr("Disable lobby") : qsTr("Enable lobby")
+        icon.source: control.iConferenceConnector.isLobbyEnabled ? Icons.securityLow : Icons.securityHigh
+        onClicked: () => control.iConferenceConnector.setLobbyEnabled(!control.iConferenceConnector.isLobbyEnabled)
     }
 
     HideableMenuItem {

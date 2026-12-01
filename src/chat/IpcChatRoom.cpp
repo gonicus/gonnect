@@ -17,7 +17,6 @@
 #include <QLoggingCategory>
 #include <QFutureWatcher>
 #include <QtConcurrent>
-#include <QUuid>
 
 Q_LOGGING_CATEGORY(lcIpcChatRoom, "gonnect.app.chat.IpcChatRoom")
 
@@ -105,6 +104,16 @@ QList<ChatMessage *> IpcChatRoom::chatMessages() const
     return m_mainMessageContainer.chatMessages();
 }
 
+qsizetype IpcChatRoom::chatMessageCount() const
+{
+    return m_mainMessageContainer.count();
+}
+
+ChatMessage *IpcChatRoom::messageByIndex(qsizetype index) const
+{
+    return m_mainMessageContainer.at(index);
+}
+
 ChatMessage *IpcChatRoom::messageById(const QString &id) const
 {
     if (id.isEmpty()) {
@@ -154,7 +163,7 @@ qsizetype IpcChatRoom::indexOfPinnedChatMessage(ChatMessage *message) const
 
 void IpcChatRoom::ensureMessageLoaded(const QString &id)
 {
-    if (id.isEmpty() || m_mainMessageContainer.contains(id)
+    if (id.isEmpty() || ChatMessage::isTemporaryEventId(id) || m_mainMessageContainer.contains(id)
         || m_loadRequestedMessageIds.contains(id)) {
         return;
     }
@@ -228,7 +237,7 @@ void IpcChatRoom::sendFile(const QString &filePath, const QString &threadId)
     }
 
     // Create pending/optimistic message for immediate display
-    const auto tempEventId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    const auto tempEventId = ChatMessage::createTemporaryEventId();
     const auto ownUserId = dispatcher->ownUserId();
     QString nickName = ownUserId;
     if (const auto *ownUser = dispatcher->userById(ownUserId)) {
@@ -318,7 +327,7 @@ void IpcChatRoom::addExistingMessage(ChatMessage *message, bool isUnread, bool i
 {
     Q_CHECK_PTR(message);
 
-    if (m_mainMessageContainer.contains(message)) {
+    if (m_mainMessageContainer.indexOf(message) >= 0) {
         return;
     }
 
@@ -423,7 +432,7 @@ void IpcChatRoom::updateMessageEventId(const QString &oldEventId, const QString 
             for (const auto &childEventId : value) {
                 if (auto *childMessage = m_mainMessageContainer.messageById(childEventId)) {
                     if (childMessage->threadId() == oldEventId) {
-                        childMessage->setEventId(newEventId);
+                        childMessage->setThreadId(newEventId);
                         Q_EMIT chatMessageThreadIdChanged(indexOfMessage(childMessage),
                                                           childMessage);
                     }
@@ -537,13 +546,16 @@ void IpcChatRoom::requestSetConferenceUrl(const QString &url)
     ipcDispatcher()->setConferenceUrl(id(), url);
 }
 
-void IpcChatRoom::loadMessages(const QString &threadId)
+void IpcChatRoom::loadMessages(const QString &threadId, const QString &beforeMessageId,
+                               quint32 limit)
 {
     if (isLoadingMessageHistory() || isCompletelyLoaded(threadId)) {
         return;
     }
 
-    ipcDispatcher()->loadMessages(this, IChatProvider::defaultMessageLimit, threadId);
+    const auto anchor =
+            ChatMessage::isTemporaryEventId(beforeMessageId) ? QString() : beforeMessageId;
+    ipcDispatcher()->loadMessages(this, limit, threadId, anchor);
 
     if (!m_isInitiallyLoaded) {
         m_isInitiallyLoaded = true;

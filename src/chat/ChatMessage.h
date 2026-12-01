@@ -19,10 +19,12 @@ class ChatMessage : public QObject
 
     Q_PROPERTY(QString eventId READ eventId NOTIFY eventIdChanged FINAL)
     Q_PROPERTY(QString nickName READ nickName CONSTANT FINAL)
+    Q_PROPERTY(QDateTime timestamp READ timestamp CONSTANT FINAL)
     Q_PROPERTY(bool isStateUpdate READ isStateUpdate CONSTANT FINAL)
     Q_PROPERTY(ChatMessageContentUserStateChange::State state READ state CONSTANT FINAL)
     Q_PROPERTY(QString affectedUserId READ affectedUserId CONSTANT FINAL)
     Q_PROPERTY(QObject *content READ content NOTIFY contentChanged FINAL)
+    Q_PROPERTY(QString threadId READ threadId NOTIFY threadIdChanged FINAL)
 
 public:
     enum class Flag {
@@ -35,11 +37,16 @@ public:
         Pending = 1 << 5,
         Failed = 1 << 6,
         ThreadRoot = 1 << 7,
-        Edited = 1 << 8
+        Edited = 1 << 8,
+        Transcription = 1 << 9,
     };
     Q_ENUM(Flag)
     Q_DECLARE_FLAGS(Flags, Flag)
     Q_FLAG(Flags)
+
+    // Temporary event ids: ids for optimistic messages no yet confirmed by chat provider
+    static QString createTemporaryEventId();
+    static bool isTemporaryEventId(const QString &eventId);
 
     explicit ChatMessage(const QString &eventId, const QString &fromId, const QString &nickName,
                          QObject *content, const QDateTime &timestamp, IChatRoom *chatRoom,
@@ -71,10 +78,6 @@ public:
 
     void setFlags(Flags flags) { m_flags = flags; }
 
-    /// Update (add, remove or change count) of a reaction (e.g. an emoji). An empty set will remove
-    /// the reaction.
-    void updateReaction(const QString &reaction, const QSet<ChatUser *> users);
-
     /// Add the reaction for the given user. If it already has the reaction, it does nothing.
     void addReaction(const QString &reaction, ChatUser *user);
 
@@ -84,6 +87,7 @@ public:
 
     /// Current reactions to this message, ordered by their individual count, descending.
     QList<const ChatMessageReaction *> reactions() const;
+    const ChatMessageReaction *reactionObject(const QString &reaction) const;
 
     /// List of users that have been mentioned in the message.
     QSet<ChatUser *> mentionedUsers() const;
@@ -112,6 +116,7 @@ Q_SIGNALS:
     void contentChanged();
     void eventIdChanged();
     void timestampChanged();
+    void threadIdChanged();
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(ChatMessage::Flags)

@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <strong>Telephony · Video conferencing · Chat</strong>
+</p>
+
+<p align="center">
   <a href="https://docs.gonicus.de/gonnect">Documentation</a> |
   <a href="https://github.com/gonicus/gonnect/issues">Issues</a> |
   <a href="https://flathub.org/apps/de.gonicus.gonnect">Install</a>
@@ -11,37 +15,60 @@
 ---
 [![GOnnect workflow](https://github.com/gonicus/gonnect/actions/workflows/gonnect.yml/badge.svg)](https://github.com/gonicus/gonnect/actions/workflows/gonnect.yml) [![Flathub Version](https://img.shields.io/flathub/v/de.gonicus.gonnect)](https://flathub.org/apps/de.gonicus.gonnect) [![Translations](https://hosted.weblate.org/widget/gonnect/svg-badge.svg)](https://hosted.weblate.org/engage/gonnect/)
 
+> **Note:** Development of _GOnnect_ takes place on [GitHub](https://github.com/gonicus/gonnect).
+> Copies of this repository on other platforms are mirrors and show the same README.
+> Please open issues and pull requests on GitHub.
+
 # Overview
 
-_GOnnect_ is a simple, easy to use UC client, designed for
+_GOnnect_ is a simple, easy to use UC client that brings telephony (SIP),
+video conferencing (Jitsi Meet) and chat (Matrix) together. It is designed for
 Linux / _Flatpak_ based installations and Microsoft Windows.
 It is designed to integrate seamlessly into modern desktop
 environments.
 
 ![Overview](media/main-screen.png)
 
-What is special about _GOnnect_ is that is meant to be provisioned. For
-that reason it has no configuration wizard or settings dialog and
-requires a working configuration file in place.
+What is special about _GOnnect_ is that it is meant to be provisioned. For
+that reason it has no general settings dialog and requires a working
+configuration file in place. Only if none is found, a small template wizard
+helps to set up common SIP providers and PBXs.
 
 Here's a short feature list:
 
- * Call forwarding
- * Conference calls with three parties
- * Real-Time Text (RTT) over SIP
- * Busy state for supported sources
- * Configurable busy on active call
+ * **Telephony (SIP)**
+   * Attended call transfer via drag & drop, multiple calls with hold/resume
+   * Display of call forwarding info (Diversion / History-Info)
+   * Conference calls with three parties
+   * Real-Time Text (RTT) over SIP
+   * Call quality and security indicator
+   * Call history, block list, emergency call menu
+   * Busy state for supported sources
+   * Configurable busy on active call
+   * Configurable identities for outgoing calls
+   * Configurable Togglers (i.e. for call queues, CFNL, etc.)
+   * Echo cancellation, noise suppression and gain control (WebRTC AEC3)
+ * **Jitsi Meet Integration: Upgrade call to Videoconference**
+   * Admit or reject waiting participants (knock), tile view, screen sharing
+   * Join conferences straight from your calendar
+   * Live transcription (if enabled on the Jitsi Meet server)
+ * Pluggable **chat support** via [GOuda](https://github.com/gonicus/gouda-proto)
+   * [Matrix chat](https://github.com/gonicus/gouda-matrix) as a Flatpak plugin
+   * Direct chat next to a call, call button in the chat
+   * Reactions, replies, editing, pinned messages, attachments via drag & drop
+   * Threads and search in chat history
+   * Chat rooms linked to video conferences
+   * Device verification
+ * **Presence**: SIP buddy and chat presence combined, own status and status text
+ * Dashboard with widgets (appointments, favorites, history, chat, activities, web view)
+ * Central search for contacts, chat rooms/messages and history (Ctrl+F)
  * Address sources
    * LDAP
    * CardDAV
-   * CSV
    * GNOME Contacts / Evolution Data Service
    * Microsoft 365 Contacts (on Windows)
- * Configurable identities for outgoing calls
- * Configurable Togglers (i.e. for call queues, CFNL, etc.)
- * **Jitsi Meet Integration: Upgrade call to Videoconference**
- * Pluggable **chat support** via [GOuda](https://github.com/gonicus/gouda-proto)
-   * [Matrix chat](https://github.com/gonicus/gouda-matrix) support
+   * Unified avatars from address sources and chat
+   * CSV
  * Calendar sources for upcoming conferences
    * CalDAV
    * GNOME Calendar / Evolution Data Service
@@ -122,16 +149,6 @@ udevadm trigger
 | Logitech     | Litra Beam LX      |
 | Logitech     | Litra Glow         |
 
-# Installing _GOnnect_
-
-_GOnnect_ is distributed via Flathub only. To install it, either visit the
-[Flathub page](https://flathub.org/apps/de.gonicus.gonnect), search for _GOnnect_ in _GNOME-Software_
-or KDE's _discover_.
-
-After you have installed _GOnnect_, either adjust the provided
-`docs/modules/ROOT/examples/sample.conf` and place it in `~/.var/app/de.gonicus.gonnect/config/gonnect/99-user.conf`,
-or head over to [the documentation](https://github.com/gonicus/gonnect/wiki).
-
 # Non-goals
 
 Like every other software, _GOnnect_ cannot be an all-purpose silver bullet. Here are some
@@ -143,8 +160,7 @@ obsolete or rarely used. _GOnnect_ strives to be simple and therefore allows onl
 common and important options. This will exclude some exotic ones.
 * **PIM/contact management**: This should be done via dedicated PIM services as opposed to
 implementing the nth place to store contacts.
-* **Speech-to-text transcription and audio recording**: Apart from some technical insufficiencies
-this bears some critical questions about data privacy.
+
 * **Conferences with more than three participants**: Ad-hoc conferences are implemented such
 that the initializing participant will be a router for the audio streams of the others. In
 our experience, having more than three endpoints will produce bad sound quality, delays and
@@ -172,14 +188,54 @@ Plugins can be listed via:
 flatpak search de.gonicus.gonnect.plugin
 ```
 
-Installing them as desired with their flatpak ID (i.e. `flatpak install flatpak search de.gonicus.gonnect.plugin.Matrix`
-for matrix chat support) and restart GOnnect. For plugin configuration, refer to the
-plugin documentation.
+Install them as desired with their flatpak ID and restart GOnnect.
 
 ## Windows
 
-Download the NSIS installer from the github [releases](https://github.com/gonicus/gonnect/releases)
-and run the installer.
+Download the signed MSIX package (`GOnnect-<version>.msix`) from the GitHub
+[releases](https://github.com/gonicus/gonnect/releases) and open it to install
+_GOnnect_ with the Windows App Installer.
+
+## Configuration
+
+After you have installed _GOnnect_, either adjust the provided
+[`sample.conf`](docs/modules/ROOT/examples/sample.conf) and place it in
+`~/.var/app/de.gonicus.gonnect/config/gonnect/99-user.conf` (Flatpak),
+or head over to [the documentation](https://docs.gonicus.de/gonnect).
+
+## Matrix chat
+
+Chat support is provided by the separate backend [gouda-matrix](https://github.com/gonicus/gouda-matrix),
+which talks to _GOnnect_ via the [GOuda](https://github.com/gonicus/gouda-proto) interface.
+On Linux it is available as a Flatpak plugin:
+
+```
+flatpak install flathub de.gonicus.gonnect.plugin.Matrix//3
+```
+
+Restart _GOnnect_ afterwards. The plugin branch (`3`) has to match the plugin version
+of your _GOnnect_ release.
+
+Add a `[chat0]` section to your configuration (further accounts: `[chat1]`, …):
+
+```ini
+[chat0]
+## Name shown in GOnnect
+displayName=Matrix
+## URL of your Matrix homeserver
+backendUrl=https://matrix.example.org
+## Your Matrix user ID, mind the additional @ due to the QSettings behavior.
+userId=@@jdoe:example.org
+## "Credentials" (password) or "SSO"
+loginFlow=Credentials
+## Only for loginFlow=SSO: ID of the identity provider to use (optional)
+#identityProviderId=
+## Verify the server certificate (default: true)
+#verifyServer=true
+```
+
+With `loginFlow=Credentials`, _GOnnect_ asks for the password on first start and
+stores it in the system keyring.
 
 # Translations
 

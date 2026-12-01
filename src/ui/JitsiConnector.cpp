@@ -25,6 +25,7 @@
 #include "ChatMessage.h"
 #include "ErrorBus.h"
 #include "PlatformSession.h"
+#include "CertHelper.h"
 
 #include <QLoggingCategory>
 #include <QNetworkAccessManager>
@@ -70,6 +71,10 @@ JitsiConnector::JitsiConnector(QObject *parent) : IConferenceConnector{ parent }
     auto &videoManager = VideoManager::instance();
     connect(&videoManager, &VideoManager::selectedDeviceIdChanged, this,
             &JitsiConnector::transferVideoManagerDeviceToJitsi);
+    connect(&videoManager, &VideoManager::cameraAccessStateChanged, this, [this]() {
+        Q_EMIT isVideoAvailableChanged();
+        updateVideoCallState();
+    });
 
     auto headsetProxy = USBDevices::instance().getHeadsetDeviceProxy();
     connect(headsetProxy, &IHeadsetDevice::hookSwitch, this,
@@ -294,6 +299,7 @@ const options = {
     }
 }
 
+let myUserId = ""
 let jitsiUrl = "%1"
 
 if (jitsiUrl.startsWith("https://")) {
@@ -377,7 +383,11 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
     })
 
     jitsiConn.executeSetVideoInputDeviceCommand.connect((deviceId) => {
-        api.setVideoInputDevice(undefined, deviceId)
+        api.getCurrentDevices().then(devices => {
+            if (devices?.videoInput?.deviceId !== deviceId) {
+                api.setVideoInputDevice(undefined, deviceId)
+            }
+        })
     })
 
     jitsiConn.executeToggleVirtualBackgroundDialogCommand.connect(() => {
@@ -400,6 +410,10 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
         api.executeCommand("muteEveryone", "audio")
     })
 
+    jitsiConn.executeSetLobbyEnabledCommand.connect(enabled => {
+        api.executeCommand("toggleLobby", enabled)
+    })
+
     jitsiConn.executeSetVideoQualityCommand.connect(value => {
         api.executeCommand("setVideoQuality", value)
     })
@@ -418,7 +432,8 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
 })
 
 api.addListener("videoConferenceJoined", data => {
-    jitsiConn.setJitsiId(api._myUserID)
+    myUserId = data.id
+    jitsiConn.setJitsiId(myUserId)
 
     api.executeCommand("setTileView", %8)
 
@@ -433,6 +448,12 @@ api.addListener("videoConferenceJoined", data => {
     })
 
     jitsiConn.setVideoQualityInternal(api.getVideoQuality())
+
+    if (typeof api.isLobbyEnabled === "function") {
+        api.isLobbyEnabled().then(enabled => {
+            jitsiConn.setIsLobbyEnabledInternal(!!enabled)
+        })
+    }
 })
 
 api.addListener("videoConferenceLeft", () => {
@@ -445,6 +466,13 @@ api.addListener("audioMuteStatusChanged", data => {
 
 api.addListener("videoAvailabilityChanged", data => {
     jitsiConn.setVideoAvailableInternal(data.available)
+
+    // Camera labels known after access grant
+    if (!data.muted) {
+        api.getAvailableDevices().then(availableDevices => {
+            jitsiConn.setJitsiDevices(availableDevices)
+        })
+    }
 })
 
 api.addListener("videoMuteStatusChanged", data => {
@@ -492,10 +520,37 @@ api.addListener("knockingParticipant", data => {
     jitsiConn.addKnockingParticipant(data.participant.id, data.participant.name)
 })
 
-api.addListener("raisHandUpdated", data => {
-    if (data.id === api.getMyUserId()) {
+api.addListener("raiseHandUpdated", data => {
+    if (data.id === myUserId) {
         jitsiConn.setIsHandRaisedInternal(!!data.handRaised)
     }
+})
+
+api.addListener("lobbyModeChanged", data => {
+    jitsiConn.setIsLobbyEnabledInternal(!!data.enabled)
+})
+
+api.addListener("transcribingStatusChanged", data => {
+    console.debug("setTranscriptionActive", data.on)
+    jitsiConn.setTranscriptionActive(data.on)
+})
+
+api.addListener("transcriptionChunkReceived", data => {
+    console.debug("received transcription chunk:", JSON.stringify(data))
+
+    // data seems to be in a sub-object depending on Jitsi version
+    const chunk = data.data ?? data
+
+    jitsiConn.addTranscriptionChunk(
+        chunk.messageID,
+        chunk.participant?.id ?? "",
+        chunk.participant?.name ?? "",
+        chunk.participant?.avatarUrl ?? "",
+        chunk.language,
+        chunk.final,
+        chunk.stable,
+        chunk.unstable
+    )
 })
 
 )""")
@@ -529,7 +584,7 @@ void JitsiConnector::checkJitsiBackendFeatures()
     if (!settings.value("generic/verifyServer", true).toBool()) {
         sslConfig.setPeerVerifyMode(QSslSocket::PeerVerifyMode::VerifyNone);
     }
-    sslConfig.addCaCertificates(AuthManager::instance().sslCAs());
+    sslConfig.addCaCertificates(CertHelper::instance().caCerts());
     request.setSslConfiguration(sslConfig);
 
     request.setUrl(QUrl(QString("%1/config.js").arg(GlobalInfo::instance().jitsiUrl())));
@@ -545,9 +600,11 @@ void JitsiConnector::checkJitsiBackendFeatures()
             qCCritical(lcJitsiConnector) << "  " << err.errorString();
         }
     });
-    connect(reply, &QIODevice::readyRead, this, [reply, this]() {
+    connect(reply, &QNetworkReply::finished, this, [reply, this]() {
         static const QRegularExpression whiteboardRegex(
-                R"(whiteboard\s*(?:=|:)\s*{\s*enabled\s*:\s*true)");
+                R"(whiteboard\s*(?:=|:)\s*{[^}]*?enabled\s*:\s*true)");
+        static const QRegularExpression transcriptionRegex(
+                R"(transcription\s*(?:=|:)\s*{[^}]*?enabled\s*:\s*true)");
         static const QRegularExpression etherpadRegex(R"(etherpad_base\s*(?:=|:)\s*['"])");
         static const QRegularExpression dialInConfCodeUrl(
                 R"(dialInConfCodeUrl\s*(?:=|:)\s*['"](?<url>.*)['"])");
@@ -558,6 +615,7 @@ void JitsiConnector::checkJitsiBackendFeatures()
 
         setHasWhiteboard(whiteboardRegex.match(txt).hasMatch());
         setHasTextpad(etherpadRegex.match(txt).hasMatch());
+        setHasTranscription(transcriptionRegex.match(txt).hasMatch());
 
         const auto dialInConfCodeUrlMatch = dialInConfCodeUrl.match(txt);
         if (dialInConfCodeUrlMatch.hasMatch()) {
@@ -572,6 +630,8 @@ void JitsiConnector::checkJitsiBackendFeatures()
         if (hasDialIn()) {
             Q_EMIT hasDialInChanged();
         }
+
+        reply->deleteLater();
     });
 }
 
@@ -591,6 +651,14 @@ void JitsiConnector::setHasTextpad(bool value)
     }
 }
 
+void JitsiConnector::setHasTranscription(bool value)
+{
+    if (hasCapability(Capability::Transcription) && m_hasTranscription != value) {
+        m_hasTranscription = value;
+        Q_EMIT hasTranscriptionChanged();
+    }
+}
+
 void JitsiConnector::setLargeVideoUserById(const QString &id)
 {
     for (const auto user : std::as_const(m_users)) {
@@ -602,6 +670,60 @@ void JitsiConnector::setLargeVideoUserById(const QString &id)
     setLargeVideoUser(nullptr);
 }
 
+void JitsiConnector::setTranscriptionActive(bool value)
+{
+    qCDebug(lcJitsiConnector) << "setTranscriptionActive" << value;
+
+    if (m_isTranscriptionActive != value) {
+        m_isTranscriptionActive = value;
+        Q_EMIT isTranscriptionActiveChanged();
+    }
+}
+
+void JitsiConnector::addTranscriptionChunk(const QString &messageId, const QString &participantId,
+                                           const QString &participantName,
+                                           const QString &participantAvatarUrl,
+                                           const QString &language, const QString &finalText,
+                                           const QString &stableText, const QString &unstableText)
+{
+    if (messageId.isEmpty()) {
+        qCWarning(lcJitsiConnector) << "Cannot add transcription chunk with empty messageId";
+        return;
+    }
+
+    Q_UNUSED(participantAvatarUrl)
+    Q_UNUSED(language)
+
+    const QString messageText = finalText.isEmpty() ? (stableText + unstableText) : finalText;
+    auto *newContent = new ChatMessageContentText(messageText);
+    auto *msg = m_transcriptionMessageLookup.value(messageId, nullptr);
+
+    if (msg) {
+        // Update existing message
+        msg->setContent(newContent);
+        Q_EMIT m_chatRoom->chatMessageContentChanged(m_chatRoom->indexOfMessage(msg), msg);
+
+    } else {
+        // Create new message
+        const ConferenceUser *resolvedUser = findUserById(participantId);
+        QString userName;
+        if (resolvedUser) {
+            userName = resolvedUser->displayName();
+        }
+        if (userName.isEmpty()) {
+            userName = participantName;
+        }
+        if (userName.isEmpty()) {
+            userName = tr("Unknown user");
+        }
+
+        msg = new ChatMessage("", participantId, userName, newContent, QDateTime::currentDateTime(),
+                              m_chatRoom, ChatMessage::Flag::Transcription);
+        m_transcriptionMessageLookup.insert(messageId, msg);
+        m_chatRoom->addMessage(msg);
+    }
+}
+
 void JitsiConnector::setIsInConference(bool value)
 {
     if (m_isInConference != value) {
@@ -610,6 +732,7 @@ void JitsiConnector::setIsInConference(bool value)
 
         if (value) {
             addCallState(ICallState::State::CallActive | ICallState::State::AudioActive);
+            updateVideoCallState();
             auto &globalMute = GlobalMuteState::instance();
 
             if (m_isAudioMuted != globalMute.isMuted()) {
@@ -669,7 +792,7 @@ void JitsiConnector::setRoomPassword(QString value)
 
 void JitsiConnector::updateVideoCallState()
 {
-    if (m_isVideoAvailable && !m_isVideoMuted) {
+    if (m_isInConference && isVideoAvailable() && !m_isVideoMuted) {
         addCallState(ICallState::State::VideoActive);
     } else {
         removeCallState(ICallState::State::VideoActive);
@@ -744,6 +867,14 @@ void JitsiConnector::setIsHandRaisedInternal(bool value)
     if (m_isHandRaised != value) {
         m_isHandRaised = value;
         Q_EMIT isHandRaisedChanged();
+    }
+}
+
+void JitsiConnector::setIsLobbyEnabledInternal(bool value)
+{
+    if (m_isLobbyEnabled != value) {
+        m_isLobbyEnabled = value;
+        Q_EMIT isLobbyEnabledChanged();
     }
 }
 
@@ -930,7 +1061,23 @@ void JitsiConnector::setUserRole(const QString &id, const QString &roleString)
 
 void JitsiConnector::muteAll()
 {
+    if (ownRole() != ConferenceUser::Role::Moderator) {
+        qCWarning(lcJitsiConnector) << "Only moderators can mute all";
+        return;
+    }
     Q_EMIT executeMuteAllCommand();
+}
+
+void JitsiConnector::setLobbyEnabled(bool enabled)
+{
+    if (ownRole() != ConferenceUser::Role::Moderator) {
+        qCWarning(lcJitsiConnector) << "Only moderators can change lobby mode";
+        return;
+    }
+
+    if (m_isLobbyEnabled != enabled) {
+        Q_EMIT executeSetLobbyEnabledCommand(enabled);
+    }
 }
 
 void JitsiConnector::setJitsiDevices(const QVariantMap availableDevices)
@@ -1073,6 +1220,20 @@ QString JitsiConnector::jitsiDisplayName() const
     return settings.value("jitsi/displayName").toString();
 }
 
+ConferenceUser *JitsiConnector::findUserById(const QString &userId) const
+{
+    if (userId.isEmpty()) {
+        return nullptr;
+    }
+
+    for (auto *user : std::as_const(m_users)) {
+        if (user->id() == userId) {
+            return user;
+        }
+    }
+    return nullptr;
+}
+
 void JitsiConnector::selectAudioInputDevice(const QString &deviceId)
 {
     auto device = findDevice(m_audioInputDevices, deviceId);
@@ -1173,6 +1334,7 @@ void JitsiConnector::transferVideoManagerDeviceToJitsi()
 
     if (videoDevice.isNull()) {
         selectVideoInputDevice("");
+        return;
     }
 
     // Find correct Jitsi device id for QCameraDevice
@@ -1190,6 +1352,9 @@ void JitsiConnector::transferVideoManagerDeviceToJitsi()
 
     if (bestMatchingDevice) {
         selectVideoInputDevice(bestMatchingDevice->deviceId());
+    } else {
+        qCInfo(lcJitsiConnector) << "No labeled jitsi video input matches" << deviceName
+                                 << "- retrying once camera is started";
     }
 }
 
@@ -1198,6 +1363,7 @@ void JitsiConnector::setConferenceName(const QString &name)
     if (m_roomName != name) {
         m_roomName = name;
         Q_EMIT conferenceNameChanged();
+        Q_EMIT conferenceUrlChanged();
     }
 }
 
@@ -1224,12 +1390,13 @@ QUrl JitsiConnector::baseUrl() const
 bool JitsiConnector::hasCapability(const Capability capabilityToCheck) const
 {
     const static QSet<Capability> m_capabilites = {
-        Capability::AudioMute,  Capability::ChatInCall,   Capability::Holdable,
-        Capability::RaiseHand,  Capability::ScreenShare,  Capability::Sharable,
-        Capability::Subtitles,  Capability::MuteAll,      Capability::NoiseSuppression,
-        Capability::UserRoles,  Capability::UserKickable, Capability::RoomPassword,
-        Capability::ShareUrl,   Capability::Textpad,      Capability::TileView,
-        Capability::Whiteboard, Capability::VideoMute,    Capability::VideoQualityAdjustable,
+        Capability::AudioMute,     Capability::ChatInCall,   Capability::Holdable,
+        Capability::RaiseHand,     Capability::ScreenShare,  Capability::Sharable,
+        Capability::Subtitles,     Capability::MuteAll,      Capability::NoiseSuppression,
+        Capability::UserRoles,     Capability::UserKickable, Capability::RoomPassword,
+        Capability::ShareUrl,      Capability::Textpad,      Capability::TileView,
+        Capability::Whiteboard,    Capability::VideoMute,    Capability::VideoQualityAdjustable,
+        Capability::Transcription, Capability::Lobby
     };
     return m_capabilites.contains(capabilityToCheck);
 }
@@ -1419,11 +1586,13 @@ void JitsiConnector::resetConferenceState()
         m_inConferenceNotification = nullptr;
     }
 
+    m_transcriptionMessageLookup.clear();
     m_chatRoom->clear();
 
     // Reset per-conference toggle state so it doesn't leak into the next conference
     setIsSharingScreenInternal(false);
     setVideoMutedInternal(false);
+    setIsLobbyEnabledInternal(false);
     if (m_isAudioMuted) {
         m_isAudioMuted = false;
         Q_EMIT isAudioMutedChanged();
@@ -1489,6 +1658,11 @@ void JitsiConnector::setAudioMuted(bool value)
     }
 
     m_didExecuteAudioMuteToggle = false;
+}
+
+bool JitsiConnector::isVideoAvailable() const
+{
+    return m_isVideoAvailable && !VideoManager::instance().isCameraAccessDenied();
 }
 
 void JitsiConnector::setVideoMuted(bool shallMute)

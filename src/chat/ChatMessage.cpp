@@ -3,6 +3,24 @@
 #include "ChatMessageReaction.h"
 #include "IChatRoom.h"
 
+#include <QUuid>
+
+using namespace Qt::StringLiterals;
+
+namespace {
+constexpr QStringView temporaryEventIdPrefix = u"gonnect-pending:";
+}
+
+QString ChatMessage::createTemporaryEventId()
+{
+    return temporaryEventIdPrefix + QUuid::createUuid().toString(QUuid::WithoutBraces);
+}
+
+bool ChatMessage::isTemporaryEventId(const QString &eventId)
+{
+    return eventId.startsWith(temporaryEventIdPrefix);
+}
+
 ChatMessage::ChatMessage(const QString &eventId, const QString &fromId, const QString &nickName,
                          QObject *content, const QDateTime &timestamp, IChatRoom *chatRoom,
                          Flags flags, const QString &threadId)
@@ -80,7 +98,10 @@ void ChatMessage::setContent(QObject *content)
 
 void ChatMessage::setThreadId(const QString &threadId)
 {
-    m_threadId = threadId;
+    if (m_threadId != threadId) {
+        m_threadId = threadId;
+        Q_EMIT threadIdChanged();
+    }
 }
 
 bool ChatMessage::isStateUpdate() const
@@ -104,49 +125,20 @@ QString ChatMessage::affectedUserId() const
     return "";
 }
 
-void ChatMessage::updateReaction(const QString &reaction, const QSet<ChatUser *> users)
-{
-    auto r = m_reactions.value(reaction, nullptr);
-    if (r) {
-        if (users.isEmpty()) {
-            m_reactions.remove(reaction);
-            r->deleteLater();
-
-        } else {
-            const auto obsoleteUsers = r->users() - users;
-            for (auto user : obsoleteUsers) {
-                r->removeUser(user);
-            }
-
-            const auto newUsers = users - r->users();
-            for (auto user : newUsers) {
-                r->addUser(user);
-            }
-        }
-
-    } else {
-        r = new ChatMessageReaction(reaction);
-        for (auto user : users) {
-            r->addUser(user);
-        }
-
-        m_reactions.insert(reaction, r);
-    }
-}
-
 void ChatMessage::addReaction(const QString &reaction, ChatUser *user)
 {
     if (!user) {
         return;
     }
 
-    if (auto r = m_reactions.value(reaction, nullptr)) {
-        r->addUser(user);
-    } else {
+    const auto key = ChatMessageReaction::normalizedKey(reaction);
+    auto r = m_reactions.value(key, nullptr);
+    if (!r) {
         r = new ChatMessageReaction(reaction);
-        r->addUser(user);
-        m_reactions.insert(reaction, r);
+        m_reactions.insert(key, r);
     }
+
+    r->addUser(user, reaction);
 }
 
 void ChatMessage::removeReaction(const QString &reaction, ChatUser *user)
@@ -155,11 +147,12 @@ void ChatMessage::removeReaction(const QString &reaction, ChatUser *user)
         return;
     }
 
-    if (auto r = m_reactions.value(reaction, nullptr)) {
-        r->removeUser(user);
+    const auto key = ChatMessageReaction::normalizedKey(reaction);
+    if (auto r = m_reactions.value(key, nullptr)) {
+        r->removeUser(user, reaction);
 
-        if (r->users().isEmpty()) {
-            m_reactions.remove(reaction);
+        if (r->count() == 0) {
+            m_reactions.remove(key);
             r->deleteLater();
         }
     }
@@ -183,6 +176,11 @@ QList<const ChatMessageReaction *> ChatMessage::reactions() const
               });
 
     return result;
+}
+
+const ChatMessageReaction *ChatMessage::reactionObject(const QString &reaction) const
+{
+    return m_reactions.value(ChatMessageReaction::normalizedKey(reaction), nullptr);
 }
 
 QSet<ChatUser *> ChatMessage::mentionedUsers() const

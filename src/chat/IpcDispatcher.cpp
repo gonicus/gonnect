@@ -309,7 +309,8 @@ IChatProvider::Capabilities IpcDispatcher::capabilities() const
             | CAP::UploadFile
             | CAP::UploadMedia
             | CAP::Markdown
-            | CAP::PinMessage;
+            | CAP::PinMessage
+            | CAP::ReadMarkers;
     return s_capabilties;
     // clang-format on
 }
@@ -421,7 +422,7 @@ void IpcDispatcher::sendMessage(const QString &roomId, const QString &text,
 
     // Create optimistic (pending) message for immediate display
     const auto tag = req->tag();
-    const auto tempEventId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    const auto tempEventId = ChatMessage::createTemporaryEventId();
 
     using Flag = ChatMessage::Flag;
 
@@ -503,6 +504,8 @@ void IpcDispatcher::sendFile(const QString &roomId, const QString &filePath,
         msgReq.setThreadId(threadId);
     }
 
+    qCDebug(lcIpcDispatcher) << "Sending file" << filePath << "threadId:" << threadId;
+
     req->setMessageSendRequest(msgReq);
 
     const auto tag = req->tag();
@@ -537,9 +540,14 @@ void IpcDispatcher::markAsRead(const QString &roomId)
     sendRequest(req);
 }
 
-void IpcDispatcher::loadMessages(IChatRoom *chatRoom, quint32 n, const QString &threadId)
+void IpcDispatcher::loadMessages(IChatRoom *chatRoom, quint32 n, const QString &threadId,
+                                 const QString &beforeMessageId)
 {
     Q_CHECK_PTR(chatRoom);
+
+    qCInfo(lcIpcDispatcher).noquote().nospace()
+            << "loadMessages(IChatRoom(id=" << chatRoom->id() << ",name=" << chatRoom->name()
+            << "), " << n << ", " << threadId << ", " << beforeMessageId << ")";
 
     if (chatRoom->isLoadingMessageHistory()) {
         return;
@@ -563,15 +571,22 @@ void IpcDispatcher::loadMessages(IChatRoom *chatRoom, quint32 n, const QString &
         msgReq.setThreadId(threadId);
     }
 
-    const auto &existingMessages = chatRoom->chatMessages();
-    if (!existingMessages.isEmpty()) {
-        if (threadId.isEmpty()) {
-            msgReq.setFromMessageId(existingMessages.first()->eventId());
-        } else {
-            for (auto *msg : existingMessages) {
-                if (msg->threadId() == threadId || msg->eventId() == threadId) {
-                    msgReq.setFromMessageId(msg->eventId());
-                    break;
+    if (!beforeMessageId.isEmpty()) {
+        msgReq.setFromMessageId(beforeMessageId);
+
+    } else {
+        const auto &existingMessages = chatRoom->chatMessages();
+        if (!existingMessages.isEmpty()) {
+            if (threadId.isEmpty()) {
+                msgReq.setFromMessageId(existingMessages.first()->eventId());
+            } else {
+                for (auto *msg : existingMessages) {
+                    if (msg->threadId() == threadId || msg->eventId() == threadId) {
+                        msgReq.setFromMessageId(msg->eventId());
+                        qCInfo(lcIpcDispatcher) << "RoomMessagesRequest for" << chatRoom->id()
+                                                << "fromMessageId:" << msgReq.fromMessageId();
+                        break;
+                    }
                 }
             }
         }
@@ -867,6 +882,13 @@ bool IpcDispatcher::sendRequest(RequestContainer *requestContainer, const SendPo
         timer->callOnTimeout(this, [timer, tag, timeoutSeconds = policy.timeoutSeconds, this]() {
             m_timeoutTimers.remove(tag);
 
+            const auto roomTagInfo = m_roomListTags.take(tag);
+            if (!roomTagInfo.roomId.isEmpty()) {
+                if (auto *room = m_roomLookup.value(roomTagInfo.roomId)) {
+                    room->setIsLoadingMessageHistory(false);
+                }
+            }
+
             const auto messageId = m_singleMessageTags.take(tag);
             if (!messageId.isEmpty()) {
                 m_failedMessageIds.insert(messageId);
@@ -990,6 +1012,7 @@ void IpcDispatcher::processResponse(
     } else if (rc.hasMultipartEnd()) {
         const auto count = m_multipartCount.take(tag);
         const auto tagInfo = m_roomListTags.take(tag);
+
         if (!tagInfo.roomId.isEmpty()) {
             if (auto room = m_roomLookup.value(tagInfo.roomId, nullptr)) {
                 room->setIsLoadingMessageHistory(false);
@@ -1153,12 +1176,15 @@ void IpcDispatcher::processResponse(
         QMutableListIterator it(m_rooms);
         while (it.hasNext()) {
             auto room = it.next();
-            if (!handledRoomIds.contains(room->id())) {
-                if (auto *cache = m_userRoomStateCache.take(room->id())) {
+            const auto roomId = room->id();
+
+            if (!handledRoomIds.contains(roomId)) {
+                if (auto *cache = m_userRoomStateCache.take(roomId)) {
                     delete cache;
                 }
+                m_notifiedInvitedRoomIds.remove(roomId);
                 removeNotificationsForRoom(room);
-                m_roomLookup.remove(room->id());
+                m_roomLookup.remove(roomId);
                 Q_EMIT chatRoomRemoved(indexOf(room), room);
                 it.remove();
                 room->deleteLater();
@@ -1172,6 +1198,7 @@ void IpcDispatcher::processResponse(
         if (!roomObj) {
             roomObj = addChatRoom(roomProto, tag);
         }
+
         processRoomUsers(roomProto, roomObj);
         Q_EMIT chatRoomCreationCompleted(roomObj, tag);
 
@@ -1560,7 +1587,13 @@ void IpcDispatcher::processResponse(
                 invitedEvent.hasRoomDisplayName() ? invitedEvent.roomDisplayName() : "";
         const auto invitationText =
                 invitedEvent.hasInvitationText() ? invitedEvent.invitationText() : "";
-        Q_EMIT roomInviteReceived(invitedEvent.roomId(), displayName, invitationText);
+
+        const auto roomId = invitedEvent.roomId();
+        if (!m_notifiedInvitedRoomIds.contains(roomId)) {
+            m_notifiedInvitedRoomIds.insert(roomId);
+            Q_EMIT roomInviteReceived(invitedEvent.roomId(), displayName, invitationText);
+        }
+
     } else if (rc.hasPublicRoomListResponse()) {
 
         auto listResp = rc.publicRoomListResponse();
@@ -1922,7 +1955,7 @@ IpcDispatcher::createOrUpdateReceivedChatMessage(const de::gonicus::gonnect::Mes
         chatMessage = room->chatMessageById(message.messageId());
     }
 
-    const bool isNew = !room->hasMessage(chatMessage);
+    const bool isNew = room->indexOfMessage(chatMessage) < 0;
 
     ChatMessage::Flags flags = m_configInfo.userId == message.senderId()
             ? ChatMessage::Flag::OwnMessage
@@ -2082,8 +2115,23 @@ IpcChatRoom *IpcDispatcher::addChatRoom(const de::gonicus::gonnect::Room &room, 
     connect(roomObj, &IChatRoom::notificationCountChanged, this,
             [this](qsizetype) { updateUnreadNotificationsCount(); });
 
-    // Send room invitation signal
-    if (roomObj->ownUserJoinState() == IChatRoom::UserRoomState::Invited) {
+    // Notify about invitation
+    // Case 1: invited state arrives later
+    connect(roomObj, &IChatRoom::ownUserJoinStateChanged, this, [this, roomObj]() {
+        const auto roomId = roomObj->id();
+        if (roomObj->ownUserJoinState() != IChatRoom::UserRoomState::Invited
+            || m_notifiedInvitedRoomIds.contains(roomId)) {
+            return;
+        }
+
+        m_notifiedInvitedRoomIds.insert(roomId);
+        Q_EMIT roomInviteReceived(roomId, roomObj->name(), roomObj->invitationText());
+    });
+
+    // Case 2: invited state already known
+    if (roomObj->ownUserJoinState() == IChatRoom::UserRoomState::Invited
+        && !m_notifiedInvitedRoomIds.contains(roomObj->id())) {
+        m_notifiedInvitedRoomIds.insert(roomObj->id());
         Q_EMIT roomInviteReceived(roomObj->id(), roomObj->name(), roomObj->invitationText());
     }
 
@@ -2237,6 +2285,11 @@ void IpcDispatcher::makeNotificationNewMessage(ChatMessage *messageObj)
         return;
     }
 
+    // Only show notification for status messages affecting own user
+    if (messageObj->isStateUpdate() && messageObj->affectedUserId() != ownUserId()) {
+        return;
+    }
+
     // Check if not active and in foreground anyway
     auto &selectionState = SelectionState::instance();
     if (selectionState.isMainWindowActive()
@@ -2276,7 +2329,7 @@ void IpcDispatcher::makeNotificationNewMessage(ChatMessage *messageObj)
 
     if (const auto stateContent =
                 qobject_cast<ChatMessageContentUserStateChange *>(messageObj->content())) {
-        QString otherName("Someone");
+        QString otherName = tr("Someone");
         if (const auto user = m_users.value(stateContent->affectedUserId(), nullptr)) {
             otherName = user->computedName();
         }
@@ -2324,9 +2377,8 @@ void IpcDispatcher::makeNotificationNewMessage(ChatMessage *messageObj)
             title = tr("[%1] Message from %2").arg(chatRoom->name(), senderName);
         }
         message = textContent->simpleText();
-    } else if (qobject_cast<ChatMessageContentRemoved *>(messageObj->content())) {
-        // No notification if message has been removed
-        qt_noop();
+    } else {
+        return;
     }
 
     auto notification =
@@ -3134,16 +3186,18 @@ void IpcDispatcher::toggleReaction(const QString &roomId, const QString &message
     const auto *message = room->chatMessageById(messageId);
     GONNECT_ASSERT(message, "Unable to find message for id " + messageId)
 
-    const auto ownId = ownUserId();
-    const auto &reactions = message->reactions();
-    for (const auto *reactionObj : reactions) {
-        if (reactionObj->reaction() == reaction && reactionObj->isUser(ownId)) {
-            retractReaction(roomId, messageId, reaction);
-            return;
-        }
+    const auto *existingReaction = message->reactionObject(reaction);
+    const auto ownVariants =
+            existingReaction ? existingReaction->variantsOfUser(ownUserId()) : QSet<QString>{};
+
+    if (ownVariants.isEmpty()) {
+        addReaction(roomId, messageId, reaction);
+        return;
     }
 
-    addReaction(roomId, messageId, reaction);
+    for (const auto &variant : ownVariants) {
+        retractReaction(roomId, messageId, variant);
+    }
 }
 
 QString IpcDispatcher::uploadFile(const QString &filePath)

@@ -28,16 +28,29 @@ bool SIPBuddy::initialize()
 
     try {
         create(*m_account, cfg);
-        subscribePresence(true);
     } catch (pj::Error &err) {
         qCCritical(lcSIPBuddy) << "failed to create buddy" << m_uri << ":" << err.info(false);
         return false;
+    }
+
+    // Subscribe if we're already registered
+    if (m_account->isRegistered()) {
+        subscribe();
     }
 
     return true;
 }
 
 SIPBuddy::~SIPBuddy() { }
+
+void SIPBuddy::subscribe()
+{
+    try {
+        subscribePresence(true);
+    } catch (pj::Error &err) {
+        qCWarning(lcSIPBuddy) << "failed to subscribe to buddy" << m_uri << ":" << err.info(false);
+    }
+}
 
 void SIPBuddy::onBuddyState()
 {
@@ -74,8 +87,15 @@ void SIPBuddy::onBuddyState()
         m_statusText = statusText;
         Q_EMIT statusChanged(m_status);
 
-        qCInfo(lcSIPBuddy) << "Buddy" << m_uri << "changed state to:" << m_status;
-        Q_EMIT SIPManager::instance().buddyStateChanged(m_uri, status);
+        qCDebug(lcSIPBuddy) << "Buddy" << m_uri << "changed state to:" << m_status;
+
+        // Queued to prevent creation/destruction of buddies during PJSUA callback
+        QMetaObject::invokeMethod(
+                &SIPManager::instance(),
+                [uri = m_uri, status]() {
+                    Q_EMIT SIPManager::instance().buddyStateChanged(uri, status);
+                },
+                Qt::QueuedConnection);
     }
 }
 

@@ -684,34 +684,34 @@ void SIPAccount::onInstantMessage(pj::OnInstantMessageParam &prm)
 
 SIPBuddyState::STATUS SIPAccount::buddyStatus(const QString &var)
 {
-    QString sipUrl = toSipUri(var);
+    const QString sipUrl = toSipUri(var);
 
     if (sipUrl.isEmpty()) {
         return SIPBuddyState::STATUS::UNKNOWN;
     }
 
-    // Do we have such a buddy already?
-    for (auto buddy : std::as_const(m_buddies)) {
+    if (const auto buddy = lookupBuddy(sipUrl)) {
+        return buddy->status();
+    }
+
+    if (!makeSpaceForBuddy()) {
+        qCWarning(lcSIPAccount) << "No space for SIP buddy" << sipUrl << "- all" << m_buddies.size()
+                                << "buddies wait for availability";
+        return SIPBuddyState::STATUS::UNKNOWN;
+    }
+
+    createBuddy(sipUrl);
+    return SIPBuddyState::STATUS::UNKNOWN;
+}
+
+SIPBuddyState::STATUS SIPAccount::knownBuddyStatus(const QString &var) const
+{
+    const QString sipUrl = toSipUri(var);
+
+    for (const auto *buddy : std::as_const(m_buddies)) {
         if (buddy->uri().compare(sipUrl, Qt::CaseInsensitive) == 0) {
             return buddy->status();
         }
-    }
-
-    // We don't have a buddy yet - try to subscribe
-    qCInfo(lcSIPAccount) << "Creating SIPBuddy for" << sipUrl << m_buddies.size();
-    auto buddy = new SIPBuddy(this, sipUrl);
-    QString uri = buddy->uri();
-    qCInfo(lcSIPAccount) << "subscribing to buddy" << uri;
-
-    m_buddies.push_back(buddy);
-    if (buddy->initialize()) {
-        connect(buddy, &SIPBuddy::destroyed, this, [buddy, uri, this]() {
-            qCCritical(lcSIPAccount) << "removing buddy" << uri;
-            m_buddies.removeAll(buddy);
-        });
-    } else {
-        m_buddies.removeAll(buddy);
-        buddy->deleteLater();
     }
 
     return SIPBuddyState::STATUS::UNKNOWN;
@@ -942,6 +942,8 @@ void SIPAccount::onRegState(pj::OnRegStateParam &prm)
         ++m_registrationCount;
     }
 
+    const bool newlyRegistered = !m_isRegistered && ai.regIsActive;
+
     if (m_isRegistered != ai.regIsActive) {
         m_isRegistered = ai.regIsActive;
 
@@ -953,6 +955,12 @@ void SIPAccount::onRegState(pj::OnRegStateParam &prm)
     if (prm.code == PJSIP_SC_OK && prm.expiration > 0 && m_afterResume) {
         m_afterResume = false;
         reinitBuddies();
+
+    } else if (newlyRegistered) {
+        // If we're newly registered, pre-existing buddies are not subscribed yet.
+        for (auto buddy : std::as_const(m_buddies)) {
+            buddy->subscribe();
+        }
     }
 
     if (prm.code == PJSIP_SC_UNAUTHORIZED || prm.code == PJSIP_SC_PROXY_AUTHENTICATION_REQUIRED
@@ -1072,6 +1080,7 @@ void SIPAccount::reinitBuddies()
     for (auto buddy : std::as_const(m_buddies)) {
         uris.push_back(buddy->uri());
     }
+    uris.removeDuplicates();
 
     qCInfo(lcSIPAccount) << "re-subscribing to" << uris.size() << "buddies after re-registration";
 
@@ -1079,26 +1088,66 @@ void SIPAccount::reinitBuddies()
     m_buddies.clear();
     qDeleteAll(savedBuddies);
 
+    for (const auto &uri : std::as_const(uris)) {
+        createBuddy(uri);
+    }
+
     // Reset state while re-subscribing buddies
     for (const auto &uri : std::as_const(uris)) {
         Q_EMIT SIPManager::instance().buddyStateChanged(uri, SIPBuddyState::UNKNOWN);
     }
 
-    for (const auto &uri : std::as_const(uris)) {
-        auto buddy = new SIPBuddy(this, uri);
-        m_buddies.push_back(buddy);
-        if (buddy->initialize()) {
-            connect(buddy, &SIPBuddy::destroyed, this, [buddy, uri, this]() {
-                qCCritical(lcSIPAccount) << "removing buddy" << uri;
-                m_buddies.removeAll(buddy);
-            });
-        } else {
-            m_buddies.removeAll(buddy);
-            buddy->deleteLater();
+    Q_EMIT SIPManager::instance().buddyStateChanged("", SIPBuddyState::UNKNOWN);
+}
+
+SIPBuddy *SIPAccount::lookupBuddy(const QString &sipUrl)
+{
+    for (qsizetype i = 0; i < m_buddies.size(); ++i) {
+        if (m_buddies.at(i)->uri().compare(sipUrl, Qt::CaseInsensitive) == 0) {
+            m_buddies.move(i, m_buddies.size() - 1);
+            return m_buddies.last();
         }
     }
 
-    Q_EMIT SIPManager::instance().buddyStateChanged("", SIPBuddyState::UNKNOWN);
+    return nullptr;
+}
+
+SIPBuddy *SIPAccount::createBuddy(const QString &sipUrl)
+{
+    qCDebug(lcSIPAccount) << "Creating SIPBuddy for" << sipUrl << m_buddies.size();
+    auto *buddy = new SIPBuddy(this, sipUrl);
+
+    m_buddies.append(buddy);
+    if (!buddy->initialize()) {
+        m_buddies.removeAll(buddy);
+        buddy->deleteLater();
+        return nullptr;
+    }
+
+    connect(buddy, &SIPBuddy::destroyed, this, [buddy, this]() { m_buddies.removeAll(buddy); });
+    return buddy;
+}
+
+bool SIPAccount::makeSpaceForBuddy()
+{
+    if (pjsua_get_buddy_count() < maxBuddies) {
+        return true;
+    }
+
+    // Cannot destroy buddies waiting for "notify when available"
+    const auto it = std::ranges::find_if(
+            m_buddies, [](SIPBuddy *buddy) { return !buddy->isSubscribedToStatus(); });
+    if (it == m_buddies.end()) {
+        return false;
+    }
+
+    const auto *buddy = *it;
+    qCDebug(lcSIPAccount) << "Removing least recently used SIP buddy" << buddy->uri();
+    m_buddies.erase(it);
+
+    // No deleteLater() to free PJSUA slot immediately
+    delete buddy;
+    return true;
 }
 
 SIPAccount::~SIPAccount()

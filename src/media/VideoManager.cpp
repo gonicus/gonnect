@@ -23,7 +23,7 @@ VideoManager::VideoManager(QObject *parent) : QObject{ parent }
 
 #ifdef Q_OS_FLATPAK
     connect(&m_pipewireCameras, &PipeWireCameraDevices::devicesChanged, this,
-            &VideoManager::updateDevices);
+            [this]() { m_debounceUpdateTimer.start(); });
 #endif
 
     connect(this, &VideoManager::selectedDeviceIdChanged, this, [this]() {
@@ -54,20 +54,32 @@ void VideoManager::acquireCameras()
         return;
     }
 
-    if (!portal.isValid() || !portal.isCameraPresent()) {
-        qCInfo(lcVideoManager)
-                << "camera portal unavailable or no camera present - falling back to QMediaDevices";
+    if (!portal.isValid()) {
+        qCInfo(lcVideoManager) << "camera portal unavailable - falling back to QMediaDevices";
+        setCameraAccessState(CameraAccessState::Granted);
         return;
     }
 
+    setCameraAccessState(CameraAccessState::Pending);
+    m_portalPending = true;
+
     portal.AccessCamera([this, &portal](uint code, const QVariantMap &response) {
         if (code != AbstractPortal::ResponseCode::SUCCESS) {
-            qCInfo(lcVideoManager)
+            m_portalPending = false;
+            m_settings->setValue("video/cameraAccessDenied", true);
+
+            const bool isPipeWireCameraActive =
+                    qgetenv("QTWEBENGINE_CHROMIUM_FLAGS").contains("WebRtcPipeWireCamera");
+            setCameraAccessState(isPipeWireCameraActive ? CameraAccessState::DeniedRestartRequired
+                                                        : CameraAccessState::Denied);
+
+            qCWarning(lcVideoManager)
                     << "camera access not granted:" << response.value("error").toString();
             return;
         }
 
-        m_portalPending = true;
+        m_settings->remove("video/cameraAccessDenied");
+        setCameraAccessState(CameraAccessState::Granted);
 
         portal.OpenPipeWireRemote([this](int fd, const QString &error) {
             m_portalPending = false;
@@ -83,9 +95,11 @@ void VideoManager::acquireCameras()
                 return;
             }
 
-            updateDevices();
+            m_debounceUpdateTimer.start();
         });
     });
+#else
+    setCameraAccessState(CameraAccessState::Granted);
 #endif
 }
 
@@ -124,6 +138,12 @@ VideoDevice VideoManager::selectedDevice() const
     return deviceById(m_selectedDeviceId);
 }
 
+bool VideoManager::isCameraAccessDenied() const
+{
+    return m_cameraAccessState == CameraAccessState::Denied
+            || m_cameraAccessState == CameraAccessState::DeniedRestartRequired;
+}
+
 QList<VideoDevice> VideoManager::devicesFromMediaDevices() const
 {
     QList<VideoDevice> devices;
@@ -137,6 +157,14 @@ QList<VideoDevice> VideoManager::devicesFromMediaDevices() const
     }
 
     return devices;
+}
+
+void VideoManager::setCameraAccessState(CameraAccessState value)
+{
+    if (m_cameraAccessState != value) {
+        m_cameraAccessState = value;
+        Q_EMIT cameraAccessStateChanged();
+    }
 }
 
 void VideoManager::updateDevices()
@@ -196,7 +224,6 @@ void VideoManager::updateProfile()
     for (const auto &device : std::as_const(m_devices)) {
         if (device.isDefault) {
             setProperty("selectedDeviceId", device.id);
-            Q_EMIT selectedDeviceIdChanged();
             return;
         }
     }

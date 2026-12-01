@@ -141,19 +141,19 @@ modules:
     sources:
       - type: git
         url: https://github.com/pjsip/pjproject.git
-        tag: '2.17'
-        commit: 5a457451fa2712ba18e12b01738e8ff3af2b26fd
+        tag: '2.18'
+        commit: bd4a7189d83d94237b6f42f3b8274664dbe6ff94
         x-checker-data:
           type: git
-          tag-pattern: ^([0-9]+\.[0-9]+(\.[0-9]+)?)$
+          tag-pattern: ^([0-9]+\.[0-9]+(?:\.[0-9]+)?)$
       - type: patch
         path: patches/pjproject-site-config.patch
-      - type: patch
-        path: patches/pjsip-pres-crash.patch
       - type: patch
         path: patches/pjsip-mwi-crash.patch
       - type: patch
         path: patches/pjsip-ice-media-ioqueue.patch
+      - type: patch
+        path: patches/pjsip-cpu-flags.patch
 
   - name: openldap
     config-opts:
@@ -168,26 +168,13 @@ modules:
       - /share/man
     sources:
       - type: archive
-        url: https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.1.tgz
-        sha256: 253db80f301258ea69cda1184766d57395b836aaabf41157eb0316eb0fac1341
+        url: https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.2.tgz
+        sha256: aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2
         x-checker-data:
           type: anitya
           stable-only: true
           project-id: 2551
           url-template: https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-${major}.${minor}.${patch}.tgz
-
-  - name: qtwebdav
-    buildsystem: cmake-ninja
-    config-opts:
-      - -DBUILD_WITH_QT6=ON
-    sources:
-      - type: git
-        url: https://github.com/PikachuHy/QtWebDAV.git
-        commit: ac39687b8ae16118d385d3694e900becd108a0f2
-      - type: patch
-        path: patches/qtwebdav-cmake.patch
-      - type: patch
-        path: patches/qtwebdav-ssl-certificates.patch
 
   - name: qtkeychain
     buildsystem: cmake-ninja
@@ -197,8 +184,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/frankosterfeld/qtkeychain.git
-        tag: 0.17.0
-        commit: 875f77d9f61bd97fd84cca47ce3bc71186dfbd09
+        tag: 0.18.0
+        commit: e86bc3cbb50b172be61ed857803a372412b6ad85
         x-checker-data:
           type: git
           tag-pattern: ^([0-9]+\.[0-9]+\.[0-9]+)$
@@ -272,14 +259,18 @@ modules:
         commit: 9e6a5349d27733c931815b2e236807f3414ab251
       - type: patch
         path: patches/vcard-cmake.patch
+      - type: patch
+        path: patches/vcard-do-not-skip-photo.patch
+      - type: patch
+        path: patches/vcard-fix-group-property-name.patch
 
   - name: hidapi
     buildsystem: cmake-ninja
     sources:
       - type: git
         url: https://github.com/libusb/hidapi.git
-        tag: hidapi-0.15.0
-        commit: d6b2a974608dec3b76fb1e36c189f22b9cf3650c
+        tag: hidapi-0.16.0
+        commit: 750c87abb03282a237297052b84522e6bb3c0616
         x-checker-data:
           type: git
           tag-pattern: ^(hidapi-[0-9.]+)$
@@ -312,16 +303,57 @@ modules:
     sources:
       - type: git
         url: https://invent.kde.org/frameworks/syntax-highlighting.git
-        tag: v6.26.0
-        commit: 8a8789ca55c1209109f97a34b18e633c4240bee0
+        tag: v6.31.0
+        commit: 6d8ab7945958e7354295db7f399cce06f7de7571
         x-checker-data:
           type: git
           tag-pattern: ^v([0-9.]+)$
       - type: patch
         path: patches/ecm-downgrade.patch
 
+  - name: sqlcipher
+    buildsystem: autotools
+    config-opts:
+      - "--with-tempstore=always"
+      - "--enable-fts5"
+      - "--disable-tcl"
+      - "--disable-shared"
+    build-options:
+      cflags: "-DSQLITE_HAS_CODEC -fvisibility=hidden -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown"
+      ldflags: "-lcrypto"
+    post-install:
+      - install -d /app/include/sqlcipher
+      - mv /app/include/sqlite3.h /app/include/sqlite3ext.h /app/include/sqlcipher/
+      - mv /app/lib/libsqlite3.a /app/lib/libsqlcipher.a
+      - rm -f /app/lib/pkgconfig/sqlite3.pc /app/bin/sqlite3
+    sources:
+      - type: git
+        url: https://github.com/sqlcipher/sqlcipher.git
+        tag: v4.19.0
+        commit: c4b275a47932888216bade83aff2bbc73df0ff85
+        x-checker-data:
+          type: git
+          tag-pattern: ^v([0-9.]+)$
+
+  - name: libstemmer
+    buildsystem: simple
+    build-commands:
+      - make CC=cc libstemmer.a
+      - install -Dm644 include/libstemmer.h /app/include/libstemmer.h
+      - install -Dm644 libstemmer.a /app/lib/libstemmer.a
+    sources:
+      - type: git
+        url: https://github.com/snowballstem/snowball.git
+        tag: v3.1.1
+        commit: cd195b51e948a902a4312f023f4a14392516a543
+        x-checker-data:
+          type: git
+          tag-pattern: ^v([0-9.]+)$
+
   - name: gonnect
     buildsystem: cmake-ninja
+    build-options:                                                
+      cxxflags: "-I/app/include/sqlcipher"
     config-opts:
       - -DCMAKE_MODULE_PATH=/app/lib/${FLATPAK_ARCH}-linux-gnu/cmake/Qt6
       - -DCMAKE_LIBRARY_PATH=/usr/lib
@@ -329,9 +361,6 @@ modules:
       - -DCMAKE_UNITY_BUILD=ON
       - -DCMAKE_OPTIMIZE_DEPENDENCIES=ON
       - -DENABLE_GOW_001=ON
-      - -DENABLE_GOW_002=ON
-      - -DENABLE_GOW_004=ON
-      - -DENABLE_GOW_005=ON
       - -DENABLE_PCH=ON
     sources:
       - type: dir

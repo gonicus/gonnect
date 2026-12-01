@@ -30,6 +30,8 @@ public:
     virtual QHash<int, QByteArray> roleNames() const override;
     virtual QVariant data(const QModelIndex &index, int role) const override;
 
+    Q_INVOKABLE qsizetype rowOfMessage(const QString &eventId) const;
+
 protected:
     virtual bool lessThan(const QModelIndex &sourceLeft,
                           const QModelIndex &sourceRight) const override;
@@ -45,6 +47,7 @@ private:
     QList<ChatUser *> readUsersFor(const IChatRoom *chatRoom, const ChatMessage *message) const;
     bool isValidOwnMessage(const QModelIndex &index) const;
     ChatMessage *ownMessageAt(qsizetype proxyIndex) const;
+    ChatMessage *messageAt(const QModelIndex &proxyIndex) const;
     qsizetype firstUnreadSourceRow() const;
 
 private Q_SLOTS:

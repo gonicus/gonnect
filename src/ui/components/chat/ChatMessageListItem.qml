@@ -59,6 +59,7 @@ Item {
     readonly property bool isOwnMessage: !!(control.flags & ChatMessage.Flag.OwnMessage)
     readonly property bool isPending: !!(control.flags & ChatMessage.Flag.Pending)
     readonly property bool isFailed: !!(control.flags & ChatMessage.Flag.Failed)
+    readonly property bool isTranscription: !!(control.flags & ChatMessage.Flag.Transcription)
 
     property IChatProvider chatProvider
     property IChatRoom chatRoom
@@ -264,7 +265,12 @@ Item {
         size: 36
         source: control.avatarPath
         initials: ViewHelper.initials(control.nickName)
-        showPresenceStatus: false
+        showPresenceStatus: control.isTranscription
+        indicatorComponent: Component {
+            IndicatorIcon {
+                iconPath: Icons.waveform
+            }
+        }
         anchors {
             left: parent.left
             leftMargin: 10
@@ -364,7 +370,8 @@ Item {
             id: readMarker
             readUsers: control.readUsers
             allUsersCount: control.chatRoom?.joinedChatUserCount ?? 0
-            visible: control.isOwnMessage
+            visible: (control.capabilities & IChatProvider.Capability.ReadMarkers)
+                     && control.isOwnMessage
                      && !control.isPending
                      && !control.isFailed
                      && (control.isLatestOwnMessage
@@ -408,6 +415,47 @@ Item {
             margins: (control.content instanceof ChatMessageContentImage)
                      ? -4
                      : 0
+        }
+    }
+
+    Rectangle {
+        id: jumpHighlight
+        opacity: 0
+        color: Theme.accentColor
+        radius: 6
+        anchors {
+            fill: messageContentItem
+            leftMargin: ((control.content instanceof ChatMessageContentText) || (control.content instanceof ChatMessageContentRemoved)) ? -4 : 0
+            margins: (control.content instanceof ChatMessageContentImage) ? -4 : 0
+        }
+
+        SequentialAnimation {
+            id: flashAnimation
+
+            NumberAnimation {
+                target: jumpHighlight
+                property: "opacity"
+                to: 0.35
+                duration: 150
+            }
+            PauseAnimation {
+                duration: 1200
+            }
+            NumberAnimation {
+                target: jumpHighlight
+                property: "opacity"
+                to: 0
+                duration: 700
+            }
+        }
+
+        Connections {
+            target: SelectionState
+            function onHighlightedMessageIdChanged() {
+                if (SelectionState.highlightedMessageId !== "" && SelectionState.highlightedMessageId === control.eventId) {
+                    flashAnimation.restart()
+                }
+            }
         }
     }
 
@@ -498,7 +546,12 @@ Item {
 
         Menu {
             id: chatMessageContextMenu
-            onClosed: () => chatMessageContextMenu.destroy()
+            onClosed: () => {
+                          chatMessageContextMenu.actionAfterClose?.()
+                          chatMessageContextMenu.destroy()
+                      }
+
+            property var actionAfterClose: null
 
             HideableMenuItem {
                 text: qsTr("Add reaction...")
@@ -571,14 +624,14 @@ Item {
                 visible: !control.isFailed && !control.isPending && !!(control.capabilities & IChatProvider.Capability.MessageRelations)
                 text: qsTr("Reply...")
                 icon.source: Icons.mailReplyCustom
-                onTriggered: () => control.respondTo(control.eventId)
+                onTriggered: () => chatMessageContextMenu.actionAfterClose = () => control.respondTo(control.eventId)
             }
 
             HideableMenuItem {
                 visible: !control.isFailed && !control.isPending && !control.isThreadRoot && control.threadId === "" && !!(control.capabilities & IChatProvider.Capability.MessageRelations)
                 text: qsTr("Reply in thread...")
                 icon.source: Icons.messageThread
-                onTriggered: () => control.respondInNewThread(control.eventId)
+                onTriggered: () => chatMessageContextMenu.actionAfterClose = () => control.respondInNewThread(control.eventId)
             }
 
             HideableMenuItem {
@@ -650,15 +703,9 @@ Item {
 
                 TapHandler {
                     onTapped: () => {
-                        if (rDelg.isOwnReaction) {
-                            control.chatProvider.retractReaction(control.roomId,
-                                                                 control.eventId,
-                                                                 rDelg.reaction)
-                        } else {
-                            control.chatProvider.addReaction(control.roomId,
-                                                             control.eventId,
-                                                             rDelg.reaction)
-                        }
+                        control.chatProvider.toggleReaction(control.roomId,
+                                                            control.eventId,
+                                                            rDelg.reaction)
                     }
                 }
             }

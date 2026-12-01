@@ -47,6 +47,7 @@ public:
         UploadFile = 1 << 5,
         Markdown = 1 << 6,
         PinMessage = 1 << 7,
+        ReadMarkers = 1 << 8,
     };
     Q_ENUM(Capability)
     Q_DECLARE_FLAGS(Capabilities, Capability)
@@ -168,9 +169,9 @@ public:
     Q_INVOKABLE virtual void retractReaction(const QString &roomId, const QString &messageId,
                                              const QString &reaction) = 0;
 
-    /// If the reaction currently exist, it will call retractReaction() with the same parameters,
-    /// and addReaction() if it does not exist. This should only be used if the current state is not
-    /// known to prevent expensive lookups.
+    /// If the own user already reacted with the given reaction or any of its variants (i.e. the
+    /// same emoji with or without variation selectors), all of these variants are retracted.
+    /// Otherwise addReaction() is called with the given reaction.
     Q_INVOKABLE virtual void toggleReaction(const QString &roomId, const QString &messageId,
                                             const QString &reaction) = 0;
 
@@ -184,7 +185,8 @@ public:
     /// Load n more messages in the given room.
     /// If the optional threadId is set, only messages of that thread must be loaded.
     virtual void loadMessages(IChatRoom *chatRoom, quint32 n = IChatProvider::defaultMessageLimit,
-                              const QString &threadId = QString()) = 0;
+                              const QString &threadId = QString(),
+                              const QString &beforeMessageId = QString()) = 0;
 
     /*! \name Device Verification
      *
@@ -243,7 +245,8 @@ public:
     Q_INVOKABLE virtual void requestCrossSigningStart() { Q_UNIMPLEMENTED(); }
 
     /// Select a method in response to a previous crossSigningMethodSelectRequired() signal.
-    Q_INVOKABLE virtual void selectCrossSigningMethod(CrossSigningSecret::CrossSigningMethod method)
+    Q_INVOKABLE virtual void
+    selectCrossSigningMethod(CrossSigningSecretEnums::CrossSigningMethod method)
     {
         Q_UNUSED(method);
         Q_UNIMPLEMENTED();
@@ -263,7 +266,8 @@ Q_SIGNALS:
 
     /// Signals that one of the given cross signing methods must be chosen.
     /// selectCrossSigningMethod() should be called afterwards
-    void crossSigningMethodSelectRequired(QList<CrossSigningSecret::CrossSigningMethod> methods);
+    void
+    crossSigningMethodSelectRequired(QList<CrossSigningSecretEnums::CrossSigningMethod> methods);
 
     /// Signals that the secret should be displayed to the user who then must accept
     void crossSigningAcceptRequired(CrossSigningSecret secret);

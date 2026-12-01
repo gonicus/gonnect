@@ -293,18 +293,7 @@ BaseWindow {
             exit: Transition { NumberAnimation { duration: 1 } }
 
             Overlay.modal: Component {
-                Item {
-                    Rectangle {
-                        color: control.Material.backgroundDimColor
-                        radius: 8
-                        anchors {
-                            fill: parent
-                            margins: control.shadowMargin
-                        }
-
-                        Behavior on opacity { NumberAnimation { duration: 150 } }
-                    }
-                }
+                PopupBackgroundOverlay {}
             }
 
             Component.onCompleted: () => {
@@ -475,6 +464,24 @@ BaseWindow {
             }
 
             control.updateCallInForeground()
+        }
+    }
+
+    readonly property Connections chatConnectorManagerConnections: Connections {
+        target: ChatConnectorManager
+        function onRoomInviteReceived(provider : IChatProvider, roomId : string, roomDisplayName : string, invitationText : string) {
+            ViewHelper.topDrawer.loader.sourceComponent = roomInvitedComponent
+
+            const item = ViewHelper.topDrawer.loader.item
+            item.chatProvider = provider
+            item.roomId = roomId
+            item.roomDisplayName = roomDisplayName
+            item.invitationText = invitationText
+        }
+
+        readonly property Component roomInvitedComponent: Component {
+            id: roomInvitedComponent
+            InvitedToChatRoom {}
         }
     }
 
