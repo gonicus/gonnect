@@ -547,12 +547,12 @@
 <context>
     <name>Call</name>
     <message>
-        <location filename="../src/ui/components/pages/Call.qml" line="284"/>
+        <location filename="../src/ui/components/pages/Call.qml" line="288"/>
         <source>Conference</source>
         <translation type="unfinished">کنفرانس</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Call.qml" line="354"/>
+        <location filename="../src/ui/components/pages/Call.qml" line="358"/>
         <source>Drag bar</source>
         <translation type="unfinished">نوار کشیدنی</translation>
     </message>
@@ -834,6 +834,11 @@
         <location filename="../src/ui/components/CallButtonBar.qml" line="663"/>
         <source>Hang up</source>
         <translation type="unfinished">قطع تماس</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/CallButtonBar.qml" line="663"/>
+        <source>Reject</source>
+        <translation type="unfinished">رد کردن</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="670"/>
@@ -3403,7 +3408,7 @@
 <context>
     <name>IpcChatRoom</name>
     <message>
-        <location filename="../src/chat/IpcChatRoom.cpp" line="232"/>
+        <location filename="../src/chat/IpcChatRoom.cpp" line="231"/>
         <source>The file %1 cannot be uploaded because its size of %2 exceeds the allowed maximum of %3.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5622,7 +5627,7 @@
         <translation type="unfinished">پذیرفتن</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCallManager.cpp" line="880"/>
+        <location filename="../src/sip/SIPCallManager.cpp" line="897"/>
         <source>Call back</source>
         <translation type="unfinished">تماس مجدد</translation>
     </message>
@@ -5633,7 +5638,7 @@
         <translation type="unfinished">رد کردن</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCallManager.cpp" line="847"/>
+        <location filename="../src/sip/SIPCallManager.cpp" line="864"/>
         <source>Missed call from %1</source>
         <translation type="unfinished">تماس از دست رفته از %1</translation>
     </message>
@@ -6611,7 +6616,7 @@
 <context>
     <name>Toggler</name>
     <message>
-        <location filename="../src/sip/Toggler.cpp" line="21"/>
+        <location filename="../src/sip/Toggler.cpp" line="22"/>
         <source>Failed to toggle the state of %1.</source>
         <translation type="unfinished">تغییر وضعیت %1 ناموفق بود.</translation>
     </message>
