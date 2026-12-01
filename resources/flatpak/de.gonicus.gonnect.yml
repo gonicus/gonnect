@@ -156,6 +156,8 @@ modules:
         path: patches/pjsip-ice-media-ioqueue.patch
       - type: patch
         path: patches/pjsip-a7fa90f45.patch
+      - type: patch
+        path: patches/pjsip-cpu-flags.patch
 
   - name: openldap
     config-opts:
