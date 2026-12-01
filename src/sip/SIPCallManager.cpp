@@ -509,6 +509,23 @@ void SIPCallManager::acceptCall(const QString &accountId, const int callId)
     }
 }
 
+void SIPCallManager::rejectCall(const QString &accountId, const int callId)
+{
+    auto account = SIPAccountManager::instance().getAccount(accountId);
+    if (!account) {
+        qCCritical(lcSIPCallManager) << "Account with id" << accountId << "not found";
+        return;
+    }
+
+    auto call = account->getCallById(callId);
+    if (!call) {
+        qCCritical(lcSIPCallManager) << "Call with id" << callId << "not found";
+        return;
+    }
+
+    rejectCall(call);
+}
+
 void SIPCallManager::acceptCall(SIPCall *call)
 {
     Q_CHECK_PTR(call);
