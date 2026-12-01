@@ -547,12 +547,12 @@
 <context>
     <name>Call</name>
     <message>
-        <location filename="../src/ui/components/pages/Call.qml" line="284"/>
+        <location filename="../src/ui/components/pages/Call.qml" line="288"/>
         <source>Conference</source>
         <translation>Konferenz</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Call.qml" line="354"/>
+        <location filename="../src/ui/components/pages/Call.qml" line="358"/>
         <source>Drag bar</source>
         <translation>Ziehleiste</translation>
     </message>
@@ -834,6 +834,11 @@
         <location filename="../src/ui/components/CallButtonBar.qml" line="663"/>
         <source>Hang up</source>
         <translation>Auflegen</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/CallButtonBar.qml" line="663"/>
+        <source>Reject</source>
+        <translation>Ablehnen</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="670"/>
@@ -1762,12 +1767,12 @@
     <message>
         <location filename="../src/ui/components/pages/Conference.qml" line="302"/>
         <source>Please answer the system dialog about camera access permission...</source>
-        <translation type="unfinished"></translation>
+        <translation>Bitte beantworten Sie den Systemdialog zur Kamerafreigabe...</translation>
     </message>
     <message>
         <location filename="../src/ui/components/pages/Conference.qml" line="330"/>
         <source>Camera access has been denied. You can still join conferences without a camera, but due to technical intricacies, GOnnect must be restarted once.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kamerazugriff wurde nicht erlaubt. Sie können weiterhin Konferenzen ohne Kamera beitreten, aber aus technischen Gründen muss GOnnect dafür einmal neugestartet werden.</translation>
     </message>
     <message>
         <location filename="../src/ui/components/pages/Conference.qml" line="338"/>
@@ -3408,7 +3413,7 @@
 <context>
     <name>IpcChatRoom</name>
     <message>
-        <location filename="../src/chat/IpcChatRoom.cpp" line="232"/>
+        <location filename="../src/chat/IpcChatRoom.cpp" line="231"/>
         <source>The file %1 cannot be uploaded because its size of %2 exceeds the allowed maximum of %3.</source>
         <translation>Die Datei %1 konnte nicht gesendet werden, da sie mit %2 größer ist als das erlaubte Maximum von %3.</translation>
     </message>
@@ -5633,7 +5638,7 @@
         <translation>Annehmen</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCallManager.cpp" line="880"/>
+        <location filename="../src/sip/SIPCallManager.cpp" line="897"/>
         <source>Call back</source>
         <translation>Zurückrufen</translation>
     </message>
@@ -5644,7 +5649,7 @@
         <translation>Ablehnen</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCallManager.cpp" line="847"/>
+        <location filename="../src/sip/SIPCallManager.cpp" line="864"/>
         <source>Missed call from %1</source>
         <translation>Verpasster Anruf von %1</translation>
     </message>
@@ -6624,7 +6629,7 @@
 <context>
     <name>Toggler</name>
     <message>
-        <location filename="../src/sip/Toggler.cpp" line="21"/>
+        <location filename="../src/sip/Toggler.cpp" line="22"/>
         <source>Failed to toggle the state of %1.</source>
         <translation>Fehler beim Wechseln des Status von %1.</translation>
     </message>

@@ -547,12 +547,12 @@
 <context>
     <name>Call</name>
     <message>
-        <location filename="../src/ui/components/pages/Call.qml" line="284"/>
+        <location filename="../src/ui/components/pages/Call.qml" line="288"/>
         <source>Conference</source>
         <translation>Конференція</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Call.qml" line="354"/>
+        <location filename="../src/ui/components/pages/Call.qml" line="358"/>
         <source>Drag bar</source>
         <translation>Панель перетягування</translation>
     </message>
@@ -834,6 +834,11 @@
         <location filename="../src/ui/components/CallButtonBar.qml" line="663"/>
         <source>Hang up</source>
         <translation>Завершити</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/CallButtonBar.qml" line="663"/>
+        <source>Reject</source>
+        <translation type="unfinished">Відхилити</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="670"/>
@@ -3413,7 +3418,7 @@
 <context>
     <name>IpcChatRoom</name>
     <message>
-        <location filename="../src/chat/IpcChatRoom.cpp" line="232"/>
+        <location filename="../src/chat/IpcChatRoom.cpp" line="231"/>
         <source>The file %1 cannot be uploaded because its size of %2 exceeds the allowed maximum of %3.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5643,7 +5648,7 @@
         <translation>Прийняти</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCallManager.cpp" line="880"/>
+        <location filename="../src/sip/SIPCallManager.cpp" line="897"/>
         <source>Call back</source>
         <translation>Передзвонити</translation>
     </message>
@@ -5654,7 +5659,7 @@
         <translation>Відхилити</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCallManager.cpp" line="847"/>
+        <location filename="../src/sip/SIPCallManager.cpp" line="864"/>
         <source>Missed call from %1</source>
         <translation>Пропущений дзвінок від %1</translation>
     </message>
@@ -6636,7 +6641,7 @@
 <context>
     <name>Toggler</name>
     <message>
-        <location filename="../src/sip/Toggler.cpp" line="21"/>
+        <location filename="../src/sip/Toggler.cpp" line="22"/>
         <source>Failed to toggle the state of %1.</source>
         <translation>Не вдалося перемкнути стан %1.</translation>
     </message>
