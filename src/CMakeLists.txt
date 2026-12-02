@@ -22,6 +22,7 @@ find_package(KF6SyntaxHighlighting REQUIRED)
 find_package(ICU REQUIRED COMPONENTS uc i18n data)
 find_package(QCoro6 REQUIRED COMPONENTS Core Network)
 find_package(Pj REQUIRED)
+find_package(sentry REQUIRED)
 
 if(UNIX)
     include(FindPkgConfig)
@@ -574,6 +575,8 @@ qt_add_qml_module(gonnect
         SecretResponse.h
         SelectionState.h
         SelectionState.cpp
+        SentryController.h
+        SentryController.cpp
         StateManager.cpp
         StateManager.h
         Ticker.h
@@ -1051,6 +1054,7 @@ target_link_libraries(gonnect
         ICU::data
         QCoro6::Core
         QCoro6::Network
+        sentry::sentry
         ${AKONADI_CONTACT_FACTORY}
         ${AKONADI_CALENDAR_FACTORY}
         ${CARDDAV_CONTACT_FACTORY}

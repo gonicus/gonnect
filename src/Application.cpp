@@ -178,6 +178,25 @@ void Application::termSignalHandler(int)
     (void)!::write(s_sigtermFd[0], &a, sizeof(a));
 }
 
+uint Application::logLevel() const
+{
+    static bool isInitialized = false;
+    static uint logLevel = 0;
+
+    if (!isInitialized) {
+        isInitialized = true;
+
+        if (m_isDebugRun) {
+            return 6;
+        }
+
+        ReadOnlyConfdSettings settings;
+        logLevel = settings.value("logging/level", 1).toUInt();
+    }
+
+    return logLevel;
+}
+
 void Application::handleSigTerm()
 {
     m_termNotifier->setEnabled(false);
