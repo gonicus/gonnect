@@ -5553,44 +5553,49 @@
 <context>
     <name>SIPAccount</name>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="69"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="95"/>
         <source>&apos;userUri&apos; is no valid SIP URI: %1</source>
         <translation>&apos;userUri&apos; не є допустимим SIP URI: %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="77"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="103"/>
         <source>&apos;userUri&apos; is required</source>
         <translation>&apos;userUri&apos; обов&apos;язковий</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="87"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="113"/>
         <source>&apos;voiceMailUri&apos; is no valid SIP URI: %1</source>
         <translation>&apos;voiceMailUri&apos; не є допустимим SIP URI: %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="102"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="128"/>
         <source>&apos;registrarUri&apos; is no valid SIP URI: %1</source>
         <translation>&apos;registrarUri&apos; не є допустимим SIP URI: %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="127"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="153"/>
         <source>&apos;registrarUri&apos; is required</source>
         <translation>&apos;registrarUri&apos; обов&apos;язковий</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="138"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="164"/>
         <source>&apos;proxies&apos; contains invalid SIP URI entry: %1</source>
         <translation>&apos;proxies&apos; містить недопустимий SIP URI: %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="484"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="514"/>
         <source>Failed to create %1: %2</source>
         <translation>Не вдалося створити %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="1057"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="1095"/>
         <source>Failed to persist SIP credentials: %1</source>
         <translation>Не вдалося зберегти облікові дані SIP: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/sip/SIPAccount.cpp" line="1336"/>
+        <source>No usable SRTP crypto suite available for account %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5604,22 +5609,22 @@
 <context>
     <name>SIPCall</name>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="431"/>
+        <location filename="../src/sip/SIPCall.cpp" line="433"/>
         <source>Failed to initialize microphone audio</source>
         <translation>Не вдалося ініціалізувати аудіо мікрофона</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="443"/>
+        <location filename="../src/sip/SIPCall.cpp" line="445"/>
         <source>Failed to initialize call audio</source>
         <translation>Не вдалося ініціалізувати аудіо виклику</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="922"/>
+        <location filename="../src/sip/SIPCall.cpp" line="936"/>
         <source>Active call with %1</source>
         <translation>Активний дзвінок з %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="951"/>
+        <location filename="../src/sip/SIPCall.cpp" line="965"/>
         <source>Hang up</source>
         <translation>Завершити</translation>
     </message>
