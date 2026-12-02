@@ -15,7 +15,9 @@ class AudioPort : public QObject, public pj::AudioMediaPort
     Q_DISABLE_COPY(AudioPort)
 
 public:
-    explicit AudioPort(QAudioDevice device);
+    enum class Direction { Capture, Playback };
+
+    AudioPort(QAudioDevice device, Direction direction);
     virtual ~AudioPort();
 
     bool initialize();
@@ -66,6 +68,8 @@ private:
 
     bool initFmt();
 
+    bool isCapture() const { return m_direction == Direction::Capture; }
+
     float activeTxLevel() const;
 
     void updateAudioLevel(const char *data, qint64 size);
@@ -80,6 +84,7 @@ private:
     bool m_isWarmingUp = false;
 
     QAudioDevice m_device;
+    const Direction m_direction;
 
     QPointer<QIODevice> m_io;
     QPointer<QAudioSink> m_sink;

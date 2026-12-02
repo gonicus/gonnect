@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.26)
-project(GOnnect VERSION 2.5.0 LANGUAGES CXX)
+project(GOnnect VERSION 2.6.0 LANGUAGES CXX)
 include(cmake/CCache.cmake)
 include(cmake/Workarounds.cmake)
 include(cmake/Versioning.cmake)
@@ -97,7 +97,7 @@ endif()
 find_package(Qt6 REQUIRED COMPONENTS Gui ${PLATFORM_QT_MODULES} Qml Quick QuickControls2 LinguistTools)
 qt_standard_project_setup(REQUIRES 6.10
     I18N_SOURCE_LANGUAGE en
-    I18N_TRANSLATED_LANGUAGES de es it fa fr ru uk
+    I18N_TRANSLATED_LANGUAGES de es it fa fr ru uk sv
 )
 
 # Adjust target path for qm files

@@ -130,14 +130,17 @@ modules:
           url-template: https://downloads.sourceforge.net/project/opencore-amr/vo-amrwbenc/vo-amrwbenc-${major}.${minor}.${patch}.tar.gz
 
   - name: pjsip
-    buildsystem: autotools
-    no-parallel-make: true
+    buildsystem: cmake-ninja
+    builddir: true
     config-opts:
-      - --disable-video
-      - --enable-ext-sound
-      - --with-opus
-      - --enable-libwebrtc-aec3
-      - CFLAGS=-fPIC
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+      - -DPJ_BUILD_APPS=OFF
+      - -DPJMEDIA_WITH_VIDEO=OFF
+      - -DPJMEDIA_WITH_AUDIODEV_ALSA=OFF
+      - -DPJMEDIA_WITH_OPUS_CODEC=ON
+      - -DPJMEDIA_WITH_WEBRTC_AEC3=ON
     sources:
       - type: git
         url: https://github.com/pjsip/pjproject.git
@@ -147,13 +150,12 @@ modules:
           type: git
           tag-pattern: ^([0-9]+\.[0-9]+(?:\.[0-9]+)?)$
       - type: patch
-        path: patches/pjproject-site-config.patch
-      - type: patch
-        path: patches/pjsip-mwi-crash.patch
-      - type: patch
-        path: patches/pjsip-ice-media-ioqueue.patch
-      - type: patch
-        path: patches/pjsip-cpu-flags.patch
+        paths:
+          - patches/pjproject-site-config.patch
+          - patches/pjproject-cisco-dlg-transport-pinning.patch
+          - patches/pjproject-cisco-srtp-to-rtp-fallback.patch
+          - patches/pjsip-mwi-crash.patch
+          - patches/pjsip-ice-media-ioqueue.patch
 
   - name: openldap
     config-opts:
@@ -258,11 +260,10 @@ modules:
         url: https://github.com/ivanenko/vCard.git
         commit: 9e6a5349d27733c931815b2e236807f3414ab251
       - type: patch
-        path: patches/vcard-cmake.patch
-      - type: patch
-        path: patches/vcard-do-not-skip-photo.patch
-      - type: patch
-        path: patches/vcard-fix-group-property-name.patch
+        paths:
+          - patches/vcard-cmake.patch
+          - patches/vcard-do-not-skip-photo.patch
+          - patches/vcard-fix-group-property-name.patch
 
   - name: hidapi
     buildsystem: cmake-ninja
