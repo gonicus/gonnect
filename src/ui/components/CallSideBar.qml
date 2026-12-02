@@ -246,16 +246,32 @@ Item {
             labelElide: control.extended ? Text.ElideNone : Text.ElideRight
 
             readonly property bool isConferenceChatSource: control.conferenceConnector
-                                                           && (control.conferenceChatInUse || control.conferenceConnector > 2)
+                                                           && (control.conferenceChatInUse
+                                                               || control.conferenceConnector.numberOfUsers > 2
+                                                               || !control.roomsAggregator?.bestMatchingChatRoom)
 
             onClicked: () => {
                 if (control.selectedSideBarMode === CallSideBar.Chat && !headerBar.isLinkedRoomShown) {
                     control.selectedSideBarMode = CallSideBar.None
                 } else {
                     control.selectedSideBarMode = CallSideBar.Chat
-                    control.manualChatSource = chatButton.isConferenceChatSource ? -1 : null
+                    control.manualChatSource = chatButton.chatSource()
                     chatSideBar.updateChatRoomNow()
                 }
+            }
+
+            function chatSource() : var {
+                if (chatButton.isConferenceChatSource) {
+                    return -1
+                }
+                const directRoom = control.roomsAggregator?.bestMatchingChatRoom
+                if (directRoom) {
+                    return {
+                        provider: control.roomsAggregator.providerOfRoom(directRoom),
+                        roomId: directRoom.id
+                    }
+                }
+                return null
             }
         }
 
