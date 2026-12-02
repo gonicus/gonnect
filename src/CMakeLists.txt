@@ -21,16 +21,15 @@ find_package(cmark REQUIRED)
 find_package(KF6SyntaxHighlighting REQUIRED)
 find_package(ICU REQUIRED COMPONENTS uc i18n data)
 find_package(QCoro6 REQUIRED COMPONENTS Core Network)
+find_package(Pj REQUIRED)
 
 if(UNIX)
     include(FindPkgConfig)
     find_package(PkgConfig REQUIRED)
-    pkg_check_modules(PJSIP REQUIRED libpjproject)
     pkg_check_modules(LIBUUID REQUIRED uuid IMPORTED_TARGET)
     pkg_check_modules(LIBUSB1 REQUIRED libusb-1.0 IMPORTED_TARGET)
     pkg_check_modules(LIBHIDAPI REQUIRED hidapi-hidraw IMPORTED_TARGET)
     list(APPEND PLATFORM_LIBRARIES
-        ${PJSIP_STATIC_LIBRARIES}
         PkgConfig::LIBUUID
         PkgConfig::LIBUSB1
         PkgConfig::LIBHIDAPI)
@@ -46,14 +45,9 @@ if(UNIX)
             sqlcipher::sqlcipher
             SnowballStem::libstemmer)
     endif()
-
-    add_definitions(${PJSIP_STATIC_CFLAGS})
-    include_directories(${PJSIP_STATIC_INCLUDE_DIRS})
-    link_directories(${PJSIP_STATIC_LIBRARY_DIRS})
 else()
     find_package(SnowballStem REQUIRED)
     find_package(sqlcipher REQUIRED)
-    find_package(pjproject REQUIRED)
     find_package(hidapi REQUIRED)
     find_package(libusb REQUIRED)
     find_package(wintoast REQUIRED)
@@ -62,15 +56,12 @@ else()
     list(APPEND PLATFORM_LIBRARIES
         SnowballStem::libstemmer
         sqlcipher::sqlcipher
-        pjproject::pjproject
         hidapi::hidapi
         libusb::libusb
         wintoast::wintoast
         QHotkey
         runtimeobject)
 endif()
-
-add_definitions(-DPJMEDIA_HAS_RTCP_XR=1 -DPJMEDIA_STREAM_ENABLE_XR=1)
 
 set(APP_SOURCES main.cpp)
 set(APP_OUTPUT_NAME gonnect)
@@ -613,8 +604,12 @@ qt_add_qml_module(gonnect
         sip/SIPAudioDevice.cpp
         sip/SIPBuddy.h
         sip/SIPBuddy.cpp
+        sip/SIPCallInfo.h
+        sip/SIPCallInfo.cpp
         sip/SIPCallRoutingHop.h
         sip/SIPCallRoutingHop.cpp
+        sip/SIPRemotePartyId.h
+        sip/SIPRemotePartyId.cpp
         sip/SIPCall.h
         sip/SIPCall.cpp
         sip/SIPCallManager.h
@@ -1045,6 +1040,7 @@ target_link_libraries(gonnect
         Qt6::WebEngineQuick
         GOnnectVersion
         ${PLATFORM_LIBRARIES}
+        Pj::pjsua2
         qt6keychain
         hid-rp
         #hunspell::hunspell
