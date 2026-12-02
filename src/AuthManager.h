@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QQmlEngine>
 #include <QNetworkRequestFactory>
+#include <QCoroTask>
 
 class QOAuth2AuthorizationCodeFlow;
 class QOAuthHttpServerReplyHandler;
@@ -74,6 +75,8 @@ private:
     explicit AuthManager(QObject *parent = nullptr);
 
     void init();
+    void markInitialized();
+    QCoro::Task<> readRefreshToken();
     void storeRefreshToken(const QString &token) const;
     void setIsWaitingForAuth(bool value);
     void startBrowserAuth();
