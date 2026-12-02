@@ -1,7 +1,7 @@
 import yaml
 from lxml import etree
 
-lang = "it_IT"
+lang = "sv_SE"
 
 en = dict()
 other = dict()
