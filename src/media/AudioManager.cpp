@@ -2,8 +2,6 @@
 #include <QRegularExpression>
 #include <QMediaDevices>
 #include <QAudioDevice>
-#include <QAudioOutput>
-#include <QAudioInput>
 #include <pjsua-lib/pjsua.h>
 
 #include "AudioManager.h"
@@ -187,15 +185,11 @@ void AudioManager::setPlaybackDeviceId(const QString &id)
         qCInfo(lcAudioManager) << "set playback device to default";
     }
 
-    if (m_playOutput) {
-        delete m_playOutput;
-    }
-
-    m_playOutput = getQtAudioOutputForHash(m_playbackHash);
+    const auto playbackDevice = playbackDeviceForHash(m_playbackHash);
     if (m_playbackAudioPort) {
-        m_playbackAudioPort->setAudioDevice(m_playOutput->device());
+        m_playbackAudioPort->setAudioDevice(playbackDevice);
     } else {
-        m_playbackAudioPort = new AudioPort(m_playOutput->device());
+        m_playbackAudioPort = new AudioPort(playbackDevice, AudioPort::Direction::Playback);
         if (!m_playbackAudioPort->initialize()) {
             qCWarning(lcAudioManager) << "unable to initialize playback device";
         }
@@ -237,16 +231,12 @@ void AudioManager::setCaptureDeviceId(const QString &id)
         qCInfo(lcAudioManager) << "set capture device to default";
     }
 
-    if (m_captureInput) {
-        delete m_captureInput;
-    }
-
-    m_captureInput = getQtAudioInputForHash(m_captureHash);
+    const auto captureDevice = captureDeviceForHash(m_captureHash);
     if (m_captureAudioPort) {
-        m_captureAudioPort->setAudioDevice(m_captureInput->device());
+        m_captureAudioPort->setAudioDevice(captureDevice);
 
     } else {
-        m_captureAudioPort = new AudioPort(m_captureInput->device());
+        m_captureAudioPort = new AudioPort(captureDevice, AudioPort::Direction::Capture);
         if (!m_captureAudioPort->initialize()) {
             qCWarning(lcAudioManager) << "unable to initialize capture device";
         }
@@ -395,70 +385,40 @@ void AudioManager::doProfileElection()
     }
 }
 
-QAudioOutput *AudioManager::getQtAudioOutputForHash(const QString &id)
+QAudioDevice AudioManager::playbackDeviceForHash(const QString &id) const
 {
-    QAudioOutput *dev = nullptr;
-    bool isDefaultDevice = false;
-
-    if (m_devices.count() >= 2) {
-        if (id == m_devices.value(1)->uniqueId()) {
-            isDefaultDevice = true;
-        }
-    }
+    const bool isDefaultDevice = m_devices.count() >= 2 && id == m_devices.value(1)->uniqueId();
 
     if (!isDefaultDevice) {
         const QList<QAudioDevice> audioDevices = QMediaDevices::audioOutputs();
         for (const QAudioDevice &device : audioDevices) {
-            auto calculatedHash = SIPAudioDevice::makeHash(device.description(), false);
-            if (calculatedHash == id) {
-                dev = new QAudioOutput(device, this);
-                break;
+            if (SIPAudioDevice::makeHash(device.description(), false) == id) {
+                return device;
             }
         }
+
+        qCWarning(lcAudioManager) << "Audio playback device not found - using default";
     }
 
-    if (!dev) {
-        if (!isDefaultDevice) {
-            qCWarning(lcAudioManager) << "audio device not found - using default";
-        }
-
-        dev = new QAudioOutput(QMediaDevices::defaultAudioOutput(), this);
-    }
-
-    return dev;
+    return QMediaDevices::defaultAudioOutput();
 }
 
-QAudioInput *AudioManager::getQtAudioInputForHash(const QString &id)
+QAudioDevice AudioManager::captureDeviceForHash(const QString &id) const
 {
-    QAudioInput *dev = nullptr;
-    bool isDefaultDevice = false;
-
-    if (m_devices.count() >= 2) {
-        if (id == m_devices.first()->uniqueId()) {
-            isDefaultDevice = true;
-        }
-    }
+    const bool isDefaultDevice = m_devices.count() >= 2 && id == m_devices.first()->uniqueId();
 
     if (!isDefaultDevice) {
         const QList<QAudioDevice> audioDevices = QMediaDevices::audioInputs();
         for (const QAudioDevice &device : std::as_const(audioDevices)) {
-            auto calculatedHash = SIPAudioDevice::makeHash(device.description(), true);
-            if (calculatedHash == id) {
-                dev = new QAudioInput(device, this);
-                break;
+            if (SIPAudioDevice::makeHash(device.description(), true) == id) {
+                return device;
             }
         }
+
+        qCWarning(lcAudioManager) << "Audio capture device not found - using default";
     }
 
-    if (!dev) {
-        if (!isDefaultDevice) {
-            qCWarning(lcAudioManager) << "audio device not found - using default";
-        }
-
-        dev = new QAudioInput(QMediaDevices::defaultAudioInput(), this);
-    }
-
-    return dev;
+    return QMediaDevices::defaultAudioInput();
 }
 
 bool AudioManager::hasCaptureAudioLevel() const
