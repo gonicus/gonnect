@@ -135,6 +135,8 @@ ChatUser::PresenceState IpcDispatcher::presenceStateConv(
         return ChatUser::PresenceState::Away;
     case PresenceStateGadget::PresenceState::Online:
         return ChatUser::PresenceState::Online;
+    case PresenceStateGadget::PresenceState::OnCall:
+        return ChatUser::PresenceState::OnCall;
     }
 
     qCCritical(lcIpcDispatcher) << "Unknown state:" << state;
@@ -2615,8 +2617,11 @@ void IpcDispatcher::forwardOwnPresenceState()
         break;
 
     case PresenceState::State::Away:
-    case PresenceState::State::Busy:
         statusReq.setState(PresenceStateGadget::PresenceState::Away);
+        break;
+
+    case PresenceState::State::Busy:
+        statusReq.setState(PresenceStateGadget::PresenceState::OnCall);
         break;
 
     case PresenceState::State::Available:
