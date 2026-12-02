@@ -104,7 +104,7 @@
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="130"/>
         <source>Me</source>
-        <translation type="unfinished"></translation>
+        <translation>Я</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="149"/>
@@ -114,7 +114,7 @@
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="157"/>
         <source>%1, %2</source>
-        <translation type="unfinished"></translation>
+        <translation>% 1, % 2</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="265"/>
@@ -132,17 +132,17 @@
     <message>
         <location filename="../src/ui/ActivitiesModel.cpp" line="31"/>
         <source>Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Изображения</translation>
     </message>
     <message>
         <location filename="../src/ui/ActivitiesModel.cpp" line="34"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудио</translation>
     </message>
     <message>
         <location filename="../src/ui/ActivitiesModel.cpp" line="37"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Видео</translation>
     </message>
     <message>
         <location filename="../src/ui/ActivitiesModel.cpp" line="40"/>
@@ -153,12 +153,12 @@
         <location filename="../src/ui/ActivitiesModel.cpp" line="43"/>
         <location filename="../src/ui/ActivitiesModel.cpp" line="521"/>
         <source>Removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалено</translation>
     </message>
     <message>
         <location filename="../src/ui/ActivitiesModel.cpp" line="46"/>
         <source>Message</source>
-        <translation type="unfinished"></translation>
+        <translation>Сообщение</translation>
     </message>
 </context>
 <context>
@@ -166,17 +166,17 @@
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="34"/>
         <source>Activities</source>
-        <translation type="unfinished"></translation>
+        <translation>Деятельность</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="81"/>
         <source>All activities</source>
-        <translation type="unfinished"></translation>
+        <translation>Все мероприятия</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="82"/>
         <source>SIP</source>
-        <translation type="unfinished">SIP</translation>
+        <translation>SIP</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="83"/>
