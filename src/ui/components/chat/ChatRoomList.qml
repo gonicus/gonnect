@@ -11,6 +11,7 @@ Repeater {
     property alias sortStrategy: proxyModel.sortStrategy
     property alias onlyUnread: proxyModel.onlyUnread
     property alias groupFavorites: proxyModel.groupFavorites
+    property alias groupLowPriorityRooms: proxyModel.groupLowPriorityRooms
 
     property bool active: true
     property alias showSectionHeader: proxyModel.showSectionHeader
@@ -92,6 +93,8 @@ Repeater {
                             ViewHelper.showFileUploadDialog(room, urls)
                         }
         onFavoriteToggled: () => control.chatProvider.requestToggleRoomFavorite(
+                                     control.chatProvider.chatRoomByRoomId(delg.roomId))
+        onLowPriorityToggled: () => control.chatProvider.requestToggleRoomLowPriority(
                                      control.chatProvider.chatRoomByRoomId(delg.roomId))
         onEditRoomTriggered: () => ViewHelper.showEditRoomDialog(control.chatProvider, delg.roomId)
         onInviteUsersTriggered: () => ViewHelper.showInviteUserToRoomDialog(control.chatProvider, delg.roomId)

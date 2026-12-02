@@ -30,7 +30,11 @@ class IChatRoom : public QObject
     Q_PROPERTY(QString invitationText READ invitationText NOTIFY invitationTextChanged FINAL)
     Q_PROPERTY(bool isInitiallyLoaded READ isInitiallyLoaded NOTIFY isInitiallyLoadedChanged FINAL)
     Q_PROPERTY(bool isDirectChat READ isDirectChat NOTIFY isDirectChatChanged FINAL)
+
+    /// isFavorite and isLowPriority are mutually exclusive
     Q_PROPERTY(bool isFavorite READ isFavorite NOTIFY isFavoriteChanged FINAL)
+    Q_PROPERTY(bool isLowPriority READ isLowPriority NOTIFY isLowPriorityChanged FINAL)
+
     Q_PROPERTY(bool isLoadingMessageHistory READ isLoadingMessageHistory NOTIFY
                        isLoadingMessageHistoryChanged FINAL)
     Q_PROPERTY(bool hasPresenceState READ hasPresenceState NOTIFY hasPresenceStateChanged FINAL)
@@ -87,6 +91,7 @@ public:
     virtual QString avatarPath() = 0;
     virtual QString invitationText() = 0;
     virtual bool isFavorite() = 0;
+    virtual bool isLowPriority() = 0;
     virtual IChatRoom::JoinRule joinRule() = 0;
     virtual qsizetype notificationCount() = 0;
     virtual IChatRoom::Permissions permissions() = 0;
@@ -258,6 +263,7 @@ Q_SIGNALS:
     void avatarPathChanged();
     void invitationTextChanged();
     void isFavoriteChanged();
+    void isLowPriorityChanged();
     void notificationCountChanged(qsizetype count);
     void joinRuleChanged();
     void isDirectChatChanged();

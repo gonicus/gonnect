@@ -513,6 +513,22 @@ void IpcChatRoom::setIsFavorite(bool value)
     if (m_isFavorite != value) {
         m_isFavorite = value;
         Q_EMIT isFavoriteChanged();
+
+        if (m_isFavorite) {
+            setIsLowPriority(false);
+        }
+    }
+}
+
+void IpcChatRoom::setIsLowPriority(bool value)
+{
+    if (m_isLowPriority != value) {
+        m_isLowPriority = value;
+        Q_EMIT isLowPriorityChanged();
+
+        if (m_isLowPriority) {
+            setIsFavorite(false);
+        }
     }
 }
 

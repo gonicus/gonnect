@@ -17,6 +17,7 @@ Item {
     required property string avatarPath
     required property int unreadCount
     required property bool isFavorite
+    required property bool isLowPriority
     required property bool hasPresenceState
     required property int presenceState
     required property int permissions
@@ -36,6 +37,7 @@ Item {
 
     signal clicked
     signal favoriteToggled
+    signal lowPriorityToggled
     signal leaveRoomTriggered
     signal editRoomTriggered
     signal inviteUsersTriggered
@@ -217,7 +219,10 @@ Item {
         ChatRoomContextMenu {
             id: contextMenu
 
+            isLowPriority: control.isLowPriority
+
             onFavoriteToggled: () => control.favoriteToggled()
+            onLowPriorityToggled: () => control.lowPriorityToggled()
             onLeaveRoomTriggered: () => control.leaveRoomTriggered()
             onEditRoomTriggered: () => control.editRoomTriggered()
             onInviteUsersTriggered: () => control.inviteUsersTriggered()
