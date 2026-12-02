@@ -66,19 +66,12 @@ void VideoManager::acquireCameras()
     portal.AccessCamera([this, &portal](uint code, const QVariantMap &response) {
         if (code != AbstractPortal::ResponseCode::SUCCESS) {
             m_portalPending = false;
-            m_settings->setValue("video/cameraAccessDenied", true);
-
-            const bool isPipeWireCameraActive =
-                    qgetenv("QTWEBENGINE_CHROMIUM_FLAGS").contains("WebRtcPipeWireCamera");
-            setCameraAccessState(isPipeWireCameraActive ? CameraAccessState::DeniedRestartRequired
-                                                        : CameraAccessState::Denied);
-
+            setCameraAccessState(CameraAccessState::Denied);
             qCWarning(lcVideoManager)
                     << "camera access not granted:" << response.value("error").toString();
             return;
         }
 
-        m_settings->remove("video/cameraAccessDenied");
         setCameraAccessState(CameraAccessState::Granted);
 
         portal.OpenPipeWireRemote([this](int fd, const QString &error) {
@@ -140,8 +133,7 @@ VideoDevice VideoManager::selectedDevice() const
 
 bool VideoManager::isCameraAccessDenied() const
 {
-    return m_cameraAccessState == CameraAccessState::Denied
-            || m_cameraAccessState == CameraAccessState::DeniedRestartRequired;
+    return m_cameraAccessState == CameraAccessState::Denied;
 }
 
 QList<VideoDevice> VideoManager::devicesFromMediaDevices() const
