@@ -79,7 +79,7 @@ jobs:
     permissions:
       contents: write # push update branches in this repository
       pull-requests: write # open update pull requests
-    
+
     strategy:
       matrix:
         branch: [ main ]
@@ -89,6 +89,9 @@ jobs:
       with:
         ref: ${{ matrix.branch }}
         persist-credentials: false
+
+    - name: Cleanup Git LFS hooks for external data checker
+      run: rm -f .git/hooks/post-checkout .git/hooks/post-commit .git/hooks/post-merge .git/hooks/pre-push
 
     - uses: docker://ghcr.io/flathub-infra/flatpak-external-data-checker:latest
       env:
