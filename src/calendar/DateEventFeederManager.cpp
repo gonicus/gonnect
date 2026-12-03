@@ -66,14 +66,12 @@ QCoro::Task<SecretResponse> DateEventFeederManager::acquireSecret(bool forceProm
 
     const auto configIdHash = settings.hashForSettingsGroup(configId);
     const auto secretKey = QString("%1_%2").arg(configId, configIdHash);
+    const auto credentials = co_await Credentials::instance().getAsync(secretKey + "/secret");
 
-    const auto [error, secret, message] =
-            co_await Credentials::instance().getAsync(secretKey + "/secret");
-
-    if (error == QKeychain::NoError && !forcePrompt) {
-        co_return SecretResponse{ secret };
+    if (credentials.error == QKeychain::NoError && !forcePrompt) {
+        co_return SecretResponse{ credentials.secret };
     }
-    if (error != QKeychain::EntryNotFound && !forcePrompt) {
+    if (credentials.error != QKeychain::EntryNotFound && !forcePrompt) {
         co_return SecretResponse{ QString(), true };
     }
 

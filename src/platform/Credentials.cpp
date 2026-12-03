@@ -242,6 +242,7 @@ QCoro::Task<CredentialsReadResult> Credentials::getAsync(const QString &key)
             }
         });
 
-    const auto [error, secret, message] = co_await qCoro(&waiter, &CredentialsWaiter::received);
-    co_return CredentialsReadResult{ error, secret, message };
+    const auto result = co_await qCoro(&waiter, &CredentialsWaiter::received);
+    co_return CredentialsReadResult{ std::get<0>(result), std::get<1>(result),
+                                     std::get<2>(result) };
 }
