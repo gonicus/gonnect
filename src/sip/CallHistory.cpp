@@ -336,7 +336,10 @@ void CallHistory::readFromDatabase()
 ContactInfo CallHistory::lastOutgoingSipInfo() const
 {
     for (const auto historyItem : std::as_const(m_historyItems)) {
-        if (historyItem->type() == CallHistoryItem::Type::Outgoing) {
+        const auto type = historyItem->type();
+
+        if (type.testFlag(CallHistoryItem::Type::Outgoing)
+            && type.testFlag(CallHistoryItem::Type::SIPCall)) {
             const auto callInfo =
                     PhoneNumberUtil::instance().contactInfoBySipUrl(historyItem->remoteUrl());
             if (!callInfo.isAnonymous) {
