@@ -1,12 +1,9 @@
 Rename the output files to sqlcipher instead of sqlite3.
 This is needed to avoid conflicts with the official SQLite library when both are installed on the same system.
 Custom patch provided by the Conan Center Index.
-
-diff --git a/Makefile.msc b/Makefile.msc
-index ea66f18..be24078 100644
 --- a/Makefile.msc
 +++ b/Makefile.msc
-@@ -307,9 +307,9 @@ SQLITE3H = sqlite3.h
+@@ -307,9 +307,9 @@
  #
  !IFNDEF SQLITE3DLL
  !IF $(FOR_WIN10)!=0
@@ -18,7 +15,7 @@ index ea66f18..be24078 100644
  !ENDIF
  !ENDIF
  
-@@ -729,7 +729,7 @@ SHELL_CORE_SRC = $(SQLITE3C)
+@@ -729,7 +729,7 @@
  SHELL_CORE_DEP = $(SQLITE3DLL)
  # <<mark>>
  !ELSEIF $(USE_AMALGAMATION)==0
@@ -27,7 +24,7 @@ index ea66f18..be24078 100644
  # <</mark>>
  !ELSE
  SHELL_CORE_DEP =
-@@ -752,7 +752,7 @@ TESTFIXTURE_DEP = zlib $(TESTFIXTURE_DEP)
+@@ -752,7 +752,7 @@
  SHELL_CORE_LIB = $(SQLITE3LIB)
  # <<mark>>
  !ELSEIF $(USE_AMALGAMATION)==0
@@ -36,7 +33,7 @@ index ea66f18..be24078 100644
  # <</mark>>
  !ELSE
  SHELL_CORE_LIB =
-@@ -1804,7 +1804,7 @@ ALL_TCL_TARGETS =
+@@ -1807,7 +1807,7 @@
  # This is the default Makefile target.  The objects listed here
  # are what get build when you type just "make" with no arguments.
  #
@@ -45,7 +42,7 @@ index ea66f18..be24078 100644
  
  # Targets that require the Tcl library.
  #
-@@ -1828,11 +1828,11 @@ jimsh0.exe:	$(TOP)\autosetup\jimsh0.c
+@@ -1831,11 +1831,11 @@
  	cl -DHAVE__FULLPATH=1 $(TOP)\autosetup\jimsh0.c
  
  # <<mark>>
@@ -60,7 +57,7 @@ index ea66f18..be24078 100644
  
  tclsqlite3.def:	tclsqlite.lo
  	echo EXPORTS > tclsqlite3.def
-@@ -1870,9 +1870,9 @@ $(SQLITE3DLL):	$(LIBOBJ) $(LIBRESOBJS) $(CORE_LINK_DEP)
+@@ -1873,9 +1873,9 @@
  	$(LD) $(LDFLAGS) $(LTLINKOPTS) $(LTLIBPATHS) /DLL $(CORE_LINK_OPTS) /OUT:$@ $(LIBOBJ) $(LIBRESOBJS) $(LTLIBS) $(TLIBS)
  
  # <<block2>>
