@@ -1,4 +1,4 @@
 sources:
-  "6.31.0":
-    url: "https://download.kde.org/stable/frameworks/6.31/syntax-highlighting-6.31.0.tar.xz"
-    sha256: "7c2a64d3fd42ae433e9737b9cf6733b9ad3cb0e212285fd6820157d86831316c"
+  6.32.0:
+    url: https://github.com/KDE/syntax-highlighting/archive/refs/tags/v6.32.0.zip
+    sha256: 8270df8a24d60d67063aaab3d783c8c47c080ef2ccd694eac1b496caed40cd43

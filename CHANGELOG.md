@@ -1,3 +1,19 @@
+## [2.5.1](https://github.com/gonicus/gonnect/compare/v2.5.0...v2.5.1) (2026-12-03)
+
+### Bug Fixes
+
+* adjust PJSIP compile flags ([7300031](https://github.com/gonicus/gonnect/commit/730003180cdcf9b9b330fb64df306969574b9427))
+* correctly reject call in CallButtonBar ([#852](https://github.com/gonicus/gonnect/issues/852)) ([6d851ba](https://github.com/gonicus/gonnect/commit/6d851ba7b37e33dfb62d423f92cc89c7f0c79245))
+* do not show notification for other user status change ([#829](https://github.com/gonicus/gonnect/issues/829)) ([7a2be51](https://github.com/gonicus/gonnect/commit/7a2be514f757fcfcc8f58e3f17f5eec70b0ef3e2))
+* fixed audio device selection and direction ([#850](https://github.com/gonicus/gonnect/issues/850)) ([9312d46](https://github.com/gonicus/gonnect/commit/9312d46aa74c94139bac8e1157c01ae00a9b38d0))
+* fixed opening of correct chats during conference ([#856](https://github.com/gonicus/gonnect/issues/856)) ([344898e](https://github.com/gonicus/gonnect/commit/344898ef5ceaf8b461ff3c921294f8f14edbbcc2))
+* fixed subscription of toggler buddy ([#846](https://github.com/gonicus/gonnect/issues/846)) ([ac03db2](https://github.com/gonicus/gonnect/commit/ac03db27e32133f1c52df586fdeb3e1cf6363a72))
+* fixed temporary message ids in index db ([#845](https://github.com/gonicus/gonnect/issues/845)) ([fd80b2d](https://github.com/gonicus/gonnect/commit/fd80b2df296e0b82fbb3112c6f2315f80d606a21))
+* limit reading of HID events per tick ([#826](https://github.com/gonicus/gonnect/issues/826)) ([c392729](https://github.com/gonicus/gonnect/commit/c3927295514ff4981a78f231c8e0ff24220bfaa3))
+* message list fixes ([#843](https://github.com/gonicus/gonnect/issues/843)) ([fc8bbc3](https://github.com/gonicus/gonnect/commit/fc8bbc365757e0a0d43f31de267fa2e5374b026f))
+* rebase PJSIP patches onto 2.17 and restore FMA fix for conan ([08dbc7b](https://github.com/gonicus/gonnect/commit/08dbc7bd6622cb545c631aae1ee80ebc2958550d)), closes [#842](https://github.com/gonicus/gonnect/issues/842)
+* sync i18n ([#834](https://github.com/gonicus/gonnect/issues/834)) ([7e6b60a](https://github.com/gonicus/gonnect/commit/7e6b60a21e34bd473b9911c73e7eb6b662f18504))
+
 # [2.5.0](https://github.com/gonicus/gonnect/compare/v2.4.1...v2.5.0) (2026-11-25)
 
 ### Bug Fixes
