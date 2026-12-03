@@ -19,7 +19,8 @@ public:
         Outgoing = 1 << 0,
         IncomingBlocked = 1 << 1,
         SIPCall = 1 << 2,
-        JitsiMeetCall = 1 << 3
+        JitsiMeetCall = 1 << 3,
+        Established = 1 << 4
     };
     Q_ENUM(Type)
     Q_DECLARE_FLAGS(Types, Type)

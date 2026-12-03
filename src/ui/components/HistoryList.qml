@@ -376,7 +376,7 @@ Item {
                     Item {
                         id: durationLabel
                         implicitHeight: durationTextLabel.implicitHeight
-                        visible: delg.wasEstablished
+                        visible: delg.durationSeconds > 0
                         anchors {
                             left: parent.left
                             right: parent.right
