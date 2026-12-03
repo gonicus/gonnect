@@ -1,7 +1,6 @@
 versions:
-  "6.31.0":
+  6.32.0:
     folder: all
-
 updater:
   source: github
   id: KDE/syntax-highlighting
