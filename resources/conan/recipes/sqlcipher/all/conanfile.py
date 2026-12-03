@@ -132,6 +132,7 @@ class SqlcipherConan(ConanFile):
             # INFO: These flags are mandatory: https://github.com/sqlcipher/sqlcipher/blob/v4.16.0/README.md#compiling
             opt_feature_flags.append("-DHAVE_STDINT_H")
             opt_feature_flags.append("-DSQLITE_EXTRA_INIT=sqlcipher_extra_init")
+            opt_feature_flags.append("-DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init")
             opt_feature_flags.append("-DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown")
             opt_feature_flags.append(f"-DSQLITE_TEMP_STORE={self._temp_store_nmake_value}")
         else:
