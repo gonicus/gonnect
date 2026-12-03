@@ -3,7 +3,10 @@
 #include <QtWebEngineQuick>
 #include <QtProtobuf>
 #include "Application.h"
+#include "CameraFrameSchemeHandler.h"
 #include "GlobalInfo.h"
+#include "JitsiConnector.h"
+#include "LibAvLogging.h"
 #include "PersonCoinProvider.h"
 #include "WebEngineKeyEventFilter.h"
 
@@ -171,7 +174,9 @@ int main(int argc, char *argv[])
                        "%{if-critical}\033[31m%{endif}"
                        "%{if-fatal}\033[31m%{backtrace depth=3}%{endif}\033[0m %{message}");
     setup_unix_signal_handlers();
+    LibAvLogging::install();
 
+    CameraFrameSchemeHandler::registerScheme();
     QtWebEngineQuick::initialize();
 
 #ifdef Q_OS_LINUX
@@ -196,17 +201,21 @@ int main(int argc, char *argv[])
         if (GlobalInfo::instance().isWorkaroundActive(GlobalInfo::WorkaroundId::GOW_003)) {
             chromiumFlags.push_back("--disable-renderer-accessibility");
         }
-
+        if (JitsiConnector::readIsNativeVideoEnabled()) {
+            // Taps encoded remote video for decoding in GOnnect
+            chromiumFlags.push_back("--enable-blink-features=RTCRtpScriptTransform");
+        }
 #ifdef Q_OS_LINUX
         if (!GlobalInfo::instance().isWorkaroundActive(GlobalInfo::WorkaroundId::GOW_004)) {
             chromiumFlags.push_back("--enable-features=WebRtcPipeWireCamera");
         }
 #endif
-
         if (chromiumFlags.size() > 0) {
             qputenv("QTWEBENGINE_CHROMIUM_FLAGS", chromiumFlags.join(" ").toStdString().c_str());
         }
     } else {
+        // Replaces all defaults - requires --enable-blink-features=RTCRtpScriptTransform for native
+        // video
         qputenv("QTWEBENGINE_CHROMIUM_FLAGS", webenginePresetEnv);
     }
 
