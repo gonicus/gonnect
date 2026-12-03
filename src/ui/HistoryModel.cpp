@@ -232,7 +232,8 @@ QVariant HistoryModel::data(const QModelIndex &index, int role) const
         return item->durationSeconds();
 
     case static_cast<int>(Roles::WasEstablished):
-        return item->durationSeconds() > 0;
+        return item->type().testFlag(CallHistoryItem::Type::Established)
+                || item->durationSeconds() > 0;
 
     case static_cast<int>(Roles::IsAnonymous):
         return contactInfo.isAnonymous;
