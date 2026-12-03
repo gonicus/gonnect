@@ -321,7 +321,7 @@ modules:
       - "--disable-tcl"
       - "--disable-shared"
     build-options:
-      cflags: "-DSQLITE_HAS_CODEC -fvisibility=hidden -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown"
+      cflags: "-DSQLITE_HAS_CODEC -fvisibility=hidden -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown"
       ldflags: "-lcrypto"
     post-install:
       - install -d /app/include/sqlcipher
