@@ -89,8 +89,8 @@ modules:
       - install -Dm644 ../krb5.conf -t ${FLATPAK_DEST}/etc/
     sources:
       - type: archive
-        url: https://kerberos.org/dist/krb5/1.22/krb5-1.22.2.tar.gz
-        sha256: 3243ffbc8ea4d4ac22ddc7dd2a1dc54c57874c40648b60ff97009763554eaf13
+        url: https://kerberos.org/dist/krb5/1.22/krb5-1.22.3.tar.gz
+        sha256: fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b
         x-checker-data:
           type: anitya
           project-id: 13287
@@ -207,8 +207,8 @@ modules:
       - -DICAL_BUILD_DOCS=false
     sources:
       - type: archive
-        url: https://github.com/libical/libical/releases/download/v3.0.20/libical-3.0.20.tar.gz
-        sha256: e73de92f5a6ce84c1b00306446b290a2b08cdf0a80988eca0a2c9d5c3510b4c2
+        url: https://github.com/libical/libical/releases/download/v4.0.8/libical-4.0.8.tar.gz
+        sha256: cd486bb3ece8256c34f1a236e174992c66ecb46b592a65f3f55d24d49eb66a5d
         x-checker-data:
           type: anitya
           project-id: 1637
@@ -245,8 +245,8 @@ modules:
     buildsystem: cmake-ninja
     sources:
       - type: archive
-        url: https://download.gnome.org/sources/evolution-data-server/3.60/evolution-data-server-3.60.1.tar.xz
-        sha256: 33f92d3b8822eba04c313796c0778cbb65a1a38472e857edc5f98854cca9b34c
+        url: https://download.gnome.org/sources/evolution-data-server/3.62/evolution-data-server-3.62.2.tar.xz
+        sha256: 7872fc206b682e8fd8899bb251ad8790704f7b84f3bade48700051333573253d
         x-checker-data:
           type: gnome
           name: evolution-data-server
@@ -304,8 +304,8 @@ modules:
     sources:
       - type: git
         url: https://invent.kde.org/frameworks/syntax-highlighting.git
-        tag: v6.31.0
-        commit: 6d8ab7945958e7354295db7f399cce06f7de7571
+        tag: v6.32.0
+        commit: 3b10888aaaedb01b3c2171a098c5768c467b981c
         x-checker-data:
           type: git
           tag-pattern: ^v([0-9.]+)$
@@ -330,8 +330,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/sqlcipher/sqlcipher.git
-        tag: v4.19.0
-        commit: c4b275a47932888216bade83aff2bbc73df0ff85
+        tag: v4.21.0
+        commit: 367f8d64f4252a7c1dd478a56ebe4b31c66b1867
         x-checker-data:
           type: git
           tag-pattern: ^v([0-9.]+)$
@@ -345,8 +345,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/snowballstem/snowball.git
-        tag: v3.1.1
-        commit: cd195b51e948a902a4312f023f4a14392516a543
+        tag: v3.2.1
+        commit: dfa0d1823b8dfed6ae4f16cdd04b523f281d245b
         x-checker-data:
           type: git
           tag-pattern: ^v([0-9.]+)$
