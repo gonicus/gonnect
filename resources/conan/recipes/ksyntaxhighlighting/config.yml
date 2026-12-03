@@ -5,5 +5,7 @@ versions:
 updater:
   source: github
   id: KDE/syntax-highlighting
-  branch: master
-  url-pattern: https://github.com/KDE/syntax-highlighting/archive/${sha}.zip
+  use_tags: true
+  prefix: v
+  strip_prefix: true
+  url-pattern: https://github.com/KDE/syntax-highlighting/archive/refs/tags/v${version}.zip

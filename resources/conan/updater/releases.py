@@ -9,7 +9,7 @@ from string import Template
 from typing import Optional
 from .logger import logger
 
-s = requests_cache.CachedSession(f'updater{os.getenv('GITHUB_JOB', '')}{os.getenv('GITHUB_RUN_ID', '')}')
+s = requests_cache.CachedSession(f"updater{os.getenv('GITHUB_JOB', '')}{os.getenv('GITHUB_RUN_ID', '')}")
 
 def fix_version(version: str) -> str:
     """_summary_
@@ -31,17 +31,24 @@ def fix_version(version: str) -> str:
 
     skip = False
 
-    m = re.match(r"^(\d+\.\d+)$", base_version)
+    m = re.match(r"^(\d+\.\d+\.\d+)$", base_version)
     if m:
-        # incomplete, e.g. "10.46" -> "10.46.0"
-        base_version += ".0"
+        # valid semver, e.g. "1.0.0"
         skip = True
 
-    m = re.match(r"^(\d+\.\d+\.\d+)([a-z]+)\.?(\d+)$", base_version)
-    if m:
-        # 1.1.0rc1 -> 1.1.0-rc.1
-        base_version = f"{m.group(1)}-{m.group(2)}.{m.group(3)}"
-        skip = True
+    if not skip:
+        m = re.match(r"^(\d+\.\d+)$", base_version)
+        if m:
+            # incomplete, e.g. "10.46" -> "10.46.0
+            base_version += ".0"
+            skip = True
+
+    if not skip:
+        m = re.match(r"^(\d+\.\d+\.\d+)([a-z]+)\.?(\d+)$", base_version)
+        if m:
+            # 1.1.0rc1 -> 1.1.0-rc.1
+            base_version = f"{m.group(1)}-{m.group(2)}.{m.group(3)}"
+            skip = True
 
     if not skip:
         m = re.match(r"^(\d{4})[\.-]?(\d{2})[\.-]?(\d{2})?$", base_version)
@@ -75,15 +82,18 @@ def fix_version(version: str) -> str:
     return base_version + build_no_suffix
 
 class Release:
-    def __init__(self, version, config, payload=None, name="", logger=None):
+    def __init__(self, version, config, payload=None, name="", custom_logger=None):
         self._name = name
         self.version = version
+        self.raw_version = version
         self.config = config
-        self.payload = payload
+        if "prefix" in self.config and version.startswith(self.config["prefix"]) and "strip_prefix" in self.config and self.config["strip_prefix"] is True:
+            self.version = version[len(self.config["prefix"]):]                
+        self.payload = payload if payload is not None else {}
         self.semver_version = None
         self._download_url = None
         self._hash = None
-        self._logger = logger if logger is not None else logger
+        self._logger = custom_logger if custom_logger is not None else logger
         self._buildno_updated = False
 
     def __str__(self):
@@ -123,16 +133,16 @@ class Release:
                         patch = 0
                         pre = None
                         if "major" in groups:
-                            major = int(groups['major']) if groups['major'] is not None and groups['major'].isdigit() else ord(groups['major']) if len(groups['major']) > 0 else 0
+                            major = int(groups['major']) if groups['major'] is not None and groups['major'].isdigit() else ord(groups['major'][0]) if groups['major'] else 0
                         if "minor" in groups:
-                            minor = int(groups['minor']) if groups['minor'] is not None and groups['minor'].isdigit() else ord(groups['minor']) if len(groups['minor']) > 0 else 0
+                            minor = int(groups['minor']) if groups['minor'] is not None and groups['minor'].isdigit() else ord(groups['minor'][0]) if groups['minor'] else 0
                         if "patch" in groups:
-                            patch = int(groups['patch']) if groups['patch'] is not None and groups['patch'].isdigit() else ord(groups['patch']) if len(groups['patch']) > 0 else 0
+                            patch = int(groups['patch']) if groups['patch'] is not None and groups['patch'].isdigit() else ord(groups['patch'][0]) if groups['patch'] else 0
                         if "pre" in groups:
                             pre = groups['pre']
                         self.semver_version = semver.Version(major, minor, patch, prerelease=pre)
                     else:
-                        parts = [x if x.isdigit() else ord(x) if len(x) > 0 else 0 for x in m.groups()] # convert chars to numbers
+                        parts: list[int] = [int(x) if x.isdigit() else ord(x) if len(x) > 0 else 0 for x in m.groups()] # convert chars to numbers
                         parts += [0] * (3 - len(parts)) # fill up missing numbers
                         self.semver_version = semver.Version(*parts)
             else:
@@ -172,14 +182,15 @@ class Release:
                 else:
                     data["arch"] = arch
             data["version"] = self.version
+            data["semver"] = self.semver_version
 
             if self.semver_version is not None:
                 data["major"] = self.semver_version.major
                 data["minor"] = self.semver_version.minor
                 data["patch"] = self.semver_version.patch
 
-            templ = Template(self.config["url-pattern"])
-            return templ.substitute(**data)
+            template = Template(self.config["url-pattern"])
+            return template.substitute(**data)
 
     @property
     def logger(self):
@@ -211,11 +222,11 @@ class Release:
 
     @property
     def hash(self) -> str:
-        return self._hash
+        return self._hash or ""
 
     @property
     def download_url(self) -> str:
-        return self._download_url
+        return self._download_url or ""
 
     def __gt__(self, other):
         return self.semver() > other.semver()
@@ -253,7 +264,7 @@ class GithubRelease(Release):
                 self._hash = ""
         return self._hash
 
-class AmityaRelease(Release):
+class AnityaRelease(Release):
     def __init__(self, version, config, payload={}):
         super().__init__(version, config, payload, payload["name"])
         self._github_repo = None
@@ -268,20 +279,20 @@ class AmityaRelease(Release):
     def download_url(self):
         if self._download_url is None:
             self._load_details()
-        return self._download_url
+        return self._download_url or ""
 
     @property
     def hash(self):
         if self._hash is None:
             self._load_details()
-        return self._hash
+        return self._hash or ""
 
     def _load_details(self):
         #pprint.pp(self.payload)
         if "version_url" in self.payload and self.payload["version_url"].startswith("https://github.com/"):
             # get repo from version url
             m = re.match(r"^https://github.com/([^/]+)/([^/]+)/(tags|releases)$", self.payload["version_url"])
-            self.logger.debug(f'checking version_url {self.payload["version_url"]}')
+            self.logger.debug(f"checking version_url {self.payload["version_url"]}")
 
             if m:
                 self._github_repo = f"{m.group(1)}/{m.group(2)}"
@@ -341,25 +352,25 @@ def get_latest_release_anitya(config: dict, current_release: Release, locked, pr
         if pre_releases is None:
             pre_releases = config["preReleases"] if "preReleases" in config else False
         if locked is False and pre_releases is True:
-            return AmityaRelease(data["version"], config, data)
+            return AnityaRelease(data["version"], config, data)
         else:
             # find latest version for locked state (major, minor, patch)
             versions = data["versions"] if pre_releases else data["stable_versions"]
             current = current_release.semver()
             if "pattern" in config:
                 if locked is False:
-                    versions = [x for x in map(lambda x: AmityaRelease(x, config, data), versions)]
+                    versions = [x for x in map(lambda x: AnityaRelease(x, config, data), versions)]
                 elif locked == "minor":
-                    versions = [x for x in map(lambda x: AmityaRelease(x, config, data), versions) if x.major == current.major]
+                    versions = [x for x in map(lambda x: AnityaRelease(x, config, data), versions) if x.major == current.major]
                 elif locked == "patch":
-                    versions = [x for x in map(lambda x: AmityaRelease(x, config, data), versions) if x.major == current.major and x.minor == current.minor]
+                    versions = [x for x in map(lambda x: AnityaRelease(x, config, data), versions) if x.major == current.major and x.minor == current.minor]
                 return max(versions) if len(versions) > 0 else None
             else:
                 if locked == "minor":
                     versions = [v for v in versions if v.startswith(f"{current.major}.")]
                 elif locked == "patch":
                     versions = [v for v in versions if v.startswith(f"{current.major}.{current.minor}.")]
-            return AmityaRelease(max(versions, key=semver_parse), config, data) if len(versions) > 0 else None
+            return AnityaRelease(max(versions, key=semver_parse), config, data) if len(versions) > 0 else None
 
     return None
 
@@ -417,9 +428,9 @@ def get_latest_release_github(config : dict, current_release: Release, locked, p
 def get_latest_release_custom(config : dict, current_release: Release, locked, pre_releases=None, use_tags=True) -> Optional[Release]:
     if "url" in config:
         r = s.get(config["url"])
+        releases = []
         if r.status_code == requests.codes.ok:
-            version_regex = re.compile(config["pattern"])
-            releases = []
+            version_regex = re.compile(config["pattern"])            
             for entry in re.finditer(version_regex, r.text):
                 major = int(entry.group("major")) or "0"
                 minor = int(entry.group("minor")) or "0"
