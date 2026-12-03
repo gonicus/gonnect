@@ -132,6 +132,9 @@ class SqlcipherConan(ConanFile):
             # INFO: These flags are mandatory: https://github.com/sqlcipher/sqlcipher/blob/v4.16.0/README.md#compiling
             opt_feature_flags.append("-DHAVE_STDINT_H")
             opt_feature_flags.append("-DSQLITE_EXTRA_INIT=sqlcipher_extra_init")
+            if Version(self.version) >= "4.21.0":
+                # INFO: Initialize under the SQLite init mutex to avoid keying races, see SQLCipher 4.21.0 changelog
+                opt_feature_flags.append("-DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init")
             opt_feature_flags.append("-DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown")
             opt_feature_flags.append(f"-DSQLITE_TEMP_STORE={self._temp_store_nmake_value}")
         else:
@@ -192,6 +195,9 @@ class SqlcipherConan(ConanFile):
         if Version(self.version) > "4.6.1":
             # INFO: These flags are mandatory: https://github.com/sqlcipher/sqlcipher/blob/v4.16.0/README.md#compiling
             tc.extra_defines.append("SQLITE_EXTRA_INIT=sqlcipher_extra_init")
+            if Version(self.version) >= "4.21.0":
+                # INFO: Initialize under the SQLite init mutex to avoid keying races, see SQLCipher 4.21.0 changelog
+                tc.extra_defines.append("SQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init")
             tc.extra_defines.append("SQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown")
 
         if self._use_commoncrypto:

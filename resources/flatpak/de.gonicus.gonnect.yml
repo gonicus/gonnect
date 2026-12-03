@@ -318,7 +318,7 @@ modules:
       - "--disable-tcl"
       - "--disable-shared"
     build-options:
-      cflags: "-DSQLITE_HAS_CODEC -fvisibility=hidden -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown"
+      cflags: "-DSQLITE_HAS_CODEC -fvisibility=hidden -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown"
       ldflags: "-lcrypto"
     post-install:
       - install -d /app/include/sqlcipher
@@ -328,8 +328,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/sqlcipher/sqlcipher.git
-        tag: v4.19.0
-        commit: c4b275a47932888216bade83aff2bbc73df0ff85
+        tag: v4.21.0
+        commit: 367f8d64f4252a7c1dd478a56ebe4b31c66b1867
         x-checker-data:
           type: git
           tag-pattern: ^v([0-9.]+)$

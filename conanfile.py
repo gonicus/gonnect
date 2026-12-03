@@ -85,7 +85,7 @@ class GOnnectRecipe(ConanFile):
         self.requires("qtkeychain/0.18.0")
         self.requires("qcoro6/0.13.0")
         self.requires("libusb/1.0.30")
-        self.requires("sqlcipher/4.17.0")
+        self.requires("sqlcipher/4.21.0")
 
     def build_requirements(self):
         if not self.conf.get("tools.gnu:pkg_config", check_type=str):
