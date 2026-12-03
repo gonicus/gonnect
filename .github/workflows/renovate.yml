@@ -28,6 +28,7 @@ jobs:
       - name: Get token
         id: get_token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        if: ${{ inputs.dryRun != true }}
         with:
           client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_KEY }}
@@ -65,9 +66,10 @@ jobs:
              /tmp:/tmp ;
              ${{ github.workspace }}/resources/conan:/conan
           docker-network: host
-          token: "${{ steps.get_token.outputs.token }}"
+          token: "${{ steps.get_token.outputs.token || secrets.GITHUB_TOKEN }}"
           configurationFile: .github/renovate-config.json5
-          env-regex: "^(?:RENOVATE_\\w+|LOG_LEVEL)$"
+          env-regex: "^(?:RENOVATE_\\w+|LOG_LEVEL|GITHUB_ACTION)$"
         env:
           LOG_LEVEL: ${{ inputs.logLevel }}
+          GITHUB_ACTION: 1
           RENOVATE_DRY_RUN: ${{ inputs.dryRun == true && 'full' || '' }}
