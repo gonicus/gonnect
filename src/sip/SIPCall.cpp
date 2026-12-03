@@ -273,6 +273,10 @@ void SIPCall::onCallState(pj::OnCallStateParam &prm)
             m_wasEstablished = true;
             m_establishedTime = QDateTime::currentDateTime();
 
+            if (m_historyItem) {
+                m_historyItem->addFlags(CallHistoryItem::Type::Established);
+            }
+
             if (isEmergencyCall()) {
                 Q_EMIT ViewHelper::instance().hideEmergency();
             }
@@ -781,6 +785,10 @@ void SIPCall::setContactInfo(const QString &sipUrl, bool isIncoming)
             historyType |= Type::IncomingBlocked;
         } else if (!isIncoming) {
             historyType |= Type::Outgoing;
+        }
+
+        if (m_isEstablished) {
+            historyType |= Type::Established;
         }
 
         m_historyItem = CallHistory::instance().addHistoryItem(

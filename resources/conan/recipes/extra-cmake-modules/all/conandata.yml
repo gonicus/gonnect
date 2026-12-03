@@ -1,4 +1,4 @@
 sources:
-  "6.31.0":
-    url: "https://download.kde.org/stable/frameworks/6.31/extra-cmake-modules-6.31.0.tar.xz"
-    sha256: "8f74af329e4c918358bfe54316f8cf4d530c28444595a3e2fb15075f72877f17"
+  "6.32.0":
+    url: "https://github.com/KDE/extra-cmake-modules/archive/refs/tags/v6.32.0.zip"
+    sha256: "43b55fb1e745f4265edd35a8a8282455ca3c696599c6ee79f0a20bba3f6fd45f"

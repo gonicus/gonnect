@@ -1,11 +1,11 @@
 sources:
-  "4.17.0":
-    url: "https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v4.17.0.tar.gz"
-    sha256: "79c0e164b9c059e7487bf8f29272f601cca5f3312cc267461f81e349962a5058"
+  4.21.0:
+    url: https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v4.21.0.tar.gz
+    sha256: d5dbdde14020dcfaf30467b76481d3ea69abfd587197ada3faa56da85749895e
 patches:
-  "4.17.0":
-    - patch_file: patches/autoconf-Makefile.in-v4.17.0.patch
-    - patch_file: patches/main.mk-v4.17.0.patch
-    - patch_file: patches/Makefile.msc-v4.17.0.patch
-    - patch_file: patches/Fix-msvcrt-v4.17.0.patch
-    - patch_file: patches/sqlite-config.tcl-v4.17.0.patch
+  4.21.0:
+  - patch_file: patches/autoconf-Makefile.in.patch
+  - patch_file: patches/main.mk.patch
+  - patch_file: patches/Makefile.msc.patch
+  - patch_file: patches/Fix-msvcrt.patch
+  - patch_file: patches/sqlite-config.tcl.patch
