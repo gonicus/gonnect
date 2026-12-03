@@ -113,7 +113,11 @@ Item {
                 if (SIPCallManager.isConferenceMode) {
                     SIPCallManager.endConference()
                 } else if (topBar.callItem) {
-                    SIPCallManager.endCall(topBar.callItem.accountId, topBar.callItem.callId)
+                    if (!topBar.isEstablished && !topBar.isFinished && topBar.isIncoming) {
+                        SIPCallManager.rejectCall(topBar.callItem.accountId, topBar.callItem.callId)
+                    } else {
+                        SIPCallManager.endCall(topBar.callItem.accountId, topBar.callItem.callId)
+                    }
                 } else {
                     console.error(category, "cannot hang up because missing call item")
                 }
