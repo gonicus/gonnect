@@ -1,9 +1,9 @@
 #pragma once
 
+#include <QObject>
 #include <QQmlEngine>
 
-#include <QObject>
-
+#include <QAudioDevice>
 #include <QMediaDevices>
 #include <QTimer>
 #include <QtQml/qqml.h>
@@ -15,8 +15,6 @@
 
 class AudioPort;
 class AudioProcessor;
-class QAudioOutput;
-class QAudioInput;
 
 class AudioManager : public QObject
 {
@@ -75,8 +73,8 @@ public:
     void setExternalRinger(bool flag);
     bool externalRinger() const;
 
-    QAudioOutput *getQtAudioOutputForHash(const QString &id);
-    QAudioInput *getQtAudioInputForHash(const QString &id);
+    QAudioDevice playbackDeviceForHash(const QString &id) const;
+    QAudioDevice captureDeviceForHash(const QString &id) const;
 
     bool hasCaptureAudioLevel() const;
 
@@ -124,9 +122,6 @@ private:
     QString m_playbackHash;
     QString m_captureHash;
     QString m_ringHash;
-
-    QAudioOutput *m_playOutput = nullptr;
-    QAudioInput *m_captureInput = nullptr;
 
     AudioPort *m_playbackAudioPort = nullptr;
     AudioPort *m_captureAudioPort = nullptr;

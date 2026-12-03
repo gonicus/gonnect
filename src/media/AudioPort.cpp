@@ -193,7 +193,8 @@ void ensureMediaThreadPriority()
 
 } // namespace
 
-AudioPort::AudioPort(QAudioDevice device) : m_device(device)
+AudioPort::AudioPort(QAudioDevice device, Direction direction)
+    : m_device(device), m_direction{ direction }
 {
     m_idleTimer.setInterval(10s);
     connect(&m_idleTimer, &QTimer::timeout, this, &AudioPort::stopIO);
@@ -216,7 +217,7 @@ bool AudioPort::initialize()
 
     createPort(m_device.id().toStdString(), m_pj_fmt);
 
-    if (m_device.mode() == QAudioDevice::Mode::Input) {
+    if (isCapture()) {
         try {
             adjustTxLevel(activeTxLevel());
         } catch (pj::Error &err) {
@@ -240,7 +241,7 @@ void AudioPort::setAudioProcessor(AudioProcessor *audioProcessor)
 {
     m_audioProcessor = audioProcessor;
 
-    if (audioProcessor && m_device.mode() == QAudioDevice::Mode::Input && !m_isMuted) {
+    if (audioProcessor && isCapture() && !m_isMuted) {
         try {
             adjustTxLevel(activeTxLevel());
         } catch (pj::Error &err) {
@@ -252,7 +253,7 @@ void AudioPort::setAudioProcessor(AudioProcessor *audioProcessor)
 void AudioPort::setMuted(bool value)
 {
     if (m_isMuted != value) {
-        if (m_device.mode() == QAudioDevice::Mode::Input) {
+        if (isCapture()) {
             try {
                 adjustTxLevel(value ? 0.0f : activeTxLevel());
             } catch (pj::Error &err) {
@@ -278,12 +279,17 @@ bool AudioPort::initFmt()
 
     QAudioFormat format;
     format.setSampleRate(clockRate);
-    format.setChannelCount(channelCount);
+    format.setChannelConfig(QAudioFormat::defaultChannelConfigForChannelCount(channelCount));
     format.setSampleFormat(QAudioFormat::Int16);
 
     // Check if the the format is suitable for the device. If it is not set the
     // format to the preferred format of the device.
     if (!m_device.isFormatSupported(format)) {
+        qCWarning(lcAudioPort).noquote().nospace()
+                << "device_descr='" << m_device.description() << "' does not support " << format
+                << ", falling back to " << m_device.preferredFormat() << " - pjsip still delivers "
+                << clockRate << "Hz/" << channelCount << "ch";
+
         format = m_device.preferredFormat();
         format.setSampleFormat(QAudioFormat::Int16);
     }
@@ -356,7 +362,7 @@ void AudioPort::startIO()
 
 void AudioPort::startIONoLock()
 {
-    if (m_device.mode() == QAudioDevice::Mode::Input) {
+    if (isCapture()) {
         startSourceIONoLock();
     } else {
         startSinkIONoLock();
@@ -371,7 +377,7 @@ void AudioPort::stopIO()
 
 void AudioPort::stopIONoLock()
 {
-    if (m_device.mode() == QAudioDevice::Mode::Input) {
+    if (isCapture()) {
         stopSourceIONoLock();
     } else {
         stopSinkIONoLock();
@@ -556,7 +562,7 @@ void AudioPort::stopSourceIONoLock()
 
 QString AudioPort::getDeviceID() const
 {
-    return SIPAudioDevice::makeHash(m_device.description(), false);
+    return SIPAudioDevice::makeHash(m_device.description(), isCapture());
 }
 
 QString AudioPort::getSystemDeviceID() const
@@ -568,7 +574,7 @@ void AudioPort::onFrameRequested(pj::MediaFrame &frame)
 {
     ensureMediaThreadPriority();
 
-    if (m_device.mode() != QAudioDevice::Mode::Input) {
+    if (!isCapture()) {
         return;
     }
 
@@ -626,7 +632,7 @@ void AudioPort::onFrameReceived(pj::MediaFrame &frame)
 {
     ensureMediaThreadPriority();
 
-    if (m_device.mode() == QAudioDevice::Mode::Input) {
+    if (isCapture()) {
         return;
     }
 
@@ -678,7 +684,7 @@ void AudioPort::acquire()
 {
     const QMutexLocker locker(&m_ioMutex);
 
-    if (m_device.mode() == QAudioDevice::Mode::Input) {
+    if (isCapture()) {
         if (m_source.isNull()) {
             startSourceIONoLock();
         }
@@ -690,7 +696,7 @@ void AudioPort::acquire()
 
     m_isWarmingUp = true;
 
-    if (m_device.mode() == QAudioDevice::Mode::Input && !m_io.isNull()) {
+    if (isCapture() && !m_io.isNull()) {
         QObject::disconnect(m_warmUpDrain);
 
         m_warmUpDrain = connect(m_io.data(), &QIODevice::readyRead, this, [this]() {

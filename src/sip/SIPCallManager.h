@@ -70,6 +70,7 @@ public:
     Q_INVOKABLE void holdCall(const QString &accountId, const int callId);
     Q_INVOKABLE void unholdCall(const QString &accountId, const int callId);
     Q_INVOKABLE void acceptCall(const QString &accountId, const int callId);
+    Q_INVOKABLE void rejectCall(const QString &accountId, const int callId);
     void acceptCall(SIPCall *call);
     void rejectCall(SIPCall *call);
 

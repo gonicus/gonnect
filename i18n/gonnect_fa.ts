@@ -547,12 +547,12 @@
 <context>
     <name>Call</name>
     <message>
-        <location filename="../src/ui/components/pages/Call.qml" line="284"/>
+        <location filename="../src/ui/components/pages/Call.qml" line="288"/>
         <source>Conference</source>
         <translation type="unfinished">کنفرانس</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Call.qml" line="354"/>
+        <location filename="../src/ui/components/pages/Call.qml" line="358"/>
         <source>Drag bar</source>
         <translation type="unfinished">نوار کشیدنی</translation>
     </message>
@@ -834,6 +834,11 @@
         <location filename="../src/ui/components/CallButtonBar.qml" line="663"/>
         <source>Hang up</source>
         <translation type="unfinished">قطع تماس</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/CallButtonBar.qml" line="663"/>
+        <source>Reject</source>
+        <translation type="unfinished">رد کردن</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="670"/>
@@ -3403,7 +3408,7 @@
 <context>
     <name>IpcChatRoom</name>
     <message>
-        <location filename="../src/chat/IpcChatRoom.cpp" line="232"/>
+        <location filename="../src/chat/IpcChatRoom.cpp" line="231"/>
         <source>The file %1 cannot be uploaded because its size of %2 exceeds the allowed maximum of %3.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5527,44 +5532,49 @@
 <context>
     <name>SIPAccount</name>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="69"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="95"/>
         <source>&apos;userUri&apos; is no valid SIP URI: %1</source>
         <translation type="unfinished">&apos;userUri&apos; یک SIP URI معتبر نیست: %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="77"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="103"/>
         <source>&apos;userUri&apos; is required</source>
         <translation type="unfinished">&apos;userUri&apos; الزامی است</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="87"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="113"/>
         <source>&apos;voiceMailUri&apos; is no valid SIP URI: %1</source>
         <translation type="unfinished">&apos;voiceMailUri&apos; یک SIP URI معتبر نیست: %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="102"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="128"/>
         <source>&apos;registrarUri&apos; is no valid SIP URI: %1</source>
         <translation type="unfinished">&apos;registrarUri&apos; یک SIP URI معتبر نیست: %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="127"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="153"/>
         <source>&apos;registrarUri&apos; is required</source>
         <translation type="unfinished">&apos;registrarUri&apos; الزامی است</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="138"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="164"/>
         <source>&apos;proxies&apos; contains invalid SIP URI entry: %1</source>
         <translation type="unfinished">&apos;proxies&apos; یک SIP URI نامعتبر دارد: %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="484"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="514"/>
         <source>Failed to create %1: %2</source>
         <translation type="unfinished">ایجاد %1 ناموفق بود: %2</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPAccount.cpp" line="1057"/>
+        <location filename="../src/sip/SIPAccount.cpp" line="1095"/>
         <source>Failed to persist SIP credentials: %1</source>
         <translation type="unfinished">ثبت نام کاربری SIP ناموفق بود: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/sip/SIPAccount.cpp" line="1336"/>
+        <source>No usable SRTP crypto suite available for account %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5578,22 +5588,22 @@
 <context>
     <name>SIPCall</name>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="431"/>
+        <location filename="../src/sip/SIPCall.cpp" line="433"/>
         <source>Failed to initialize microphone audio</source>
         <translation type="unfinished">مقداردهی اولیه صدای میکروفون ناموفق بود</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="443"/>
+        <location filename="../src/sip/SIPCall.cpp" line="445"/>
         <source>Failed to initialize call audio</source>
         <translation type="unfinished">مقداردهی اولیه صدای تماس ناموفق بود</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="922"/>
+        <location filename="../src/sip/SIPCall.cpp" line="936"/>
         <source>Active call with %1</source>
         <translation type="unfinished">تماس فعال با %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="951"/>
+        <location filename="../src/sip/SIPCall.cpp" line="965"/>
         <source>Hang up</source>
         <translation type="unfinished">قطع تماس</translation>
     </message>
@@ -5622,7 +5632,7 @@
         <translation type="unfinished">پذیرفتن</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCallManager.cpp" line="880"/>
+        <location filename="../src/sip/SIPCallManager.cpp" line="897"/>
         <source>Call back</source>
         <translation type="unfinished">تماس مجدد</translation>
     </message>
@@ -5633,7 +5643,7 @@
         <translation type="unfinished">رد کردن</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCallManager.cpp" line="847"/>
+        <location filename="../src/sip/SIPCallManager.cpp" line="864"/>
         <source>Missed call from %1</source>
         <translation type="unfinished">تماس از دست رفته از %1</translation>
     </message>
@@ -6611,7 +6621,7 @@
 <context>
     <name>Toggler</name>
     <message>
-        <location filename="../src/sip/Toggler.cpp" line="21"/>
+        <location filename="../src/sip/Toggler.cpp" line="22"/>
         <source>Failed to toggle the state of %1.</source>
         <translation type="unfinished">تغییر وضعیت %1 ناموفق بود.</translation>
     </message>

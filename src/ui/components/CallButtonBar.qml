@@ -660,7 +660,7 @@ Item {
 
         BarButton {
             id: hangupButton
-            text: qsTr("Hang up")
+            text: (!topBar.isEstablished && !topBar.isFinished && topBar.isIncoming) ? qsTr("Reject") : qsTr("Hang up")
             iconPath: Icons.callStop
             toggled: true
             toggledColor: Theme.redColor
