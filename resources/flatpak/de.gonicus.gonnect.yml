@@ -243,8 +243,8 @@ modules:
     buildsystem: cmake-ninja
     sources:
       - type: archive
-        url: https://download.gnome.org/sources/evolution-data-server/3.60/evolution-data-server-3.60.1.tar.xz
-        sha256: 33f92d3b8822eba04c313796c0778cbb65a1a38472e857edc5f98854cca9b34c
+        url: https://download.gnome.org/sources/evolution-data-server/3.62/evolution-data-server-3.62.2.tar.xz
+        sha256: 7872fc206b682e8fd8899bb251ad8790704f7b84f3bade48700051333573253d
         x-checker-data:
           type: gnome
           name: evolution-data-server
