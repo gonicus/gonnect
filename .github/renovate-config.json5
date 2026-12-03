@@ -16,12 +16,15 @@
     prHourlyLimit: 5,
     semanticCommits: "enabled",
     configMigration: true,
-    "hostRules": [
+    hostRules: [
         {
           "matchHost": "http://localhost:8080/",
           "allowInternal": true
         }
     ],
+    "git-submodules": {
+        "enabled": true
+    },
     packageRules: [
         {
             groupName: "github actions",
