@@ -1,8 +1,8 @@
 diff --git a/pjsip/src/pjsua-lib/pjsua_call.c b/pjsip/src/pjsua-lib/pjsua_call.c
-index 7b1fc2fd2..cdbd97c1c 100644
+index 9b8e16d..899fa11 100644
 --- a/pjsip/src/pjsua-lib/pjsua_call.c
 +++ b/pjsip/src/pjsua-lib/pjsua_call.c
-@@ -1072,9 +1072,18 @@ void call_update_contact(pjsua_call *call, pj_str_t **new_contact)
+@@ -838,9 +838,18 @@ void call_update_contact(pjsua_call *call, pj_str_t **new_contact)
  
      /* When contact is changed, the account transport may have been
       * changed too, so let's update the dialog's transport too.

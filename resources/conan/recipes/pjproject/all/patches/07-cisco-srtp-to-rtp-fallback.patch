@@ -1,5 +1,5 @@
 diff --git a/pjmedia/include/pjmedia/transport_srtp.h b/pjmedia/include/pjmedia/transport_srtp.h
-index cbde56e55..c81feef4b 100644
+index cbde56e..c81feef 100644
 --- a/pjmedia/include/pjmedia/transport_srtp.h
 +++ b/pjmedia/include/pjmedia/transport_srtp.h
 @@ -212,6 +212,14 @@ typedef struct pjmedia_srtp_setting
@@ -18,10 +18,10 @@ index cbde56e55..c81feef4b 100644
       * Specify the number of crypto suite settings. If set to zero, all
       * available cryptos will be enabled. Default: zero.
 diff --git a/pjmedia/src/pjmedia/transport_srtp_sdes.c b/pjmedia/src/pjmedia/transport_srtp_sdes.c
-index c628c4bb7..fdbda03c7 100644
+index 8f98292..e8b7e33 100644
 --- a/pjmedia/src/pjmedia/transport_srtp_sdes.c
 +++ b/pjmedia/src/pjmedia/transport_srtp_sdes.c
-@@ -382,7 +382,9 @@ static pj_status_t sdes_encode_sdp( pjmedia_transport *tp,
+@@ -392,7 +392,9 @@ static pj_status_t sdes_encode_sdp( pjmedia_transport *tp,
                  return PJ_SUCCESS;
              case PJMEDIA_SRTP_OPTIONAL:
                  m_loc->desc.transport =
@@ -33,10 +33,10 @@ index c628c4bb7..fdbda03c7 100644
                  break;
              case PJMEDIA_SRTP_MANDATORY:
 diff --git a/pjsip/include/pjsua-lib/pjsua.h b/pjsip/include/pjsua-lib/pjsua.h
-index eb5b3cad4..ea51c12bc 100644
+index 0a4e88a..5d95934 100644
 --- a/pjsip/include/pjsua-lib/pjsua.h
 +++ b/pjsip/include/pjsua-lib/pjsua.h
-@@ -889,6 +889,16 @@ typedef struct pjsua_srtp_opt
+@@ -847,6 +847,16 @@ typedef struct pjsua_srtp_opt
       */
      pjmedia_srtp_keying_method   keying[PJMEDIA_SRTP_KEYINGS_COUNT];
  
@@ -54,10 +54,10 @@ index eb5b3cad4..ea51c12bc 100644
  
  
 diff --git a/pjsip/include/pjsua2/account.hpp b/pjsip/include/pjsua2/account.hpp
-index bb7325353..0c8563170 100644
+index c87788d..5650f2d 100644
 --- a/pjsip/include/pjsua2/account.hpp
 +++ b/pjsip/include/pjsua2/account.hpp
-@@ -1022,6 +1022,16 @@ struct SrtpOpt : public PersistentObject
+@@ -936,6 +936,16 @@ struct SrtpOpt : public PersistentObject
       */
      IntVector                   keyings;
  
@@ -75,10 +75,10 @@ index bb7325353..0c8563170 100644
      /**
       * Default constructor initializes with default values.
 diff --git a/pjsip/src/pjsua-lib/pjsua_media.c b/pjsip/src/pjsua-lib/pjsua_media.c
-index 4cfda7d2b..877b8bd4e 100644
+index 66987a8..26eaa5a 100644
 --- a/pjsip/src/pjsua-lib/pjsua_media.c
 +++ b/pjsip/src/pjsua-lib/pjsua_media.c
-@@ -2081,6 +2081,7 @@ static pj_status_t call_media_init_cb(pjsua_call_media *call_med,
+@@ -2035,6 +2035,7 @@ static pj_status_t call_media_init_cb(pjsua_call_media *call_med,
          srtp_opt.keying_count = acc_srtp_opt->keying_count;
          for (i = 0; i < srtp_opt.keying_count; ++i)
              srtp_opt.keying[i] = acc_srtp_opt->keying[i];
@@ -87,10 +87,10 @@ index 4cfda7d2b..877b8bd4e 100644
          /* If media session has been ever established, let's use remote's 
           * preference in SRTP usage policy, especially when it is stricter.
 diff --git a/pjsip/src/pjsua2/account.cpp b/pjsip/src/pjsua2/account.cpp
-index 9bf22ac24..2d6994919 100644
+index bb8501f..08589da 100644
 --- a/pjsip/src/pjsua2/account.cpp
 +++ b/pjsip/src/pjsua2/account.cpp
-@@ -238,6 +238,8 @@ void SrtpOpt::fromPj(const pjsua_srtp_opt &prm)
+@@ -234,6 +234,8 @@ void SrtpOpt::fromPj(const pjsua_srtp_opt &prm)
      for (unsigned i = 0; i < prm.keying_count; ++i) {
          this->keyings.push_back(prm.keying[i]);
      }
@@ -99,7 +99,7 @@ index 9bf22ac24..2d6994919 100644
  }
  
  pjsua_srtp_opt SrtpOpt::toPj() const
-@@ -256,6 +258,8 @@ pjsua_srtp_opt SrtpOpt::toPj() const
+@@ -252,6 +254,8 @@ pjsua_srtp_opt SrtpOpt::toPj() const
          opt.keying[i] = (pjmedia_srtp_keying_method)this->keyings[i];
      }
  
@@ -108,7 +108,7 @@ index 9bf22ac24..2d6994919 100644
      return opt;
  }
  
-@@ -280,6 +284,8 @@ void SrtpOpt::readObject(const ContainerNode &node) PJSUA2_THROW(Error)
+@@ -276,6 +280,8 @@ void SrtpOpt::readObject(const ContainerNode &node) PJSUA2_THROW(Error)
          NODE_READ_UNSIGNED      (keying_node, keying);
          this->keyings.push_back(keying);
      }
@@ -117,7 +117,7 @@ index 9bf22ac24..2d6994919 100644
  }
  
  void SrtpOpt::writeObject(ContainerNode &node) const PJSUA2_THROW(Error)
-@@ -297,6 +303,8 @@ void SrtpOpt::writeObject(ContainerNode &node) const PJSUA2_THROW(Error)
+@@ -293,6 +299,8 @@ void SrtpOpt::writeObject(ContainerNode &node) const PJSUA2_THROW(Error)
      for (unsigned i=0; i<this->keyings.size(); ++i) {
          NODE_WRITE_UNSIGNED     (keying_node, this->keyings[i]);
      }
