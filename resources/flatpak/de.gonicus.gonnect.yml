@@ -343,8 +343,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/snowballstem/snowball.git
-        tag: v3.1.1
-        commit: cd195b51e948a902a4312f023f4a14392516a543
+        tag: v3.2.1
+        commit: dfa0d1823b8dfed6ae4f16cdd04b523f281d245b
         x-checker-data:
           type: git
           tag-pattern: ^v([0-9.]+)$

@@ -87,9 +87,10 @@ class SnowballStemConan(ConanFile):
 
         header.append("\ntypedef enum {\n  ENC_UNKNOWN=0,\n")
         header.append(",\n".join(f"  ENC_{enc}" for enc in encodings))
+        # The name array is sized like upstream's mkmodules.pl does it (longest name + NUL).
         header.append("\n} stemmer_encoding_t;\n\n"
                       "struct stemmer_encoding {\n"
-                      "  const char * name;\n"
+                      f"  char name[{max(len(enc) for enc in encodings) + 1}];\n"
                       "  stemmer_encoding_t enc;\n"
                       "};\n"
                       "static const struct stemmer_encoding encodings[] = {\n")
@@ -97,7 +98,8 @@ class SnowballStemConan(ConanFile):
         for encoding in encodings:
             header.append(f'  {{"{encoding}", ENC_{encoding}}},\n')
 
-        header.append("  {0,ENC_UNKNOWN}\n};\n\n"
+        # No terminating entry: libstemmer_c.in iterates over sizeof(encodings) since 3.2.0.
+        header.append("};\n\n"
                       "struct stemmer_modules {\n"
                       "  const char * name;\n"
                       "  stemmer_encoding_t enc;\n"

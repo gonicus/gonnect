@@ -61,7 +61,7 @@ endforeach()
 add_library(stemmer
     ${SNOWBALL_STEM_SOURCES}
     "${SNOWBALL_ROOT}/runtime/api.c"
-    "${SNOWBALL_ROOT}/runtime/utilities.c"
+    "${SNOWBALL_ROOT}/runtime/snowball_runtime.c"
     "${SNOWBALL_GEN_DIR}/libstemmer.c")
 
 target_include_directories(stemmer PRIVATE
