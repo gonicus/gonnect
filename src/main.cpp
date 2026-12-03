@@ -208,8 +208,8 @@ int main(int argc, char *argv[])
 #ifdef Q_OS_LINUX
         if (!GlobalInfo::instance().isWorkaroundActive(GlobalInfo::WorkaroundId::GOW_004)) {
             chromiumFlags.push_back("--enable-features=WebRtcPipeWireCamera");
->>>>>>> github/main
         }
+#endif
         if (chromiumFlags.size() > 0) {
             qputenv("QTWEBENGINE_CHROMIUM_FLAGS", chromiumFlags.join(" ").toStdString().c_str());
         }
