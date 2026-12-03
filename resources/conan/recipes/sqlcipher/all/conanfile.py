@@ -69,7 +69,7 @@ class SqlcipherConan(ConanFile):
 
     def requirements(self):
         if self.options.crypto_library == "openssl":
-            self.requires("openssl/[>=3.5.9 <4]")
+            self.requires("openssl/[>=3.5.10 <4]")
         elif self.options.crypto_library == "libressl":
             self.requires("libressl/3.9.1")
 
