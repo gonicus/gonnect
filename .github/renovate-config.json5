@@ -52,6 +52,7 @@
                 "qhotkey/**",
                 "qtkeychain/**",
                 "snowballstem/**",
+                "sqlcipher/**",
                 "vcard/**",
                 "wintoast/**",
             ],
