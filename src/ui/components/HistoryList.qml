@@ -195,6 +195,9 @@ Item {
                         text: delg.contactName
                         font.weight: Font.Medium
                         elide: Label.ElideRight
+                        color: control.enabled
+                               ? (delg.wasEstablished ? Theme.primaryTextColor : Theme.redColor)
+                               : Theme.secondaryTextColor
                         anchors {
                             left: parent.left
                             right: parent.right
