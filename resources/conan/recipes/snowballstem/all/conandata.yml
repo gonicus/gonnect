@@ -1,4 +1,4 @@
 sources:
   3.2.1:
-    url: https://github.com/snowballstem/snowball/archive/refs/tags/v3.2.1.tar.gz
-    sha256: 78f19c30ce2a3c571db1a475dadfb341ac4fd9addafc411da88db94463b665c4
+    url: https://snowballstem.org/dist/libstemmer_c-3.2.1.tar.gz
+    sha256: 15f082325f4a9aa5402eaa4af4a97edcac2b5afe96267dde42797de3fc2949e3

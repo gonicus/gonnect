@@ -8,67 +8,30 @@ if(NOT CMAKE_C_STANDARD)
     set(CMAKE_C_STANDARD_REQUIRED ON)
 endif()
 
+# Sources of the upstream libstemmer_c release tarball. It ships the
+# generated stemmers (src_c/), modules.h and libstemmer.c, plus mkinc.mak
+# which lists all sources that make up libstemmer.
 set(SNOWBALL_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
-if(NOT SNOWBALL_GEN_DIR)
-    message(FATAL_ERROR "SNOWBALL_GEN_DIR is not set")
+file(READ "${SNOWBALL_ROOT}/mkinc.mak" SNOWBALL_MKINC)
+string(REGEX MATCHALL "[A-Za-z0-9_./-]+\\.c" SNOWBALL_SOURCES "${SNOWBALL_MKINC}")
+list(TRANSFORM SNOWBALL_SOURCES PREPEND "${SNOWBALL_ROOT}/")
+
+if(NOT SNOWBALL_SOURCES)
+    message(FATAL_ERROR "No sources found in ${SNOWBALL_ROOT}/mkinc.mak")
 endif()
-include("${SNOWBALL_GEN_DIR}/stemmers.cmake")
-
-file(GLOB SNOWBALL_COMPILER_SOURCES "${SNOWBALL_ROOT}/compiler/*.c")
-add_executable(snowball ${SNOWBALL_COMPILER_SOURCES})
-if(MSVC)
-    target_compile_definitions(snowball PRIVATE _CRT_SECURE_NO_WARNINGS)
-endif()
-set(SNOWBALL_EXE "$<TARGET_FILE:snowball>")
-set(SNOWBALL_EXE_DEP snowball)
-
-set(SNOWBALL_SRC_C "${CMAKE_CURRENT_BINARY_DIR}/src_c")
-file(MAKE_DIRECTORY "${SNOWBALL_SRC_C}")
-
-set(SNOWBALL_STEM_SOURCES "")
-foreach(stemmer IN LISTS SNOWBALL_STEMMERS)
-    # Each entry is "<algorithm>:<encoding>", e.g. "german:UTF_8".
-    string(REPLACE ":" ";" stemmer_parts "${stemmer}")
-    list(GET stemmer_parts 0 algorithm)
-    list(GET stemmer_parts 1 encoding)
-
-    set(charset_arg "")
-    set(utf8_arg "")
-    if(encoding STREQUAL "UTF_8")
-        set(utf8_arg "-u")
-    elseif(encoding STREQUAL "ISO_8859_2")
-        set(charset_arg "${SNOWBALL_ROOT}/charsets/ISO-8859-2.sbl")
-    elseif(encoding STREQUAL "KOI8_R")
-        set(charset_arg "${SNOWBALL_ROOT}/charsets/KOI8-R.sbl")
-    elseif(NOT encoding STREQUAL "ISO_8859_1")
-        message(FATAL_ERROR "Unhandled snowball encoding: ${encoding}")
+foreach(source IN LISTS SNOWBALL_SOURCES)
+    if(NOT EXISTS "${source}")
+        message(FATAL_ERROR "Source listed in mkinc.mak not found: ${source}")
     endif()
-
-    set(stem_base "${SNOWBALL_SRC_C}/stem_${encoding}_${algorithm}")
-    add_custom_command(
-        OUTPUT "${stem_base}.c" "${stem_base}.h"
-        COMMAND "${SNOWBALL_EXE}" ${charset_arg} "${SNOWBALL_ROOT}/algorithms/${algorithm}.sbl"
-                -o "${stem_base}"
-                -eprefix "${algorithm}_${encoding}_"
-                -r "${SNOWBALL_ROOT}/runtime" ${utf8_arg}
-        DEPENDS "${SNOWBALL_ROOT}/algorithms/${algorithm}.sbl" ${SNOWBALL_EXE_DEP}
-        COMMENT "Generating stem_${encoding}_${algorithm}.c"
-        VERBATIM)
-    list(APPEND SNOWBALL_STEM_SOURCES "${stem_base}.c")
 endforeach()
 
-add_library(stemmer
-    ${SNOWBALL_STEM_SOURCES}
-    "${SNOWBALL_ROOT}/runtime/api.c"
-    "${SNOWBALL_ROOT}/runtime/snowball_runtime.c"
-    "${SNOWBALL_GEN_DIR}/libstemmer.c")
+add_library(stemmer ${SNOWBALL_SOURCES})
 
 target_include_directories(stemmer PRIVATE
     "${SNOWBALL_ROOT}/include"
     "${SNOWBALL_ROOT}/runtime"
-    "${SNOWBALL_SRC_C}"
-    "${SNOWBALL_GEN_DIR}")
+    "${SNOWBALL_ROOT}/libstemmer")
 
 set_target_properties(stemmer PROPERTIES
     OUTPUT_NAME stemmer
@@ -84,7 +47,3 @@ install(TARGETS stemmer
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 install(FILES "${SNOWBALL_ROOT}/include/libstemmer.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
-
-if(TARGET snowball)
-    install(TARGETS snowball RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
-endif()
