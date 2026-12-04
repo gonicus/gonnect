@@ -27,6 +27,10 @@ class QHotkey(ConanFile):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
         apply_conandata_patches(self)
 
+    def package_id(self):
+        # Qt is not a Conan dependency, so its version must be part of the package id explicitly
+        self.info.conf.define("user.gonnect:qt_version", self.conf.get("user.gonnect:qt_version"))
+
     def layout(self):
         cmake_layout(self)
 
