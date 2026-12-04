@@ -6,6 +6,7 @@
 #include "GlobalInfo.h"
 #include "PersonCoinProvider.h"
 #include "WebEngineKeyEventFilter.h"
+#include "SentryController.h"
 
 #ifdef Q_OS_LINUX
 #  include <QDBusConnection>
@@ -59,6 +60,8 @@ static int runApplication(int &argc, char *argv[])
     }
 
     qRegisterProtobufTypes();
+
+    SentryController::instance().initSentry(app);
 
     app.setWindowIcon(QIcon(":/icons/gonnect.svg"));
 
@@ -211,6 +214,9 @@ int main(int argc, char *argv[])
     }
 
     int exitCode = runApplication(argc, argv);
+
+    SentryController::instance().closeSentry();
+
     if (exitCode == RESTART_CODE && !restartApplication(originalArguments)) {
         return -1;
     }

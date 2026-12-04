@@ -352,6 +352,18 @@ modules:
           type: git
           tag-pattern: ^v([0-9.]+)$
 
+  - name: sentry-native
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DSENTRY_BACKEND=breakpad
+      - -DSENTRY_BUILD_EXAMPLES=OFF
+      - -DSENTRY_BUILD_TESTS=OFF
+      - -DSENTRY_INTEGRATION_QT=ON
+    sources:
+      - type: git
+        url: https://github.com/getsentry/sentry-native.git
+        tag: 0.16.8
+
   - name: gonnect
     buildsystem: cmake-ninja
     build-options:                                                
