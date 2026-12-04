@@ -31,6 +31,10 @@ class QCoro(ConanFile):
         if self.settings.os == "Windows":
             del self.options.fPIC
 
+    def package_id(self):
+        # Qt is not a Conan dependency, so its version must be part of the package id explicitly
+        self.info.conf.define("user.gonnect:qt_version", self.conf.get("user.gonnect:qt_version"))
+
     def layout(self):
         cmake_layout(self)
 

@@ -41,4 +41,4 @@ runs:
         choco install protoc --yes
         conan config install resources/conan
         conan export-dependencies .
-        conan install . --build=missing -s compiler.cppstd=20
+        conan install . --build=missing -s compiler.cppstd=20 -c user.gonnect:qt_version=${{ steps.get-qt.outputs.qt-version }}
