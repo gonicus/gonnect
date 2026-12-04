@@ -9,13 +9,17 @@ Menu {
     onClosed: () => control.destroy()
 
     signal favoriteToggled
+    signal lowPriorityToggled
     signal leaveRoomTriggered
     signal editRoomTriggered
     signal inviteUsersTriggered
     signal editConferenceUrlTriggered
     signal indexingToggled
 
+    property bool isLowPriority
+
     property bool toggleFavoriteVisible: true
+    property bool toggleLowPriorityVisible: true
     property bool editRoomVisible: true
     property bool inviteUsersVisible: true
     property bool editConferenceUrlVisible: false
@@ -46,6 +50,15 @@ Menu {
         text: qsTr("Toggle favorite")
         icon.source: Icons.folderFavorites
         onTriggered: () => control.favoriteToggled()
+    }
+
+    HideableMenuItem {
+        visible: control.toggleLowPriorityVisible
+        text: control.isLowPriority
+              ? qsTr("Make normal priority")
+              : qsTr("Make low priority")
+        icon.source: Icons.objectOrderLower
+        onTriggered: () => control.lowPriorityToggled()
     }
 
     HideableMenuItem {

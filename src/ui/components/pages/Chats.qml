@@ -234,7 +234,9 @@ Item {
                 contentWidth: Math.max(
                                   sortButtonGroup.buttons.reduce((acc, val) => Math.max(acc, val.implicitWidth), 0),
                                   unreadOnTopCheckBox.implicitWidth + unreadOnTopCheckBox.anchors.leftMargin
-                                                                    + unreadOnTopCheckBox.anchors.rightMargin)
+                                                                    + unreadOnTopCheckBox.anchors.rightMargin,
+                                  lowPriorityAtBottomCheckBox.implicitWidth + lowPriorityAtBottomCheckBox.anchors.leftMargin
+                                                                            + lowPriorityAtBottomCheckBox.anchors.rightMargin)
 
                 onClosed: () => sortPopup.destroy()
 
@@ -309,6 +311,22 @@ Item {
                     }
 
                     CheckBox {
+                        id: lowPriorityAtBottomCheckBox
+                        text: qsTr("Show low priority chats at bottom")
+                        checked: sortSettings.showLowPriorityRoomsAtBottom
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                            leftMargin: 9
+                            rightMargin: 9
+                        }
+
+                        onToggled: () => {
+                                       sortSettings.showLowPriorityRoomsAtBottom = lowPriorityAtBottomCheckBox.checked
+                                   }
+                    }
+
+                    CheckBox {
                         id: unreadOnTopCheckBox
                         text: qsTr("Show unread chats on top")
                         checked: sortSettings.showUnreadRoomsInOwnGroup
@@ -370,6 +388,7 @@ Item {
 
             property bool showUnreadRoomsInOwnGroup
             property bool showFavoriteRoomsOnTop: true
+            property bool showLowPriorityRoomsAtBottom: true
 
             Component.onCompleted: () => {
                 chatRoomList.sortStrategy = parseInt(sortSettings.value("chatRoomSortStrategy",
@@ -428,7 +447,10 @@ Item {
                     id: chatRoomList
                     chatProvider: control.attachedData ?? null
                     groupFavorites: sortSettings.showFavoriteRoomsOnTop
-                    showSectionHeader: sortSettings.showFavoriteRoomsOnTop || unreadRoomList.count > 0
+                    groupLowPriorityRooms: sortSettings.showLowPriorityRoomsAtBottom
+                    showSectionHeader: sortSettings.showFavoriteRoomsOnTop
+                                       || sortSettings.showLowPriorityRoomsAtBottom
+                                       || unreadRoomList.count > 0
                     hasFavorites: control.attachedData?.hasFavoriteRooms ?? false
                     anchors {
                         left: parent.left

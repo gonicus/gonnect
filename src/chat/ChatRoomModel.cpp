@@ -17,6 +17,7 @@ QHash<int, QByteArray> ChatRoomModel::roleNames() const
         { static_cast<int>(Roles::AvatarPath), "avatarPath" },
         { static_cast<int>(Roles::UnreadCount), "unreadCount" },
         { static_cast<int>(Roles::IsFavorite), "isFavorite" },
+        { static_cast<int>(Roles::IsLowPriority), "isLowPriority" },
         { static_cast<int>(Roles::HasPresenceState), "hasPresenceState" },
         { static_cast<int>(Roles::PresenceState), "presenceState" },
         { static_cast<int>(Roles::JoinRule), "joinRule" },
@@ -69,6 +70,9 @@ void ChatRoomModel::connectChatRoomSignals(IChatRoom *chatRoom)
     });
     connect(chatRoom, &IChatRoom::isFavoriteChanged, ctx, [this, chatRoom]() {
         emitDataChanged(chatRoom, { static_cast<int>(Roles::IsFavorite) });
+    });
+    connect(chatRoom, &IChatRoom::isLowPriorityChanged, ctx, [this, chatRoom]() {
+        emitDataChanged(chatRoom, { static_cast<int>(Roles::IsLowPriority) });
     });
     connect(chatRoom, &IChatRoom::joinRuleChanged, ctx, [this, chatRoom]() {
         emitDataChanged(chatRoom, { static_cast<int>(Roles::JoinRule) });
@@ -195,6 +199,9 @@ QVariant ChatRoomModel::data(const QModelIndex &index, int role) const
 
     case static_cast<int>(Roles::IsFavorite):
         return room->isFavorite();
+
+    case static_cast<int>(Roles::IsLowPriority):
+        return room->isLowPriority();
 
     case static_cast<int>(Roles::HasPresenceState):
         return room->hasPresenceState();
