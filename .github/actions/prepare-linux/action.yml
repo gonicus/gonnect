@@ -54,6 +54,7 @@ runs:
         version: ${{ steps.get-qt.outputs.qt-version }}
         host: 'linux'
         target: 'desktop'
+        aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
         modules: 'qtmultimedia qtwebengine qtwebchannel qtnetworkauth qtpositioning qtwebsockets qtgrpc'
         arch: 'linux_gcc_64'
         cache: true
