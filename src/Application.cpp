@@ -187,11 +187,11 @@ uint Application::logLevel() const
         isInitialized = true;
 
         if (m_isDebugRun) {
-            return 6;
+            logLevel = 6;
+        } else {
+            ReadOnlyConfdSettings settings;
+            logLevel = settings.value("logging/level", 1).toUInt();
         }
-
-        ReadOnlyConfdSettings settings;
-        logLevel = settings.value("logging/level", 1).toUInt();
     }
 
     return logLevel;

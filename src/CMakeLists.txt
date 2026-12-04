@@ -419,6 +419,11 @@ qt_add_qml_module(gonnect
         ui/components/controls/VoiceMailField.qml
         ui/components/controls/VolumeSlider.qml
 
+        ui/components/crash/CrashMessages.qml
+        ui/components/crash/CrashReportWindow.qml
+        ui/components/crash/CrashSystemInformation.qml
+        ui/components/crash/CrashTechnicalData.qml
+
         ui/components/dialogs/CredentialsDialog.qml
         ui/components/dialogs/BaseDialog.qml
         ui/components/dialogs/ConfirmDialog.qml
@@ -575,8 +580,6 @@ qt_add_qml_module(gonnect
         SecretResponse.h
         SelectionState.h
         SelectionState.cpp
-        SentryController.h
-        SentryController.cpp
         StateManager.cpp
         StateManager.h
         Ticker.h
@@ -586,6 +589,15 @@ qt_add_qml_module(gonnect
         MSOAuthManager.cpp
         MSOAuthManager.h
         WaiterHelper.h
+
+        sentry/CrashReportContextModel.h
+        sentry/CrashReportContextModel.cpp
+        sentry/CrashReportBreadcrumbsModel.cpp
+        sentry/CrashReportBreadcrumbsModel.h
+        sentry/SentryController.h
+        sentry/SentryController.cpp
+        sentry/SentryEnvelope.h
+        sentry/SentryEnvelope.cpp
 
         sip/CallHistory.h
         sip/CallHistory.cpp
@@ -1085,6 +1097,7 @@ target_include_directories(gonnect
     dbus
     dbus/portal
     helper
+    sentry
     sip
     calendar
     contacts

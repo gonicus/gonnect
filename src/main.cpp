@@ -61,7 +61,7 @@ static int runApplication(int &argc, char *argv[])
 
     qRegisterProtobufTypes();
 
-    SentryController::initSentry(app);
+    SentryController::instance().initSentry(app);
 
     app.setWindowIcon(QIcon(":/icons/gonnect.svg"));
 
@@ -215,7 +215,7 @@ int main(int argc, char *argv[])
 
     int exitCode = runApplication(argc, argv);
 
-    SentryController::closeSentry();
+    SentryController::instance().closeSentry();
 
     if (exitCode == RESTART_CODE && !restartApplication(originalArguments)) {
         return -1;
