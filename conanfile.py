@@ -54,7 +54,7 @@ class GOnnectRecipe(ConanFile):
 
     def requirements(self):
         # QT Version marker
-        #self.requires("qt/6.12.0");
+        #self.requires("qt/6.12.1");
 
         self.requires("hidapi/0.16.0")
         self.requires("pjproject/2.18")
