@@ -69,6 +69,7 @@ private:
 
     void sessionStateChanged(bool screensaverActive, InhibitHelper::InhibitState state);
     void updateInhibitState();
+    void handleGoUrl(const QString &url);
 
     InhibitHelper *m_inhibitHelper = nullptr;
     DBusActivationAdapter *m_activationAdapter = nullptr;

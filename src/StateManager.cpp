@@ -208,6 +208,9 @@ void StateManager::ActivateAction(const QString &action_name, const QVariantList
                 static_cast<Application *>(Application::instance())->rootWindow()->show();
             } else if (value == "--hangup") {
                 SIPCallManager::instance().endAllCalls();
+            } else if (value.startsWith("go:")) {
+                handleGoUrl(value);
+                break;
             } else {
                 SIPCallManager::instance().call(value);
                 break;
@@ -269,5 +272,17 @@ void StateManager::Open(const QStringList &args, const QVariantMap &)
         ActivateAction("invoke", vArgs, {});
     } else {
         static_cast<Application *>(Application::instance())->rootWindow()->show();
+    }
+}
+
+void StateManager::handleGoUrl(const QString &url)
+{
+    auto goUrl = QUrl(url);
+    auto host = goUrl.host();
+    auto path = goUrl.path();
+
+    if (host.isEmpty() && !path.isEmpty()) {
+        qCInfo(lcStateHandling) << "requesting meeting" << path;
+        ViewHelper::instance().requestMeeting(path);
     }
 }
