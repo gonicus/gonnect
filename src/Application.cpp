@@ -137,7 +137,7 @@ void Application::initialize()
     DateEventFeederManager::instance().reloadCalendar();
     SystemTrayMenu::instance(); // Ensure singleton is created
 
-    AppSettings settings;
+    ReadOnlyConfdSettings settings;
     bool autostart = settings.value("generic/autostart", false).toBool();
 
     BackgroundManager::instance().request(autostart);
