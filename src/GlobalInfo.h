@@ -13,7 +13,7 @@ class GlobalInfo : public QObject
     Q_PROPERTY(bool shallShowEmergencyButton READ shallShowEmergencyButton CONSTANT FINAL)
 
 public:
-    enum class WorkaroundId { GOW_001, GOW_002, GOW_003, GOW_004, GOW_005 };
+    enum class WorkaroundId { GOW_001, GOW_002, GOW_003, GOW_004, GOW_005, GOW_006 };
     Q_ENUM(WorkaroundId)
 
     static QString workaroundIdToString(const WorkaroundId enumValue)

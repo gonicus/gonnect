@@ -203,6 +203,10 @@ int main(int argc, char *argv[])
         }
 #endif
 
+        if (GlobalInfo::instance().isWorkaroundActive(GlobalInfo::WorkaroundId::GOW_006)) {
+            qputenv("QTWEBENGINE_FORCE_USE_GBM", "0");
+        }
+
         if (chromiumFlags.size() > 0) {
             qputenv("QTWEBENGINE_CHROMIUM_FLAGS", chromiumFlags.join(" ").toStdString().c_str());
         }
