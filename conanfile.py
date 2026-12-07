@@ -53,9 +53,7 @@ class GOnnectRecipe(ConanFile):
         cmake.install()
 
     def requirements(self):
-        # QT Version marker
-        #self.requires("qt/6.12.1");
-
+        self.requires("qt/6.12.1")
         self.requires("hidapi/0.16.0")
         self.requires("pjproject/2.18")
         self.requires("openldap/2.7.2")
