@@ -197,7 +197,6 @@ void Application::handleSigHup()
 }
 #endif // Q_OS_LINUX
 
-
 uint Application::logLevel() const
 {
     static bool isInitialized = false;
