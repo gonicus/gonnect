@@ -13,7 +13,6 @@
 #  include <windows.h>
 #endif
 
-
 #include "GlobalShortcuts.h"
 #include "StateManager.h"
 #include "SIPCallManager.h"
@@ -57,10 +56,12 @@ StateManager::StateManager(QObject *parent) : QObject(parent)
             m_instanceServer = new QLocalServer(this);
             m_instanceServer->setSocketOptions(QLocalServer::UserAccessOption);
 
-            connect(m_instanceServer, &QLocalServer::newConnection, this, &StateManager::handleInstanceConnection);
+            connect(m_instanceServer, &QLocalServer::newConnection, this,
+                    &StateManager::handleInstanceConnection);
 
             if (!m_instanceServer->listen(instanceServerName())) {
-                qCWarning(lcStateHandling) << "unable to listen for new instances:" << m_instanceServer->errorString();
+                qCWarning(lcStateHandling)
+                        << "unable to listen for new instances:" << m_instanceServer->errorString();
             }
         }
 
@@ -242,7 +243,8 @@ void StateManager::sendArguments(const QStringList &args)
     QLocalSocket socket;
     socket.connectToServer(instanceServerName());
     if (!socket.waitForConnected(2000)) {
-        qCWarning(lcStateHandling) << "unable to send arguments to running instance:" << socket.errorString();
+        qCWarning(lcStateHandling)
+                << "unable to send arguments to running instance:" << socket.errorString();
         return;
     }
 
@@ -391,7 +393,8 @@ void StateManager::handleInstanceConnection()
 {
     while (auto socket = m_instanceServer->nextPendingConnection()) {
         connect(socket, &QLocalSocket::disconnected, socket, &QObject::deleteLater);
-        connect(socket, &QLocalSocket::readyRead, this, [this, socket]() { readInstanceArguments(socket); });
+        connect(socket, &QLocalSocket::readyRead, this,
+                [this, socket]() { readInstanceArguments(socket); });
 
         if (socket->bytesAvailable()) {
             readInstanceArguments(socket);
