@@ -1503,8 +1503,8 @@ void JitsiConnector::joinConference(const QString &conferenceId, const QString &
 
     setConferenceName(conferenceId);
     setDisplayName(displayName);
-    setIsInConference(true);
     setVideoMuted(!m_startWithVideo);
+    setIsInConference(true);
 
     if ((startFlags & IConferenceConnector::StartFlag::ScreenShareActive)
         || (startFlags & IConferenceConnector::StartFlag::WindowShareActive)) {
@@ -1590,6 +1590,7 @@ void JitsiConnector::resetConferenceState()
     m_chatRoom->clear();
 
     // Reset per-conference toggle state so it doesn't leak into the next conference
+    setIsInConference(false);
     setIsSharingScreenInternal(false);
     setVideoMutedInternal(false);
     setIsLobbyEnabledInternal(false);
@@ -1600,7 +1601,6 @@ void JitsiConnector::resetConferenceState()
 
     setConferenceName("");
     setDisplayName("");
-    setIsInConference(false);
     Q_EMIT GlobalCallState::instance().callEnded(true);
     GlobalCallState::instance().unholdOtherCall();
 }
