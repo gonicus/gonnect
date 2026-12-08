@@ -153,6 +153,7 @@ void Application::initializeSIP()
     sm.initialize();
 
     m_initialized = true;
+    StateManager::instance().handlePendingInvoke();
 }
 
 bool Application::isFirstInstance() const
@@ -210,6 +211,8 @@ void Application::shutdown()
     if (m_initialized) {
         SIPManager::instance().shutdown();
     }
+
+    StateManager::instance().shutdown();
 }
 
 QString Application::logFilePath()

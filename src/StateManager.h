@@ -33,6 +33,8 @@ public:
         return *_instance;
     }
 
+    void shutdown();
+
     void initialize();
     void initializeSip();
     bool globalShortcutsSupported() const;
@@ -43,12 +45,12 @@ public:
 #endif
 
     void sendArguments(const QStringList &args);
+    void handleInvoke(const QStringList &args);
+    void handlePendingInvoke();
     Q_INVOKABLE void restart();
 
     void inhibitScreenSaver();
     void releaseScreenSaver();
-
-    ~StateManager();
 
     bool isFirstInstance() const { return m_isFirstInstance; }
 
