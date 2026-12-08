@@ -4,9 +4,6 @@ branches:
   - name: freeze/beta
     channel: beta
     prerelease: beta
-  - name: hotfix/**
-    channel: beta
-    prerelease: "${name.split('/').slice(0, 2).join('-').toLowerCase()}"
 plugins:
   - "@semantic-release/commit-analyzer"
   - "@semantic-release/release-notes-generator"

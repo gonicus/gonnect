@@ -3,7 +3,9 @@ name: Backport
 # Cherry-picks merged pull requests into other branches and opens a pull request
 # there. Triggered by a label on the merged pull request:
 #   "backport freeze/beta", "backport freeze/patch" (for PRs into main) and
-#   "backport main" (for fixes made directly on freeze/* or release).
+#   "backport main" (for fixes made directly on freeze/* or release). The back-merge
+#   after a release takes over no content (scripts/release/back-merge.sh), so this
+#   label is the only way for such a fix to reach main.
 # The label may also be added after the merge. Only people with at least the
 # triage role can set labels, so only they can trigger a backport.
 #
@@ -90,6 +92,9 @@ jobs:
           # Squash merges: the squashed commit. Merge commits: the PR's commits.
           cherry_picking: auto
           merge_commits: skip
+          # Marks the backport pull requests in the pull request list. Must not
+          # match LABEL_PATTERN, otherwise merging a backport would trigger another one.
+          add_labels: backport          
           # Conventional title, so the "Lint PR" check passes.
           pull_title: '${pull_title} [${target_branch}]'
           pull_description: |-
