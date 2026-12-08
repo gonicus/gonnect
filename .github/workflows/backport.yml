@@ -72,8 +72,6 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_KEY }}
           permission-contents: write
           permission-pull-requests: write
-          # Needed when a backported commit touches .github/workflows.
-          permission-workflows: write
 
       - name: Checkout
         if: steps.targets.outputs.skip != 'true'
