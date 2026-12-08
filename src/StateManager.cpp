@@ -118,8 +118,12 @@ void StateManager::restart()
     qApp->exit(RESTART_CODE);
 }
 
-StateManager::~StateManager()
+void StateManager::shutdown()
 {
+    if (SIPCallManager::instance().activeCalls() == 0) {
+        m_inhibitHelper->release();
+    }
+
 #ifdef Q_OS_LINUX
     auto con = QDBusConnection::sessionBus();
     if (con.isConnected()) {
@@ -201,21 +205,8 @@ void StateManager::ActivateAction(const QString &action_name, const QVariantList
 
     // Default action for invoke is to try dialing a number
     if (action_name == "invoke") {
-        for (auto &v : std::as_const(parameter)) {
-            QString value = v.toString();
-
-            if (value == "--show") {
-                static_cast<Application *>(Application::instance())->rootWindow()->show();
-            } else if (value == "--hangup") {
-                SIPCallManager::instance().endAllCalls();
-            } else if (value.startsWith("go:")) {
-                handleGoUrl(value);
-                break;
-            } else {
-                SIPCallManager::instance().call(value);
-                break;
-            }
-        }
+        QStringList args = QVariant(parameter).toStringList();
+        handleInvoke(args);
     } else if (action_name == "Show") {
         static_cast<Application *>(Application::instance())->rootWindow()->show();
     } else if (action_name == "Hangup") {
@@ -224,6 +215,36 @@ void StateManager::ActivateAction(const QString &action_name, const QVariantList
         SIPManager::instance().initializePreferredIdentities();
     } else {
         qCWarning(lcStateHandling) << "unknown activation action" << action_name;
+    }
+}
+
+void StateManager::handleInvoke(const QStringList &parameter)
+{
+    if (!static_cast<Application *>(Application::instance())->isInitialzied()) {
+        m_pendingInvocations.push_back(parameter);
+        return;
+    }
+
+    for (auto &value : std::as_const(parameter)) {
+        if (value == "--show") {
+            static_cast<Application *>(Application::instance())->rootWindow()->show();
+        } else if (value == "--hangup") {
+            SIPCallManager::instance().endAllCalls();
+        } else if (value.startsWith("go:")) {
+            handleGoUrl(value);
+            break;
+        } else {
+            SIPCallManager::instance().call(value);
+            break;
+        }
+    }
+}
+
+void StateManager::handlePendingInvoke()
+{
+    const auto pendingInvocations = std::exchange(m_pendingInvocations, {});
+    for (const auto &args : std::as_const(pendingInvocations)) {
+        StateManager::instance().handleInvoke(args);
     }
 }
 
