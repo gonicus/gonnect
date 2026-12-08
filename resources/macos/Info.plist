@@ -18,6 +18,32 @@
 	<string>(C) 2025 GONICUS GmbH</string>
 	<key>LSApplicationCategoryType</key>
 	<string>Business</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>de.gonicus.GOnnect.call</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+               <string>sip</string>
+               <string>sips</string>
+               <string>tel</string>
+               <string>callto</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>de.gonicus.GOnnect.meeting</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>go</string>
+            </array>
+        </dict>
+    </array>
     <key>LSApplicationQueriesSchemes</key>
     <array>
         <string>sip</string>
