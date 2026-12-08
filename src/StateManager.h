@@ -10,6 +10,8 @@
 
 class DBusActivationAdapter;
 class GOnnectDBusAPI;
+class QLocalSocket;
+class QLocalServer;
 
 class StateManager : public QObject
 {
@@ -72,6 +74,17 @@ private:
     void sessionStateChanged(bool screensaverActive, InhibitHelper::InhibitState state);
     void updateInhibitState();
     void handleGoUrl(const QString &url);
+
+#ifdef Q_OS_WINDOWS
+    static QString instanceServerName();
+    void handleInstanceConnection();
+    void readInstanceArguments(QLocalSocket *socket);
+
+    void *m_instanceMutex = nullptr;
+    QLocalServer *m_instanceServer = nullptr;
+#endif
+
+    QList<QStringList> m_pendingInvocations;
 
     InhibitHelper *m_inhibitHelper = nullptr;
     DBusActivationAdapter *m_activationAdapter = nullptr;
