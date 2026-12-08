@@ -117,7 +117,7 @@ static bool restartApplication(const QString &exePath)
     // Replace the process image instead of spawning a child process. This keeps the PID that
     // bwrap watches alive, so the Flatpak sandbox is not torn down together with the old process.
     QByteArray argv0 = QFile::encodeName(exePath);
-    char *execArguments[] = { const_cast<char *>(argv0.data()), nullptr};
+    char *execArguments[] = { const_cast<char *>(argv0.data()), nullptr };
 
     // File descriptors opened without O_CLOEXEC must not leak into the new process image
     ::close_range(3, ~0U, CLOSE_RANGE_CLOEXEC);
