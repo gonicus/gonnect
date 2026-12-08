@@ -7,6 +7,7 @@ on:
       dryRun:
         description: 'Dry run'
         type: 'boolean'
+        default: false
 
       logLevel:
         description: 'Log level'
@@ -28,6 +29,7 @@ jobs:
       - name: Get token
         id: get_token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        if: ${{ inputs.dryRun != true }}
         with:
           client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_KEY }}
@@ -57,7 +59,7 @@ jobs:
             }
 
       - name: Self-hosted Renovate
-        uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
+        uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
         with:
           docker-cmd-file: .github/renovate-entrypoint.sh
           docker-user: root
@@ -65,9 +67,47 @@ jobs:
              /tmp:/tmp ;
              ${{ github.workspace }}/resources/conan:/conan
           docker-network: host
-          token: "${{ steps.get_token.outputs.token }}"
+          token: "${{ steps.get_token.outputs.token || secrets.GITHUB_TOKEN }}"
           configurationFile: .github/renovate-config.json5
-          env-regex: "^(?:RENOVATE_\\w+|LOG_LEVEL)$"
+          env-regex: "^(?:RENOVATE_\\w+|LOG_LEVEL|GITHUB_ACTION)$"
         env:
           LOG_LEVEL: ${{ inputs.logLevel }}
+          GITHUB_ACTION: 1
           RENOVATE_DRY_RUN: ${{ inputs.dryRun == true && 'full' || '' }}
+
+  flatpak-external-data-checker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push update branches in this repository
+      pull-requests: write # open update pull requests
+
+    strategy:
+      matrix:
+        branch: [ main ]
+    steps:
+    - name: Get token
+      id: get_token
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+      if: ${{ inputs.dryRun != true }}
+      with:
+        client-id: ${{ secrets.APP_ID }}
+        private-key: ${{ secrets.APP_KEY }}
+    # 7.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ matrix.branch }}
+        persist-credentials: false
+
+    - name: Cleanup Git LFS hooks for external data checker
+      run: rm -f .git/hooks/post-checkout .git/hooks/post-commit .git/hooks/post-merge .git/hooks/pre-push
+
+    - uses: docker://ghcr.io/flathub-infra/flatpak-external-data-checker:latest
+      env:
+        GIT_AUTHOR_NAME: Flatpak External Data Checker
+        GIT_COMMITTER_NAME: Flatpak External Data Checker
+        # Attribute commits to github-actions[bot].
+        GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        GITHUB_TOKEN: "${{ steps.get_token.outputs.token || secrets.GITHUB_TOKEN }}"
+      with:
+        args: ${{ inputs.dryRun != true && '--update ' || '' }}--never-fork --pr-labels=dependencies resources/flatpak/de.gonicus.gonnect.yml

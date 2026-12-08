@@ -16,6 +16,15 @@
     prHourlyLimit: 5,
     semanticCommits: "enabled",
     configMigration: true,
+    hostRules: [
+        {
+          "matchHost": "http://localhost:8080/",
+          "allowInternal": true
+        }
+    ],
+    "git-submodules": {
+        "enabled": true
+    },
     packageRules: [
         {
             groupName: "github actions",
@@ -31,15 +40,22 @@
         },
         {
             "matchPackageNames": [
+                "cmark/**",
+                "axtra-cmake-modules/**",
                 "hidapi/**",
+                "ksyntaxhighlighting/**",
                 "libical/**",
                 "libinotify/**",
                 "libpulse/**",
+                "libusb/**",
+                "logfault/**",
                 "openldap/**",
                 "pjproject/**",
-                "qca/**",
+                "qcoro6/**",
+                "qhotkey/**",
                 "qtkeychain/**",
-                "qtwebdav/**",
+                "snowballstem/**",
+                "sqlcipher/**",
                 "vcard/**",
                 "wintoast/**",
             ],
@@ -47,9 +63,9 @@
             "overrideDatasource": "custom.conan_local",
             "postUpgradeTasks": {
                 // /conan/ is the mount point of resources/conan inside the renovate container of the branch this action is running in
-                // /tmp/renovate/repos/github/gonicus/gonnect/ is the branch renovate is using to check for updated (usually "main")
+                // /tmp/renovate/repos/github/gonicus/gonnect/ is the branch renovate is using to check for updates (usually "main")
                 "commands": [
-                    "GITHUB_ACTION=1 /conan/updater.py --verbose --dir=/tmp/renovate/repos/github/gonicus/gonnect/ --update-recipes=\"$RENOVATE_POST_UPGRADE_COMMAND_DATA_FILE\""
+                    "/conan/updater.py --verbose --dir=/tmp/renovate/repos/github/gonicus/gonnect/ --update-recipes=\"$env:RENOVATE_POST_UPGRADE_COMMAND_DATA_FILE\""
                 ],
                 "executionMode": "update",
                 "fileFilters": [
