@@ -81,5 +81,14 @@ void SIPUserAgentConfig::applyConfig(pj::EpConfig &epConfig)
             cnvNameServers.push_back(iter->toStdString());
         }
     }
+
+    // Pjsip has a fixed maximum of DNS entries (four at the moment)
+    constexpr size_t maxNameservers = PJ_ARRAY_SIZE(pjsua_config::nameserver);
+    if (cnvNameServers.size() > maxNameservers) {
+        qCWarning(lcSIPUserAgentConfig)
+                << "only the first" << maxNameservers << "of" << nameservers << "are used";
+        cnvNameServers.resize(maxNameservers);
+    }
+
     epConfig.uaConfig.nameserver = cnvNameServers;
 }
