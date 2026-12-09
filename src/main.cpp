@@ -17,9 +17,6 @@
 #  include <cstring>
 #endif
 
-#include <string>
-#include <vector>
-
 using namespace Qt::Literals::StringLiterals;
 
 static int setup_unix_signal_handlers()
@@ -49,9 +46,12 @@ static int setup_unix_signal_handlers()
     return 0;
 }
 
-static int runApplication(int &argc, char *argv[])
+static int runApplication(int &argc, char *argv[], QString &exePath)
 {
     Application app(argc, argv);
+
+    exePath = QCoreApplication::applicationFilePath();
+
     if (!app.isFirstInstance()) {
         qInfo() << "another instance is running - sending args and exit";
         app.sendArguments();
@@ -111,34 +111,23 @@ static int runApplication(int &argc, char *argv[])
     return app.exec();
 }
 
-static bool restartApplication(std::vector<std::string> arguments)
+static bool restartApplication(const QString &exePath)
 {
 #ifdef Q_OS_LINUX
     // Replace the process image instead of spawning a child process. This keeps the PID that
     // bwrap watches alive, so the Flatpak sandbox is not torn down together with the old process.
-    std::vector<char *> execArguments;
-    execArguments.reserve(arguments.size() + 1);
-
-    for (auto &argument : arguments) {
-        execArguments.push_back(argument.data());
-    }
-    execArguments.push_back(nullptr);
+    QByteArray argv0 = QFile::encodeName(exePath);
+    char *execArguments[] = { const_cast<char *>(argv0.data()), nullptr };
 
     // File descriptors opened without O_CLOEXEC must not leak into the new process image
     ::close_range(3, ~0U, CLOSE_RANGE_CLOEXEC);
 
-    ::execv("/proc/self/exe", execArguments.data());
+    ::execv("/proc/self/exe", execArguments);
     qCritical() << "Restart failed:" << std::strerror(errno);
     return false;
 #else
     QProcess process;
-    process.setProgram(QCoreApplication::applicationFilePath());
-
-    QStringList args;
-    for (size_t i = 1; i < arguments.size(); ++i) {
-        args << QString::fromLocal8Bit(arguments[i].data());
-    }
-    process.setArguments(args);
+    process.setProgram(exePath);
 
     qint64 pid = 0;
     bool ok = process.startDetached(&pid);
@@ -152,8 +141,6 @@ static bool restartApplication(std::vector<std::string> arguments)
 
 int main(int argc, char *argv[])
 {
-    const std::vector<std::string> originalArguments(argv, argv + argc);
-
 #ifdef Q_OS_LINUX
     // Enforce desktopportal whatever the auto detection says
     if (QFile::exists("/.flatpak-info")) {
@@ -203,6 +190,10 @@ int main(int argc, char *argv[])
         }
 #endif
 
+        if (GlobalInfo::instance().isWorkaroundActive(GlobalInfo::WorkaroundId::GOW_006)) {
+            qputenv("QTWEBENGINE_FORCE_USE_GBM", "0");
+        }
+
         if (chromiumFlags.size() > 0) {
             qputenv("QTWEBENGINE_CHROMIUM_FLAGS", chromiumFlags.join(" ").toStdString().c_str());
         }
@@ -210,8 +201,9 @@ int main(int argc, char *argv[])
         qputenv("QTWEBENGINE_CHROMIUM_FLAGS", webenginePresetEnv);
     }
 
-    int exitCode = runApplication(argc, argv);
-    if (exitCode == RESTART_CODE && !restartApplication(originalArguments)) {
+    QString exePath;
+    int exitCode = runApplication(argc, argv, exePath);
+    if (exitCode == RESTART_CODE && !restartApplication(exePath)) {
         return -1;
     }
 
