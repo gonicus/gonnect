@@ -466,10 +466,17 @@ Item {
                         enabled: GlobalInfo.useNewScreenSharingAPI()
 
                         function onDesktopMediaRequested(request) {
-                            if (internal.shareFullScreen) {
-                                request.selectScreen(request.screensModel.index(0, 0))
+
+                            if (Qt.platform.os === "linux") {
+                                if (internal.shareFullScreen) {
+                                    request.selectScreen(request.screensModel.index(0, 0))
+                                } else {
+                                    request.selectWindow(request.windowsModel.index(0, 0))
+                                }
                             } else {
-                                request.selectWindow(request.windowsModel.index(0, 0))
+                                ViewHelper.topDrawer.loader.sourceComponent = desktopMediaSelectionComponent
+                                ViewHelper.topDrawer.loader.item.isScreenSelection = internal.shareFullScreen
+                                ViewHelper.topDrawer.loader.item.request = request
                             }
                         }
                     }
@@ -590,6 +597,12 @@ Item {
                     id: dialInInfoComponent
 
                     DialInInfo {}
+                }
+
+                Component {
+                    id: desktopMediaSelectionComponent
+
+                    DesktopMediaSelection {}
                 }
 
                 Component {
