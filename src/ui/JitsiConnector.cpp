@@ -221,7 +221,7 @@ QString JitsiConnector::jitsiHtmlInternal()
 <html>
 <head>
   <script type="text/javascript">%1</script>
-  <script src="%2/external_api.js"></script>
+  <script src="%2/external_api.js" onerror="console.error('Failed to load external_api.js from' + this.src)"></script>
   <style type="text/css">
     html, body {
       height: 100%;
