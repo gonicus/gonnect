@@ -1109,7 +1109,7 @@ float SIPCall::calculateMos(const pj::RtcpStreamStat &stat, int rttLast, double 
         loss = 100.0 * (double)(stat.loss - lastLoss) / (double)(stat.pkt - lastPkt);
     }
 
-    jitter = stat.jitterUsec.mean / 1000.0;
+    jitter = stat.jitterUsec.last / 1000.0;
     double rtt = rttLast / 1000.0;
 
     lastLoss = stat.loss;
