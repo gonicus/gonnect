@@ -375,11 +375,20 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
     })
 
     jitsiConn.executeSetAudioInputDeviceCommand.connect((deviceId) => {
-        api.setAudioInputDevice(undefined, deviceId)
+        api.getCurrentDevices().then(devices => {
+            if (devices?.audioInput?.deviceId !== deviceId) {
+                api.setAudioInputDevice(undefined, deviceId)
+            }
+        })
     })
 
     jitsiConn.executeSetAudioOutputDeviceCommand.connect((deviceId) => {
-        api.setAudioOutputDevice(undefined, deviceId)
+        api.getCurrentDevices().then(devices => {
+            if (devices?.audioOutput?.deviceId !== deviceId) {
+                api.setAudioOutputDevice(undefined, deviceId)
+            }
+        })
+
     })
 
     jitsiConn.executeSetVideoInputDeviceCommand.connect((deviceId) => {
