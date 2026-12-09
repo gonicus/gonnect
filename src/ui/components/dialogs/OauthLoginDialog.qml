@@ -8,13 +8,13 @@ import base
 BaseDialog {
     id: control
     title: qsTr("Login required")
+    dialogHeight: 454
 
     signal startOauthLogin()
     signal closeDialog()
 
     property alias text: contentLabel.text
     property alias statusText: statusLabel.text
-    height: 454
 
     Label {
         id: contentLabel

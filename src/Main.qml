@@ -34,7 +34,14 @@ Item {
         }
 
         if (SentryController.hasPendingCrashReport) {
-            crashReportWindowComponent.createObject(baseItem).show()
+            const crashIntroDialog = DialogFactory.createConfirmDialog({
+                title: qsTr("GOnnect has crashed"),
+                text: qsTr("GOnnect has detected a crash on its last run. Do you want to help fixing the issue by providing information? Then please continue, check the collected data and send them to the developers.\n\nOtherwise, press ignore and GOnnect will not ask you again when a crash occurs."),
+                acceptText: qsTr("Continue"),
+                rejectText: qsTr("Ignore")
+            })
+            crashIntroDialog.accepted.connect(() => crashReportWindowComponent.createObject(baseItem).show())
+            crashIntroDialog.rejected.connect(() => SentryController.disableCrashReporting())
         }
 
         if (ViewHelper.unsupportedPlatform) {

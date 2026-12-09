@@ -94,7 +94,7 @@ class GOnnectRecipe(ConanFile):
         self.options["*/*"].shared = False
         self.options["openldap/*"].with_cyrus_sasl=False
         self.options["harfbuzz/*"].with_subset=True
-        self.options["sentry-native/*"].backend="breakpad"
+        self.options["sentry-native/*"].backend="inproc"
         self.options["sentry-native/*"].with_qt=True
 
         if self.settings.os == "Windows":

@@ -20,9 +20,6 @@ public:
     QJsonObject event() const;
     void setEvent(const QJsonObject &event);
 
-    qint64 minidumpSize() const;
-    void removeMinidump();
-
 private:
     struct Item
     {
@@ -31,7 +28,6 @@ private:
     };
 
     static bool isEventItem(const Item &item);
-    static bool isMinidumpItem(const Item &item);
 
     QByteArray m_header;
     QList<Item> m_items;

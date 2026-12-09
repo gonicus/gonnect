@@ -46,21 +46,24 @@ BaseWindow {
             Layout.fillHeight: true
             currentIndex: tabBar.currentIndex
 
-            CrashMessages {
+            CrashMessages { }
 
-            }
+            CrashSystemInformation { }
 
-            CrashSystemInformation {
-                id: crashSystemInfo
-            }
-
-            CrashTechnicalData {
-                id: crashTechnicalData
-            }
+            CrashTechnicalData { }
         }
 
         RowLayout {
-            Layout.alignment: Qt.AlignRight
+            Layout.fillWidth: true
+
+            CheckBox {
+                id: autoSendCheckBox
+                text: qsTr("Send crash reports automatically in the future")
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
 
             Button {
                 text: qsTr("Don't send")
@@ -74,7 +77,11 @@ BaseWindow {
                 text: qsTr("Send")
                 highlighted: true
                 onClicked: () => {
-                               SentryController.sendCrashReport(crashTechnicalData.shallSendDump)
+                               if (autoSendCheckBox.checked) {
+                                   SentryController.enableAutoSend()
+                               }
+
+                               SentryController.sendCrashReport()
                                control.close()
                            }
             }

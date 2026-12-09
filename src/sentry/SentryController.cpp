@@ -1,5 +1,7 @@
 #include "SentryController.h"
 #include "Application.h"
+#include "AppSettings.h"
+#include "ReadOnlyConfdSettings.h"
 #include "appversion.h"
 
 #include <QDir>
@@ -17,6 +19,8 @@ Q_LOGGING_CATEGORY(lcSentry, "gonnect.sentry")
 namespace {
 
 static QtMessageHandler s_previousMessageHandler = nullptr;
+static QAnyStringView CrashReportEnabledSettingsKey = "crashReporting/enabled"_L1;
+static QAnyStringView AutoSendSettingsKey = "crashReporting/autoSend"_L1;
 
 static const char *sentryBreadCrumbLevel(QtMsgType type)
 {
@@ -134,6 +138,18 @@ QString SentryController::cachePath()
     return QDir(databasePath()).filePath(u"cache"_s);
 }
 
+bool SentryController::isCrashReportingEnabled()
+{
+    const ReadOnlyConfdSettings settings;
+    return settings.value(CrashReportEnabledSettingsKey, true).toBool();
+}
+
+bool SentryController::isAutoSendEnabled()
+{
+    const ReadOnlyConfdSettings settings;
+    return settings.value(AutoSendSettingsKey, true).toBool();
+}
+
 void SentryController::loadPendingCrashReport()
 {
     const int crashedLastRun = sentry_get_crashed_last_run();
@@ -160,6 +176,12 @@ void SentryController::loadPendingCrashReport()
             m_pendingCrashBreadcrumbs =
                     new CrashReportBreadcrumbsModel(event.value("breadcrumbs"_L1).toArray(), this);
             m_pendingCrashContext = new CrashReportContextModel(event, this);
+
+            if (isAutoSendEnabled()) {
+                qCInfo(lcSentry) << "Sending crash report automatically";
+                sendCrashReport();
+                m_pendingCrashReport.reset();
+            }
 
             return;
         }
@@ -198,6 +220,12 @@ void SentryController::initSentry(const Application &app)
 #endif
 
     const auto dbPath = databasePath();
+    if (!isCrashReportingEnabled()) {
+        qCInfo(lcSentry) << "Crash reporting is disabled";
+        QDir(dbPath).removeRecursively();
+        return;
+    }
+
     const uint appLogLevel = app.logLevel();
     const auto version = getVersion();
 
@@ -214,6 +242,7 @@ void SentryController::initSentry(const Application &app)
     sentry_options_set_database_path(options, dbPath.toUtf8().constData());
     sentry_options_set_require_user_consent(options, true);
     sentry_options_set_http_retry(options, 1);
+    sentry_options_set_logger_enabled_when_crashed(options, false);
 
     const auto initResult = sentry_init(options);
     if (initResult != 0) {
@@ -221,6 +250,7 @@ void SentryController::initSentry(const Application &app)
         return;
     }
 
+    m_isInitialized = true;
     s_previousMessageHandler = qInstallMessageHandler(sentryMessageHandler);
 
     sentry_set_tag("gonnect.platform", platform);
@@ -235,7 +265,13 @@ void SentryController::initSentry(const Application &app)
 
 void SentryController::closeSentry()
 {
+    if (!m_isInitialized) {
+        return;
+    }
+
+    qInstallMessageHandler(s_previousMessageHandler);
     sentry_close();
+    m_isInitialized = false;
 }
 
 bool SentryController::hasPendingCrashReport() const
@@ -253,12 +289,7 @@ qsizetype SentryController::pendingCrashModuleCount() const
     return debugMeta.value("images"_L1).toArray().size();
 }
 
-qint64 SentryController::pendingCrashMinidumpSize() const
-{
-    return m_pendingCrashReport ? m_pendingCrashReport->minidumpSize() : 0;
-}
-
-void SentryController::sendCrashReport(bool isMinidumpIncluded)
+void SentryController::sendCrashReport()
 {
     if (!m_pendingCrashReport) {
         return;
@@ -268,9 +299,6 @@ void SentryController::sendCrashReport(bool isMinidumpIncluded)
 
     SentryEnvelope report = *m_pendingCrashReport;
     report.setEvent(reviewedCrashEvent());
-    if (!isMinidumpIncluded) {
-        report.removeMinidump();
-    }
 
     // Ensure no unreviewed information is in envelope
     QDir(cachePath()).removeRecursively();
@@ -291,4 +319,21 @@ void SentryController::discardCrashReport()
     sentry_clear_crashed_last_run();
 
     QDir(cachePath()).removeRecursively();
+}
+
+void SentryController::disableCrashReporting()
+{
+    qCInfo(lcSentry) << "User disabled crash reporting";
+
+    discardCrashReport();
+    closeSentry();
+
+    AppSettings settings;
+    settings.setValue(CrashReportEnabledSettingsKey, false);
+}
+
+void SentryController::enableAutoSend()
+{
+    AppSettings settings;
+    settings.setValue(AutoSendSettingsKey, true);
 }

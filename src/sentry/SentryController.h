@@ -20,7 +20,6 @@ class SentryController : public QObject
     Q_PROPERTY(CrashReportContextModel *pendingCrashContext MEMBER m_pendingCrashContext CONSTANT
                        FINAL)
     Q_PROPERTY(qsizetype pendingCrashModuleCount READ pendingCrashModuleCount CONSTANT FINAL)
-    Q_PROPERTY(qint64 pendingCrashMinidumpSize READ pendingCrashMinidumpSize CONSTANT FINAL)
 
 public:
     static SentryController &instance()
@@ -34,20 +33,24 @@ public:
 
     bool hasPendingCrashReport() const;
     qsizetype pendingCrashModuleCount() const;
-    qint64 pendingCrashMinidumpSize() const;
 
     Q_INVOKABLE QJsonObject reviewedCrashEvent() const;
-    Q_INVOKABLE void sendCrashReport(bool isMinidumpIncluded);
+    Q_INVOKABLE void sendCrashReport();
     Q_INVOKABLE void discardCrashReport();
+    Q_INVOKABLE void disableCrashReporting();
+    Q_INVOKABLE void enableAutoSend();
 
 private:
     explicit SentryController(QObject *parent = nullptr);
 
     static QString databasePath();
     static QString cachePath();
+    static bool isCrashReportingEnabled();
+    static bool isAutoSendEnabled();
 
     void loadPendingCrashReport();
 
+    bool m_isInitialized = false;
     std::optional<SentryEnvelope> m_pendingCrashReport;
     CrashReportBreadcrumbsModel *m_pendingCrashBreadcrumbs = nullptr;
     CrashReportContextModel *m_pendingCrashContext = nullptr;

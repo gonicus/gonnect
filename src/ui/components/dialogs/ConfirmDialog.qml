@@ -8,6 +8,8 @@ import base
 InfoDialog {
     id: control
 
+    property alias rejectText: cancelButton.text
+
     signal rejected
 
     Button {

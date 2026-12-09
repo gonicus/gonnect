@@ -355,7 +355,7 @@ modules:
   - name: sentry-native
     buildsystem: cmake-ninja
     config-opts:
-      - -DSENTRY_BACKEND=breakpad
+      - -DSENTRY_BACKEND=inproc
       - -DSENTRY_BUILD_EXAMPLES=OFF
       - -DSENTRY_BUILD_TESTS=OFF
       - -DSENTRY_INTEGRATION_QT=ON

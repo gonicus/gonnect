@@ -66,8 +66,7 @@ QByteArray SentryEnvelope::toData() const
 
 bool SentryEnvelope::isCrashReport() const
 {
-    return std::ranges::any_of(m_items, isEventItem)
-            && std::ranges::any_of(m_items, isMinidumpItem);
+    return event().value("level"_L1).toString() == "fatal"_L1;
 }
 
 QJsonObject SentryEnvelope::event() const
@@ -89,28 +88,7 @@ void SentryEnvelope::setEvent(const QJsonObject &event)
     }
 }
 
-qint64 SentryEnvelope::minidumpSize() const
-{
-    for (const auto &item : std::as_const(m_items)) {
-        if (isMinidumpItem(item)) {
-            return item.payload.size();
-        }
-    }
-
-    return 0;
-}
-
-void SentryEnvelope::removeMinidump()
-{
-    m_items.removeIf(isMinidumpItem);
-}
-
 bool SentryEnvelope::isEventItem(const Item &item)
 {
     return item.header.value("type"_L1).toString() == "event"_L1;
-}
-
-bool SentryEnvelope::isMinidumpItem(const Item &item)
-{
-    return item.header.value("attachment_type"_L1).toString() == "event.minidump"_L1;
 }
