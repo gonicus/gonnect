@@ -1,3 +1,5 @@
+set(QT_QML_GENERATE_AOTSTATS OFF)
+
 find_package(Qt6 REQUIRED COMPONENTS
     Core
     CorePrivate
