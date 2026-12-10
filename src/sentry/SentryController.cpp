@@ -14,13 +14,15 @@
 
 using namespace Qt::StringLiterals;
 
+#define CrashReportEnabledSettingsKey "crashReporting/enabled"_L1
+#define CrashReportDSNKey "crashReporting/dsn"_L1
+#define AutoSendSettingsKey "crashReporting/autoSend"_L1
+
 Q_LOGGING_CATEGORY(lcSentry, "gonnect.sentry")
 
 namespace {
 
 static QtMessageHandler s_previousMessageHandler = nullptr;
-static QAnyStringView CrashReportEnabledSettingsKey = "crashReporting/enabled"_L1;
-static QAnyStringView AutoSendSettingsKey = "crashReporting/autoSend"_L1;
 
 static const char *sentryBreadCrumbLevel(QtMsgType type)
 {
@@ -204,7 +206,6 @@ QJsonObject SentryController::reviewedCrashEvent() const
 
 void SentryController::initSentry(const Application &app)
 {
-
 #ifdef QT_NO_DEBUG
     static constexpr bool isDebugBuild = false;
 #else
@@ -243,6 +244,12 @@ void SentryController::initSentry(const Application &app)
     sentry_options_set_require_user_consent(options, true);
     sentry_options_set_http_retry(options, 1);
     sentry_options_set_logger_enabled_when_crashed(options, false);
+
+    const ReadOnlyConfdSettings settings;
+    const QString dsn = settings.value(CrashReportDSNKey, "").toString();
+    if (!dsn.isEmpty()) {
+        sentry_options_set_dsn(options, qUtf8Printable(dsn));
+    }
 
     const auto initResult = sentry_init(options);
     if (initResult != 0) {
