@@ -198,7 +198,7 @@ int main(int argc, char *argv[])
         }
 
         if (chromiumFlags.size() > 0) {
-            qputenv("QTWEBENGINE_CHROMIUM_FLAGS", chromiumFlags.join(" ").toStdString().c_str());
+            qputenv("QTWEBENGINE_CHROMIUM_FLAGS", qUtf8Printable(chromiumFlags.join(" ")));
         }
     } else {
         qputenv("QTWEBENGINE_CHROMIUM_FLAGS", webenginePresetEnv);

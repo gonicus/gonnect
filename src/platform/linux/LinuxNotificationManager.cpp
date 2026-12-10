@@ -14,7 +14,7 @@ NotificationManager &NotificationManager::instance()
 
 LinuxNotificationManager::LinuxNotificationManager() : NotificationManager()
 {
-    notify_init(qAppName().toStdString().c_str());
+    notify_init(qUtf8Printable(qAppName()));
 
     if (GList *caps = notify_get_server_caps()) {
         g_list_free_full(caps, g_free);
@@ -40,13 +40,13 @@ QString LinuxNotificationManager::add(Notification *notification)
     // Convert icon to libnotify
     if (notification->hasThemedIcon()) {
         internalNotification =
-                notify_notification_new(notification->title().toStdString().c_str(),
-                                        notification->body().toStdString().c_str(),
-                                        notification->iconName().toStdString().c_str());
+                notify_notification_new(qUtf8Printable(notification->title()),
+                                        qUtf8Printable(notification->body()),
+                                        qUtf8Printable(notification->iconName()));
     } else {
         QByteArray iconData = notification->iconData();
-        internalNotification = notify_notification_new(notification->title().toStdString().c_str(),
-                                                       notification->body().toStdString().c_str(),
+        internalNotification = notify_notification_new(qUtf8Printable(notification->title()),
+                                                       qUtf8Printable(notification->body()),
                                                        iconData.isEmpty() ? NULL : "dummy");
 
         if (!iconData.isEmpty()) {
@@ -100,7 +100,7 @@ QString LinuxNotificationManager::add(Notification *notification)
     }
 
     notify_notification_set_category(internalNotification,
-                                     notification->category().toStdString().c_str());
+                                    qUtf8Printable(notification->category()));
 
     // Default action
     if (!notification->defaultAction().isEmpty()) {
@@ -127,7 +127,7 @@ QString LinuxNotificationManager::add(Notification *notification)
         QString action = bd.value("action").toString();
 
         notify_notification_add_action(
-                internalNotification, action.toStdString().c_str(), label.toStdString().c_str(),
+                internalNotification, qUtf8Printable(action), qUtf8Printable(label),
                 [](NotifyNotification *notification, char *action, gpointer user_data) {
                     g_object_ref(notification);
                     Notification *en = (Notification *)user_data;

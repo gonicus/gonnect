@@ -78,10 +78,10 @@ LDAP *LDAPInitializer::initialize(const LDAPInitializer::Config &config, int &re
 
     if (!config.caFilePath.isEmpty()) {
         qCInfo(lcLDAPInitializer) << "Setting custom TLS file for LDAP:" << config.caFilePath;
-        ldap_set_option(ldap, LDAP_OPT_X_TLS_CACERTFILE, config.caFilePath.toStdString().c_str());
+        ldap_set_option(ldap, LDAP_OPT_X_TLS_CACERTFILE, qUtf8Printable(config.caFilePath));
     }
 
-    result = ldap_initialize(&ldap, config.ldapUrl.toStdString().c_str());
+    result = ldap_initialize(&ldap, qUtf8Printable(config.ldapUrl));
     if (result != LDAP_SUCCESS) {
         qCCritical(lcLDAPInitializer)
                 << "Could not initialize LDAP handle from uri:" << ldap_err2string(result);
@@ -140,12 +140,12 @@ LDAP *LDAPInitializer::initialize(const LDAPInitializer::Config &config, int &re
             qCDebug(lcLDAPInitializer)
                     << "LDAP simple bind vs." << config.ldapUrl << "with" << config.bindDn;
 
-            result = ldap_sasl_bind_s(ldap, config.bindDn.toStdString().c_str(), LDAP_SASL_SIMPLE,
+            result = ldap_sasl_bind_s(ldap, qUtf8Printable(config.bindDn), LDAP_SASL_SIMPLE,
                                       &cred, NULL, NULL, NULL);
 
 #ifdef HAVE_SASL
         } else if (config.bindMethod == LDAPInitializer::BindMethod::GSSAPI) {
-            result = ldap_sasl_interactive_bind_s(ldap, config.bindDn.toStdString().c_str(),
+            result = ldap_sasl_interactive_bind_s(ldap, qUtf8Printable(config.bindDn),
                                                   "GSSAPI", NULL, NULL, LDAP_SASL_INTERACTIVE,
                                                   &interact,
                                                   const_cast<LDAPInitializer::Config *>(&config));
