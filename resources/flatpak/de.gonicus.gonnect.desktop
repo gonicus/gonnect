@@ -19,7 +19,7 @@ Actions=Hangup;Show
 StartupWMClass=de.gonicus.gonnect
 X-PulseAudio-Properties=media.role=phone
 X-KDE-Protocols=tel;callto;
-MimeType=text/html;x-scheme-handler/sip;x-scheme-handler/sips;x-scheme-handler/tel;x-scheme-handler/callto;
+MimeType=text/html;x-scheme-handler/sip;x-scheme-handler/sips;x-scheme-handler/tel;x-scheme-handler/callto;x-scheme-handler/go;
 
 [Desktop Action Show]
 Exec=gonnect --show

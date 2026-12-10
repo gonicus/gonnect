@@ -20,6 +20,7 @@ public:
     ~Application();
 
     bool isFirstInstance() const;
+    bool isInitialzied() const { return m_initialized; }
     void sendArguments() const;
 
     void setRootWindow(QQuickWindow *win);

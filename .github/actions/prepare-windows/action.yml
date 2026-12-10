@@ -18,13 +18,13 @@ runs:
         version: ${{ steps.get-qt.outputs.qt-version }}
         host: 'windows'
         target: 'desktop'
-        aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@refs/pull/1000/head'
+        aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
         modules: 'qtmultimedia qtwebengine qtwebchannel qtnetworkauth qtpositioning qtwebsockets qtgrpc qtshadertools'
         arch: 'win64_msvc2022_64'
         cache: true
 
     - name: Setup ccache
-      uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1
+      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1
       with:
         key: windows-msvc
         max-size: 2G

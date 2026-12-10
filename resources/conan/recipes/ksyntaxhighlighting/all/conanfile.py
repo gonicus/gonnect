@@ -46,6 +46,9 @@ class KSyntaxHighlightingConan(ConanFile):
     def build_requirements(self):
         self.tool_requires("extra-cmake-modules/[>=6.31]")
 
+    def requirements(self):
+        self.requires("qt/6.12.1")
+
     def build(self):
         apply_conandata_patches(self)
         cmake = CMake(self)
@@ -63,4 +66,5 @@ class KSyntaxHighlightingConan(ConanFile):
         self.cpp_info.set_property("cmake_file_name", "KF6SyntaxHighlighting")
         self.cpp_info.set_property("cmake_target_name", "KF6::SyntaxHighlighting")
         self.cpp_info.libs = collect_libs(self)
+        self.cpp_info.requires = ["qt::qtCore", "qt::qtNetwork", "qt::qtQuick"]
         self.cpp_info.includedirs.append(os.path.join("include", "KF6", "KSyntaxHighlighting"))

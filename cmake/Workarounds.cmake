@@ -3,6 +3,7 @@ option(ENABLE_GOW_002 "Disable web engine GPU support" OFF)
 option(ENABLE_GOW_003 "Disable web engine renderer accessibility support" OFF)
 option(ENABLE_GOW_004 "Disable web engine pipewire camera" OFF)
 option(ENABLE_GOW_005 "Disable new screensharing API" OFF)
+option(ENABLE_GOW_006 "Disable web engine GBM buffers" OFF)
 
 set(ENABLED_WORKAROUNDS "")
 

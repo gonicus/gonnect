@@ -51,8 +51,6 @@ jobs:
       - name: Configure CMake
         shell: cmd
         run: cmake --preset conan-default -DENABLE_PCH=OFF -DENABLE_MSGRAPH=ON -DMS_APPLICATION_IDENTIFIER=${{ secrets.AZURE_CLIENT_ID }}
-        env:
-          NSIS_USE_FAST_COMPRESSION: "1"
 
       - name: Build application
         run: cmake --build --preset conan-release

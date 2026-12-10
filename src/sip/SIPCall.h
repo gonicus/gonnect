@@ -162,6 +162,7 @@ private Q_SLOTS:
     void updateRtcpStats();
 
 private:
+    void endHistoryItem();
     void setIsHolding(bool value);
     void setIsBlocked(bool value);
     void setContactInfo(const QString &sipUrl, bool isIncoming = true);
