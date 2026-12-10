@@ -137,7 +137,7 @@ void Application::initialize()
     DateEventFeederManager::instance().reloadCalendar();
     SystemTrayMenu::instance(); // Ensure singleton is created
 
-    AppSettings settings;
+    ReadOnlyConfdSettings settings;
     bool autostart = settings.value("generic/autostart", false).toBool();
 
     BackgroundManager::instance().request(autostart);
@@ -153,6 +153,7 @@ void Application::initializeSIP()
     sm.initialize();
 
     m_initialized = true;
+    StateManager::instance().handlePendingInvoke();
 }
 
 bool Application::isFirstInstance() const
@@ -229,6 +230,8 @@ void Application::shutdown()
     if (m_initialized) {
         SIPManager::instance().shutdown();
     }
+
+    StateManager::instance().shutdown();
 }
 
 QString Application::logFilePath()

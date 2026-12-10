@@ -63,6 +63,10 @@ private:
     QList<VideoDevice> devicesFromMediaDevices() const;
     void setCameraAccessState(CameraAccessState value);
 
+#ifdef Q_OS_FLATPAK
+    void removeLegacyProfiles();
+#endif
+
     QTimer m_debounceUpdateTimer;
     QMediaDevices m_mediaDevices;
 

@@ -143,7 +143,7 @@ jobs:
       windows: ${{ inputs.run_build_windows || needs.changes.outputs.src == 'true' || needs.changes.outputs.build == 'true' || needs.changes.outputs.resources == 'true' || needs.changes.outputs.resources-windows == 'true' }}
       macos: ${{ inputs.run_build_macos || github.event_name == 'schedule'  }}
       flatpak: ${{ inputs.run_flatpak || needs.changes.outputs.flatpak == 'true' || needs.changes.outputs.src == 'true' || needs.changes.outputs.build == 'true' || needs.changes.outputs.resources == 'true' }}
-      sign: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release' }}
+      sign: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release' || github.ref == 'refs/heads/freeze/beta' }}
 
   format:
     runs-on: ubuntu-26.04

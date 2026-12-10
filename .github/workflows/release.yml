@@ -18,8 +18,8 @@ jobs:
   semantic-release:
     runs-on: ubuntu-26.04
     name: Semantic Release
-    # A release will only be triggered on the release, freeze and hotfix branches.
-    if: github.ref == 'refs/heads/release' || startsWith(github.ref, 'refs/heads/freeze') || startsWith(github.ref, 'refs/heads/hotfix')
+    # A release will only be triggered on the release and freeze branches.
+    if: github.ref == 'refs/heads/release' || startsWith(github.ref, 'refs/heads/freeze')
     permissions:
       contents: write       # to be able to publish a GitHub release
       issues: write         # to be able to comment on released issues
@@ -66,3 +66,44 @@ jobs:
     secrets: inherit
     with:
       tag: ${{ needs.semantic-release.outputs.tag }}
+
+  back-merge:
+    name: Back-merge into main
+    needs: [semantic-release, publish]
+    # Only stable and patch releases. Betas are not merged back.
+    if: github.ref == 'refs/heads/release' && !contains(needs.semantic-release.outputs.tag, '-')
+    runs-on: ubuntu-26.04
+    permissions: {}
+    steps:
+      - name: Get token
+        id: get_token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The script comes from main, independent of the state of the release branch.
+          ref: main
+          fetch-depth: 0
+          # The script pushes the back-merge branch with these credentials.
+          token: ${{ steps.get_token.outputs.token }}
+
+      - name: Set Git identity
+        env:
+          GH_TOKEN: ${{ steps.get_token.outputs.token }}
+          APP_SLUG: ${{ steps.get_token.outputs.app-slug }}
+        run: |
+          user_id=$(gh api "/users/${APP_SLUG}[bot]" --jq .id)
+          git config --global user.name "${APP_SLUG}[bot]"
+          git config --global user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+
+      - name: Open back-merge pull request
+        env:
+          GH_TOKEN: ${{ steps.get_token.outputs.token }}
+          TAG: ${{ needs.semantic-release.outputs.tag }}
+        run: scripts/release/back-merge.sh "$TAG" --push

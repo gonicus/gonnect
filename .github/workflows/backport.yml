@@ -3,7 +3,9 @@ name: Backport
 # Cherry-picks merged pull requests into other branches and opens a pull request
 # there. Triggered by a label on the merged pull request:
 #   "backport freeze/beta", "backport freeze/patch" (for PRs into main) and
-#   "backport main" (for fixes made directly on freeze/* or release).
+#   "backport main" (for fixes made directly on freeze/* or release). The back-merge
+#   after a release takes over no content (scripts/release/back-merge.sh), so this
+#   label is the only way for such a fix to reach main.
 # The label may also be added after the merge. Only people with at least the
 # triage role can set labels, so only they can trigger a backport.
 #
@@ -11,7 +13,7 @@ name: Backport
 # for pull requests from forks too. It only cherry-picks commits that are already
 # merged and never builds or runs code from the pull request.
 # Public repositories need an Actions policy that allows pull_request_target for
-# this workflow file (Settings → Actions → General).
+# this workflow file (Settings → Actions → Policies).
 
 on:
   pull_request_target:
@@ -72,8 +74,6 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_KEY }}
           permission-contents: write
           permission-pull-requests: write
-          # Needed when a backported commit touches .github/workflows.
-          permission-workflows: write
 
       - name: Checkout
         if: steps.targets.outputs.skip != 'true'
@@ -92,6 +92,9 @@ jobs:
           # Squash merges: the squashed commit. Merge commits: the PR's commits.
           cherry_picking: auto
           merge_commits: skip
+          # Marks the backport pull requests in the pull request list. Must not
+          # match LABEL_PATTERN, otherwise merging a backport would trigger another one.
+          add_labels: backport          
           # Conventional title, so the "Lint PR" check passes.
           pull_title: '${pull_title} [${target_branch}]'
           pull_description: |-

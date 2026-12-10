@@ -161,13 +161,13 @@ class Conan:
                         "pattern": re.compile(rf"\b{re.escape(dep.name)}/[^@\"'\s]+{PACKAGE_SUFFIX}")
                     })
             except Exception as e:
-                logger.error(f"{dep}: {e}")
+                logger.error(f"{dep} flush error: {e}")
 
         for dep in self.dependencies.values():
             try:
                 dep.post_flush(dry_run)
             except Exception as e:
-                logger.error(f"{dep}: {e}")
+                logger.error(f"{dep} post flush error: {e}")
 
         if len(replacements) > 0:
 

@@ -117,9 +117,7 @@ SIPCall::~SIPCall()
         ringToneFactory.ringingTone()->stop();
     }
 
-    if (m_historyItem && m_wasEstablished) {
-        m_historyItem->endCall();
-    }
+    endHistoryItem();
 
     qDeleteAll(m_metadata);
     m_metadata.clear();
@@ -764,9 +762,7 @@ void SIPCall::setContactInfo(const QString &sipUrl, bool isIncoming)
     if (m_sipUrl != sipUrl) {
         m_sipUrl = sipUrl;
 
-        if (m_historyItem && m_wasEstablished) {
-            m_historyItem->endCall();
-        }
+        endHistoryItem();
 
         m_contactInfo = PhoneNumberUtil::instance().contactInfoBySipUrl(sipUrl);
         m_isEmergencyCall = PhoneNumberUtil::isEmergencyCallUrl(sipUrl);
@@ -1100,6 +1096,19 @@ void SIPCall::updateRtcpStats()
     }
 }
 
+void SIPCall::endHistoryItem()
+{
+    if (!m_historyItem) {
+        return;
+    }
+
+    if (m_wasEstablished) {
+        m_historyItem->endCall();
+    } else {
+        m_historyItem->endUnansweredCall();
+    }
+}
+
 float SIPCall::calculateMos(const pj::RtcpStreamStat &stat, int rttLast, double &jitter,
                             double &effectiveDelay, quint32 &lastPkt, quint32 &lastLoss)
 {
@@ -1109,7 +1118,7 @@ float SIPCall::calculateMos(const pj::RtcpStreamStat &stat, int rttLast, double 
         loss = 100.0 * (double)(stat.loss - lastLoss) / (double)(stat.pkt - lastPkt);
     }
 
-    jitter = stat.jitterUsec.mean / 1000.0;
+    jitter = stat.jitterUsec.last / 1000.0;
     double rtt = rttLast / 1000.0;
 
     lastLoss = stat.loss;

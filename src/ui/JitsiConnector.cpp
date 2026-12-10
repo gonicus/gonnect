@@ -221,7 +221,7 @@ QString JitsiConnector::jitsiHtmlInternal()
 <html>
 <head>
   <script type="text/javascript">%1</script>
-  <script src="%2/external_api.js"></script>
+  <script src="%2/external_api.js" onerror="console.error('Failed to load external_api.js from' + this.src)"></script>
   <style type="text/css">
     html, body {
       height: 100%;
@@ -375,11 +375,20 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
     })
 
     jitsiConn.executeSetAudioInputDeviceCommand.connect((deviceId) => {
-        api.setAudioInputDevice(undefined, deviceId)
+        api.getCurrentDevices().then(devices => {
+            if (devices?.audioInput?.deviceId !== deviceId) {
+                api.setAudioInputDevice(undefined, deviceId)
+            }
+        })
     })
 
     jitsiConn.executeSetAudioOutputDeviceCommand.connect((deviceId) => {
-        api.setAudioOutputDevice(undefined, deviceId)
+        api.getCurrentDevices().then(devices => {
+            if (devices?.audioOutput?.deviceId !== deviceId) {
+                api.setAudioOutputDevice(undefined, deviceId)
+            }
+        })
+
     })
 
     jitsiConn.executeSetVideoInputDeviceCommand.connect((deviceId) => {
@@ -1503,8 +1512,8 @@ void JitsiConnector::joinConference(const QString &conferenceId, const QString &
 
     setConferenceName(conferenceId);
     setDisplayName(displayName);
-    setIsInConference(true);
     setVideoMuted(!m_startWithVideo);
+    setIsInConference(true);
 
     if ((startFlags & IConferenceConnector::StartFlag::ScreenShareActive)
         || (startFlags & IConferenceConnector::StartFlag::WindowShareActive)) {
@@ -1590,6 +1599,7 @@ void JitsiConnector::resetConferenceState()
     m_chatRoom->clear();
 
     // Reset per-conference toggle state so it doesn't leak into the next conference
+    setIsInConference(false);
     setIsSharingScreenInternal(false);
     setVideoMutedInternal(false);
     setIsLobbyEnabledInternal(false);
@@ -1600,7 +1610,6 @@ void JitsiConnector::resetConferenceState()
 
     setConferenceName("");
     setDisplayName("");
-    setIsInConference(false);
     Q_EMIT GlobalCallState::instance().callEnded(true);
     GlobalCallState::instance().unholdOtherCall();
 }
