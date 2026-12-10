@@ -295,10 +295,12 @@ bool ViewHelper::showCrashButton() const
 
 void ViewHelper::crashApp()
 {
+#ifndef __clang_analyzer__
     if (showCrashButton()) {
         volatile int *p = nullptr;
         *p = 42; // NOLINT(clang-analyzer-core.NullDereference)
     }
+#endif
 }
 
 void ViewHelper::quitApplicationNoConfirm() const
