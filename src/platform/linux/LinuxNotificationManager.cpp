@@ -39,10 +39,9 @@ QString LinuxNotificationManager::add(Notification *notification)
 
     // Convert icon to libnotify
     if (notification->hasThemedIcon()) {
-        internalNotification =
-                notify_notification_new(qUtf8Printable(notification->title()),
-                                        qUtf8Printable(notification->body()),
-                                        qUtf8Printable(notification->iconName()));
+        internalNotification = notify_notification_new(qUtf8Printable(notification->title()),
+                                                       qUtf8Printable(notification->body()),
+                                                       qUtf8Printable(notification->iconName()));
     } else {
         QByteArray iconData = notification->iconData();
         internalNotification = notify_notification_new(qUtf8Printable(notification->title()),
@@ -100,7 +99,7 @@ QString LinuxNotificationManager::add(Notification *notification)
     }
 
     notify_notification_set_category(internalNotification,
-                                    qUtf8Printable(notification->category()));
+                                     qUtf8Printable(notification->category()));
 
     // Default action
     if (!notification->defaultAction().isEmpty()) {

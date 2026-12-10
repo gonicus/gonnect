@@ -17,8 +17,7 @@ ColumnLayout {
     Label {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
-        text: qsTr("The report lists %1 loaded libraries. They are required to assign the crash location to the source code.")
-                .arg(SentryController.pendingCrashModuleCount)
+        text: qsTr("The report lists %n loaded librarie(s). They are required to assign the crash location to the source code.", "", SentryController.pendingCrashModuleCount)
     }
 
     ScrollView {

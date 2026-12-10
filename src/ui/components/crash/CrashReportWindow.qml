@@ -7,7 +7,7 @@ import base
 
 BaseWindow {
     id: control
-    title: qsTr("Crash report")
+    title: qsTr("Problem report")
     width: 900
     height: 650
     visible: true
@@ -23,7 +23,7 @@ BaseWindow {
         Label {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
-            text: qsTr("GOnnect terminated unexpectedly during its last run. Below you see exactly what would be sent. Log messages have already been redacted automatically - you may edit or remove further information.")
+            text: qsTr("GOnnect terminated unexpectedly during its last run. Below you see exactly what information would be sent when submitting the report. Log messages have already been redacted automatically - feel free to edit or remove information.")
         }
 
         TabBar {
@@ -58,7 +58,7 @@ BaseWindow {
 
             CheckBox {
                 id: autoSendCheckBox
-                text: qsTr("Send crash reports automatically in the future")
+                text: qsTr("Send crash reports without review automatically in the future")
             }
 
             Item {
@@ -66,7 +66,7 @@ BaseWindow {
             }
 
             Button {
-                text: qsTr("Don't send")
+                text: qsTr("Dismiss")
                 onClicked: () => {
                                SentryController.discardCrashReport()
                                control.close()

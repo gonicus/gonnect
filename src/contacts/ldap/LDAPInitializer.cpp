@@ -140,14 +140,13 @@ LDAP *LDAPInitializer::initialize(const LDAPInitializer::Config &config, int &re
             qCDebug(lcLDAPInitializer)
                     << "LDAP simple bind vs." << config.ldapUrl << "with" << config.bindDn;
 
-            result = ldap_sasl_bind_s(ldap, qUtf8Printable(config.bindDn), LDAP_SASL_SIMPLE,
-                                      &cred, NULL, NULL, NULL);
+            result = ldap_sasl_bind_s(ldap, qUtf8Printable(config.bindDn), LDAP_SASL_SIMPLE, &cred,
+                                      NULL, NULL, NULL);
 
 #ifdef HAVE_SASL
         } else if (config.bindMethod == LDAPInitializer::BindMethod::GSSAPI) {
-            result = ldap_sasl_interactive_bind_s(ldap, qUtf8Printable(config.bindDn),
-                                                  "GSSAPI", NULL, NULL, LDAP_SASL_INTERACTIVE,
-                                                  &interact,
+            result = ldap_sasl_interactive_bind_s(ldap, qUtf8Printable(config.bindDn), "GSSAPI",
+                                                  NULL, NULL, LDAP_SASL_INTERACTIVE, &interact,
                                                   const_cast<LDAPInitializer::Config *>(&config));
 #endif
         }

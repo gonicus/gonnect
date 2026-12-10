@@ -35,8 +35,8 @@ Item {
 
         if (SentryController.hasPendingCrashReport) {
             const crashIntroDialog = DialogFactory.createConfirmDialog({
-                title: qsTr("GOnnect has crashed"),
-                text: qsTr("GOnnect has detected a crash on its last run. Do you want to help fixing the issue by providing information? Then please continue, check the collected data and send them to the developers.\n\nOtherwise, press ignore and GOnnect will not ask you again when a crash occurs."),
+                title: qsTr("Problem report"),
+                text: qsTr("GOnnect has detected a crash on its last run. If you want to help fixing the issue by providing information, press 'Continue'. You can review and select the data to be sent to the developers.\n\nOtherwise, press 'Ignore' and GOnnect will stop checking for crashes on startup."),
                 acceptText: qsTr("Continue"),
                 rejectText: qsTr("Ignore")
             })
