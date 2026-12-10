@@ -50,6 +50,7 @@ public:
     virtual void setIsCompletelyLoaded(bool, const QString &) override { }
     virtual bool isDirectChat() override { return false; }
     virtual bool isFavorite() override { return false; }
+    virtual bool isLowPriority() override { return false; }
     virtual bool hasPresenceState() override { return false; }
     virtual ChatUser::PresenceState presenceState() const override;
     virtual IChatRoom::UserRoomState ownUserJoinState() const override;

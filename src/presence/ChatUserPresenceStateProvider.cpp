@@ -36,6 +36,10 @@ void ChatUserPresenceStateProvider::updateState()
         case ChatUser::PresenceState::Online:
             setPresenceState(State::Available);
             return;
+
+        case ChatUser::PresenceState::OnCall:
+            setPresenceState(State::Busy);
+            return;
         }
     }
 

@@ -50,34 +50,13 @@ QVariant ChatRoomProxyModel::data(const QModelIndex &index, int role) const
             return "";
         }
 
-        if (m_groupFavorites) {
-
-            // Previous element is favorite, current is not
-            using Roles = ChatRoomModel::Roles;
-
-            if (index.row() == 0) {
-                if (mapToSource(index).data(static_cast<int>(Roles::IsFavorite)).toBool()) {
-                    return tr("Favorites");
-                } else {
-                    return tr("Others");
-                }
-            }
-
-            if (!mapToSource(index).data(static_cast<int>(Roles::IsFavorite)).toBool()) {
-                QModelIndex prevIndex = index.sibling(index.row() - 1, 0);
-
-                if (prevIndex.isValid()
-                    && mapToSource(prevIndex).data(static_cast<int>(Roles::IsFavorite)).toBool()) {
-                    return tr("Others");
-                }
-            }
-        }
-
+        const auto section = sectionOf(mapToSource(index));
         if (index.row() == 0) {
-            return tr("Others");
+            return sectionTitle(section);
         }
 
-        return "";
+        const auto prevSection = sectionOf(mapToSource(index.sibling(index.row() - 1, 0)));
+        return section != prevSection ? sectionTitle(section) : "";
     }
 
     default:
@@ -106,6 +85,17 @@ void ChatRoomProxyModel::setGroupFavorites(bool value)
     }
 }
 
+void ChatRoomProxyModel::setGroupLowPriorityRooms(bool value)
+{
+    if (m_groupLowPriorityRooms != value) {
+        Q_EMIT layoutAboutToBeChanged();
+        m_groupLowPriorityRooms = value;
+        this->invalidate();
+        Q_EMIT layoutChanged();
+        Q_EMIT groupLowPriorityRoomsChanged();
+    }
+}
+
 void ChatRoomProxyModel::setFilterText(const QString &filterText)
 {
     if (m_filterText != filterText) {
@@ -126,18 +116,10 @@ bool ChatRoomProxyModel::lessThan(const QModelIndex &sourceLeft,
 
     using Roles = ChatRoomModel::Roles;
 
-    if (m_groupFavorites) {
-        const auto leftIsFavorite =
-                model->data(sourceLeft, static_cast<int>(Roles::IsFavorite)).toBool();
-        const auto rightIsFavorite =
-                model->data(sourceRight, static_cast<int>(Roles::IsFavorite)).toBool();
-
-        if (leftIsFavorite && !rightIsFavorite) {
-            return true;
-        }
-        if (rightIsFavorite && !leftIsFavorite) {
-            return false;
-        }
+    const auto leftSection = sectionOf(sourceLeft);
+    const auto rightSection = sectionOf(sourceRight);
+    if (leftSection != rightSection) {
+        return leftSection < rightSection;
     }
 
     if (m_sortStrategy == SortStrategy::LatestActivity) {
@@ -198,6 +180,33 @@ bool ChatRoomProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sour
     return ownJoinState != IChatRoom::UserRoomState::Unjoined;
 }
 
+QString ChatRoomProxyModel::sectionTitle(Section section)
+{
+    switch (section) {
+    case Section::Favorites:
+        return tr("Favorites");
+    case Section::LowPriority:
+        return tr("Low priority");
+    case Section::Others:
+        break;
+    }
+    return tr("Others");
+}
+
+ChatRoomProxyModel::Section ChatRoomProxyModel::sectionOf(const QModelIndex &sourceIndex) const
+{
+    using Roles = ChatRoomModel::Roles;
+
+    if (m_groupFavorites && sourceIndex.data(static_cast<int>(Roles::IsFavorite)).toBool()) {
+        return Section::Favorites;
+    }
+    if (m_groupLowPriorityRooms
+        && sourceIndex.data(static_cast<int>(Roles::IsLowPriority)).toBool()) {
+        return Section::LowPriority;
+    }
+    return Section::Others;
+}
+
 void ChatRoomProxyModel::onSourceModelChanged()
 {
     if (m_dataChangedConnection) {
@@ -219,6 +228,7 @@ void ChatRoomProxyModel::onSourceModelChanged()
                                     std::any_of(roles.cbegin(), roles.cend(), [](const int role) {
                                         static const QSet<int> sortRoles = {
                                             static_cast<int>(Roles::IsFavorite),
+                                            static_cast<int>(Roles::IsLowPriority),
                                             static_cast<int>(Roles::LatestMessageDate),
                                             static_cast<int>(Roles::Name),
                                             static_cast<int>(Roles::UnreadCount),
