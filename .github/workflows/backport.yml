@@ -1,0 +1,104 @@
+name: Backport
+
+# Cherry-picks merged pull requests into other branches and opens a pull request
+# there. Triggered by a label on the merged pull request:
+#   "backport freeze/beta", "backport freeze/patch" (for PRs into main) and
+#   "backport main" (for fixes made directly on freeze/* or release). The back-merge
+#   after a release takes over no content (scripts/release/back-merge.sh), so this
+#   label is the only way for such a fix to reach main.
+# The label may also be added after the merge. Only people with at least the
+# triage role can set labels, so only they can trigger a backport.
+#
+# Runs on pull_request_target, because the action has to push to the base repo
+# for pull requests from forks too. It only cherry-picks commits that are already
+# merged and never builds or runs code from the pull request.
+# Public repositories need an Actions policy that allows pull_request_target for
+# this workflow file (Settings → Actions → Policies).
+
+on:
+  pull_request_target:
+    types: [closed, labeled]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  # Keep in sync with the labels. A fixed list instead of "[^ ]+", so a
+  # self-made label cannot backport into release or other branches.
+  LABEL_PATTERN: '^backport (freeze/beta|freeze/patch|main)$'
+
+jobs:
+  backport:
+    name: Backport pull request
+    runs-on: ubuntu-26.04
+    # On "closed", run for all backport labels on the merged pull request.
+    # On "labeled", run only for the label just added to an already merged pull request.
+    if: >
+      github.event.pull_request.merged &&
+      (
+        (github.event.action == 'closed' && contains(toJSON(github.event.pull_request.labels.*.name), '"backport ')) ||
+        (github.event.action == 'labeled' && startsWith(github.event.label.name, 'backport '))
+      )
+    steps:
+      - name: Determine targets
+        id: targets
+        env:
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+        run: |
+          if [ "$ACTION" = "labeled" ]; then
+            if [[ ! "$LABEL" =~ $LABEL_PATTERN ]]; then
+              echo "::notice::Label '$LABEL' is not an allowed backport label, nothing to do."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # Backport only to this label's branch. Otherwise adding a second label
+            # would retry the targets of all earlier labels.
+            echo "label_pattern=" >> "$GITHUB_OUTPUT"
+            echo "target_branches=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "label_pattern=$LABEL_PATTERN" >> "$GITHUB_OUTPUT"
+            echo "target_branches=" >> "$GITHUB_OUTPUT"
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Get token
+        id: get_token
+        if: steps.targets.outputs.skip != 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Checkout
+        if: steps.targets.outputs.skip != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The action pushes the backport branch with these credentials.
+          token: ${{ steps.get_token.outputs.token }}
+
+      - name: Create backport pull requests
+        if: steps.targets.outputs.skip != 'true'
+        uses: korthout/backport-action@ad272ff24e4a8593bf18a951a154ae6af93b26b8 # v5.0.0
+        with:
+          github_token: ${{ steps.get_token.outputs.token }}
+          label_pattern: ${{ steps.targets.outputs.label_pattern }}
+          target_branches: ${{ steps.targets.outputs.target_branches }}
+          # Squash merges: the squashed commit. Merge commits: the PR's commits.
+          cherry_picking: auto
+          merge_commits: skip
+          # Marks the backport pull requests in the pull request list. Must not
+          # match LABEL_PATTERN, otherwise merging a backport would trigger another one.
+          add_labels: backport          
+          # Conventional title, so the "Lint PR" check passes.
+          pull_title: '${pull_title} [${target_branch}]'
+          pull_description: |-
+            Backport of #${pull_number} to `${target_branch}`.
+
+            Merge after CI is green (squash). Remove the change again with a revert on `${target_branch}`, not by rewriting history.
+          comment_style: summary

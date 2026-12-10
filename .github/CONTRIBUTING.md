@@ -68,6 +68,17 @@ As for your PR description, it should include these things:
 
 The preferred method for merging pull requests is squash merging to keep the commit history trim, but it is up to the discretion of the team member merging the change. When merging make sure to leave the default commit title, or at least leave the PR number at the end in brackets like by default.
 
+#### Backports
+
+Fixes for an upcoming or released version are backported with labels instead of manual cherry-picks:
+
+- `backport freeze/beta`, `backport freeze/patch`: set on a pull request into `main` to bring it into the beta or patch branch.
+- `backport main`: set on a pull request into `freeze/*` or `release` to bring it into `main`.
+
+The labels work before and after the merge. After the pull request is merged, a bot cherry-picks it into the target branch and opens a pull request there. That pull request is reviewed and merged like any other one. If the target branch is missing or the cherry-pick has conflicts, the bot comments on the original pull request with the commands to do it manually.
+
+To take a change out of `freeze/*` again, revert it with a pull request on that branch. Don't rewrite the branch's history.
+
 #### Changelogs
 
 There's no need to manually add Changelog entries: we use information in the

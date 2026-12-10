@@ -18,7 +18,8 @@ public:
         GOW_002,
         GOW_003,
         GOW_004, // Obsolete; do not re-use
-        GOW_005
+        GOW_005,
+        GOW_006
     };
     Q_ENUM(WorkaroundId)
 

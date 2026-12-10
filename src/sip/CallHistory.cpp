@@ -317,6 +317,9 @@ void CallHistory::readFromDatabase()
                     type |= CallHistoryItem::Type::SIPCall;
                 }
 
+                // Call cannot be ongoing at startup - flag might be left over from former crash
+                type.setFlag(CallHistoryItem::Type::Ongoing, false);
+
                 auto item = new CallHistoryItem(
                         QDateTime::fromSecsSinceEpoch(query.value("time").toLongLong()),
                         query.value("remoteUrl").toString(), query.value("account").toString(),
@@ -336,7 +339,10 @@ void CallHistory::readFromDatabase()
 ContactInfo CallHistory::lastOutgoingSipInfo() const
 {
     for (const auto historyItem : std::as_const(m_historyItems)) {
-        if (historyItem->type() == CallHistoryItem::Type::Outgoing) {
+        const auto type = historyItem->type();
+
+        if (type.testFlag(CallHistoryItem::Type::Outgoing)
+            && type.testFlag(CallHistoryItem::Type::SIPCall)) {
             const auto callInfo =
                     PhoneNumberUtil::instance().contactInfoBySipUrl(historyItem->remoteUrl());
             if (!callInfo.isAnonymous) {
@@ -363,8 +369,8 @@ CallHistoryItem *CallHistory::addHistoryItem(CallHistoryItem::Types type, const 
                                              bool isSipSubscriptable, const QStringList &hops)
 {
 
-    auto item = new CallHistoryItem(remoteUrl, account, contactId, isSipSubscriptable, type, hops,
-                                    this);
+    auto item = new CallHistoryItem(remoteUrl, account, contactId, isSipSubscriptable,
+                                    type | CallHistoryItem::Type::Ongoing, hops, this);
     const auto index = insertItemAtCorrectPosition(item);
     Q_EMIT itemAdded(index, item);
     return item;

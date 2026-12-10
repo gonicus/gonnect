@@ -147,7 +147,7 @@ jobs:
       windows: ${{ inputs.run_build_windows || needs.changes.outputs.src == 'true' || needs.changes.outputs.build == 'true' || needs.changes.outputs.resources == 'true' || needs.changes.outputs.resources-windows == 'true' }}
       macos: ${{ inputs.run_build_macos || github.event_name == 'schedule'  }}
       flatpak: ${{ inputs.run_flatpak || needs.changes.outputs.flatpak == 'true' || needs.changes.outputs.src == 'true' || needs.changes.outputs.build == 'true' || needs.changes.outputs.resources == 'true' }}
-      sign: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release' }}
+      sign: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release' || github.ref == 'refs/heads/freeze/beta' }}
 
   format:
     runs-on: ubuntu-26.04
@@ -239,7 +239,8 @@ jobs:
 
       - name: Install qt
         run: |
-          pip install aqtinstall
+          # for Qt 6.12 we need the not yet released version 3.3.1
+          pip install git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
           aqt install-qt --outputdir ${{ github.workspace }}/Qt linux desktop ${{ steps.get-qt.outputs.qt-version }} linux_gcc_64 -m qtgrpc qtimageformats qtmultimedia qtnetworkauth qtwebchannel qtwebengine qtpositioning
           echo "PATH=$PATH:${{ github.workspace }}/Qt/${{ steps.get-qt.outputs.qt-version }}/gcc_64/bin" >> $GITHUB_ENV
 

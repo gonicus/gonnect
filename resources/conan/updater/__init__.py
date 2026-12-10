@@ -1,4 +1,3 @@
-import os
 import yaml
 import difflib
 from pathlib import Path
@@ -13,15 +12,29 @@ class CompareError(Exception):
 class CompareWarning(Exception):
     pass
 
-def diff(a, b, fromfile='Original', tofile='Current', fromfiledate='', tofiledate='', n=3, lineterm='\n'):
-    return "\n".join(difflib.unified_diff(a.splitlines(), b.splitlines(), fromfile, tofile, fromfiledate, tofiledate, n, lineterm))
+class YamlLoader(yaml.SafeLoader):
+    # YAML loader that makes sure, that all keys are interpreted as string.
+    # Otherwise versions like 11.1 would be treated as float
+
+    def construct_mapping(self, *args, **kwargs):
+        mapping = super().construct_mapping(*args, **kwargs)
+
+        for key in list(mapping.keys()):
+            # bool is a subclass of int
+            if not isinstance(key, bool) and isinstance(key, (int, float)):
+                mapping[str(key)] = mapping.pop(key)
+
+        return mapping
+
+def diff(a, b, from_file='Original', to_file='Current', from_file_date='', to_file_date='', n=3, line_term='\n'):
+    return "\n".join(difflib.unified_diff(a.splitlines(), b.splitlines(), from_file, to_file, from_file_date, to_file_date, n, line_term))
 
 class Dependency:
     def __init__(self, name, content: dict, recipes_dir, suffix=""):
         self._name = name
         self._content = content
-        self.current_release = None
-        self.latest_release = None
+        self.current_release = Release("0.0.0", {}, name=self._name)
+        self.latest_release = Release("0.0.0", {}, name=self._name)
         self._old_version = None
         self._new_version = None
         self._conandata_path = None
@@ -36,7 +49,7 @@ class Dependency:
         if len(versions) == 1 and versions[0] == "system":
             self.blocked = True
         else:
-            releases = map(lambda x: Release(x, content["updater"], name=self._name, logger=self.logger), versions)
+            releases = map(lambda x: Release(x, content["updater"], name=self._name, custom_logger=self.logger), versions)
             # sort by version descending
             releases = sorted(list(releases), reverse=True)
             self.current_release = releases[0]
@@ -44,18 +57,19 @@ class Dependency:
             self._new_version = self.current_release.version
             conandata = self.read_conandata()
 
-            version_data = conandata["sources"][self.current_release.version]
-            if "url" in version_data:
-                self._platforms["all"] = {"all": version_data}
-            elif "Linux" in version_data or "Macos" in version_data:
-                for platform in version_data.keys():
-                    if not platform in self._platforms:
-                        self._platforms[platform] = {}
-                    if "url" in version_data[platform]:
-                        self._platforms[platform]["all"] = version_data[platform]
-                    else:
-                        for architecture in version_data[platform].keys():
-                            self._platforms[platform][architecture] = version_data[platform][architecture]
+            if "sources" in conandata:
+                version_data = conandata["sources"][self.current_release.version]
+                if "url" in version_data:
+                    self._platforms["all"] = {"all": version_data}
+                elif "Linux" in version_data or "Macos" in version_data:
+                    for platform in version_data.keys():
+                        if not platform in self._platforms:
+                            self._platforms[platform] = {}
+                        if "url" in version_data[platform]:
+                            self._platforms[platform]["all"] = version_data[platform]
+                        else:
+                            for architecture in version_data[platform].keys():
+                                self._platforms[platform][architecture] = version_data[platform][architecture]
 
 
         # this dependency has been updated
@@ -89,7 +103,7 @@ class Dependency:
         if new:
             return f"{self._name}/{self._new_version}{self._package_suffix}"
         if latest:
-            return f"{self._name}/{self.latest_release.version}{self._package_suffix}"
+            return f"{self._name}/{self.latest_release.version}{self._package_suffix}" if self.latest_release else ""
 
         return f"{self._name}/{self.current_release.version}{self._package_suffix}"
 
@@ -111,56 +125,58 @@ class Dependency:
         conandata = self.read_conandata()
         old_version = self.current_release.version
         new_version = None
-        if self.has_update:
-            for platform in self._platforms.keys():
-                for arch in self._platforms[platform].keys():
-                    url = self.latest_release.get_download_url(platform, arch)
-
-                    if url is None:
-                        # replace version number in url of existing release as fallback
-                        #url = conandata["sources"][self.current_release.version]["url"].replace(self.current_release.version, self.latest_release.version)
-                        raise Exception(f"{self._name} no url found for {platform}:{arch}")
-
-                    r = requests.head(url)
-                    if r.status_code >= 400:
-                        self.logger.error(f"invalid download URL: {url}, {r.status_code}")
-                        continue
-
-                    if not dry_run:
-                        # download sources and calculate sha256
-                        self.logger.debug(f"creating hash for {url}")
-                        hash = sha256(url)
-                        if hash is None:
-                            # could not create hash, URL might be incorrect
-                            raise Exception(f"update error for {self._name}")
-                    else:
-                        hash = "<not-calculated-in-dry-run>"
-
-                    if platform == "all" and arch == "all":
-                        # add latest release
-                        conandata["sources"][self.latest_release.version] = {
-                            "url": url,
-                            "sha256": hash
-                        }
-                    else:
-                        if self.latest_release.version not in conandata["sources"]:
-                            conandata["sources"][self.latest_release.version] = {}
-                        if platform not in conandata["sources"][self.latest_release.version]:
-                            conandata["sources"][self.latest_release.version][platform] = {}
-
-                        conandata["sources"][self.latest_release.version][platform][arch] = {
-                            "url": url,
-                            "sha256": hash
-                        }
-
+        has_conandata = len(conandata.keys()) > 0
+        if self.has_update and self.latest_release is not None:
             current = self.latest_release
             new_version = current.version
-            # delete current release
-            del conandata["sources"][self.current_release.version]
-            if "patches" in conandata and self.current_release.version in conandata["patches"]:
-                # copy patches to new release
-                conandata["patches"][self.latest_release.version] = conandata["patches"][self.current_release.version]
-                del conandata["patches"][self.current_release.version]
+            if has_conandata:
+                for platform in self._platforms.keys():
+                    for arch in self._platforms[platform].keys():
+                        url = self.latest_release.get_download_url(platform, arch)
+
+                        if url is None:
+                            # replace version number in url of existing release as fallback
+                            #url = conandata["sources"][self.current_release.version]["url"].replace(self.current_release.version, self.latest_release.version)
+                            raise Exception(f"{self._name} no url found for {platform}:{arch}")
+
+                        r = requests.head(url)
+                        if r.status_code >= 400:
+                            self.logger.error(f"invalid download URL: {url}, {r.status_code}")
+                            continue
+
+                        if not dry_run:
+                            # download sources and calculate sha256
+                            self.logger.debug(f"creating hash for {url}")
+                            hash = sha256(url)
+                            if hash is None:
+                                # could not create hash, URL might be incorrect
+                                raise Exception(f"update error for {self._name}")
+                        else:
+                            hash = "<not-calculated-in-dry-run>"
+
+                        if platform == "all" and arch == "all":
+                            # add latest release
+                            conandata["sources"][self.latest_release.version] = {
+                                "url": url,
+                                "sha256": hash
+                            }
+                        else:
+                            if self.latest_release.version not in conandata["sources"]:
+                                conandata["sources"][self.latest_release.version] = {}
+                            if platform not in conandata["sources"][self.latest_release.version]:
+                                conandata["sources"][self.latest_release.version][platform] = {}
+
+                            conandata["sources"][self.latest_release.version][platform][arch] = {
+                                "url": url,
+                                "sha256": hash
+                            }
+
+                # delete current release
+                del conandata["sources"][self.current_release.version]
+                if "patches" in conandata and self.current_release.version in conandata["patches"]:
+                    # copy patches to new release
+                    conandata["patches"][self.latest_release.version] = conandata["patches"][self.current_release.version]
+                    del conandata["patches"][self.current_release.version]
 
         if not self.has_update and (len(self.dependencies_updated) > 0 or self._bump_build is True):
             old = current.version
@@ -196,21 +212,28 @@ class Dependency:
         else:
             self.logger.info(f"{log_prefix:10}replacing version '{old_version}' with '{new_version}'")
         if dry_run:
-            with open(self._config_path) as f:
-                old_config = yaml.safe_load(f)
-            old_conandata = self.read_conandata()
+            if os.path.exists(self._config_path):
+                with open(self._config_path) as f:
+                    old_config = yaml.load(f, Loader=YamlLoader)
 
-            config_diff = diff(yaml.dump(old_config, default_flow_style=False, sort_keys=False), yaml.dump(self._content, default_flow_style=False, sort_keys=False))
-            conandata_diff = diff(yaml.dump(old_conandata, default_flow_style=False, sort_keys=False), yaml.dump(conandata, default_flow_style=False, sort_keys=False))
-            self.logger.debug(f"change {self._config_path} to:\n{config_diff}")
-            self.logger.debug(f"change {self._conandata_path} to:\n{conandata_diff}")
+                config_diff = diff(yaml.dump(old_config, default_flow_style=False, sort_keys=False), yaml.dump(self._content, default_flow_style=False, sort_keys=False))
+                self.logger.debug(f"change {self._config_path} to:\n{config_diff}")
+
+            if has_conandata:
+                old_conandata = self.read_conandata()
+                conandata_diff = diff(yaml.dump(old_conandata, default_flow_style=False, sort_keys=False), yaml.dump(conandata, default_flow_style=False, sort_keys=False))
+                self.logger.debug(f"change {self._conandata_path} to:\n{conandata_diff}")
         else:
             with open(self._config_path, 'w') as f:
                 yaml.dump(self._content, f, default_flow_style=False, sort_keys=False)
-            self.write_conandata(conandata)
-        return (old_version, new_version)
+            if has_conandata:
+                self.write_conandata(conandata)
+        return (old_version, new_version) if old_version is not None and new_version is not None else None
 
     def post_flush(self, dry_run=False):
+        if self._conanfile_path is None:
+            self.logger.warning(f"path to conanfile is not set")
+            return
         conanfile_content = ""
         changed_content = ""
         if len(self.dependencies_updated) > 0:
@@ -229,7 +252,7 @@ class Dependency:
                     f.write(changed_content)
 
 
-    def dump_renovate(self, dry_run=False) -> dict:
+    def dump_renovate(self) -> dict:
         result = {}
         releases = []
         url = None
@@ -263,19 +286,21 @@ class Dependency:
         if self._conandata_path is None:
             self._update_conandata_path()
 
-        with open(self._conandata_path) as f:
-            try:
-                return yaml.safe_load(f)
-            except yaml.YAMLError as exc:
-                self.logger.error(exc)
+        if self._conandata_path:
+            with open(self._conandata_path) as f:
+                try:
+                    return yaml.load(f, Loader=YamlLoader)
+                except yaml.YAMLError as exc:
+                    self.logger.error(exc)
         return {}
 
     def write_conandata(self, data):
         if self._conandata_path is None:
             self._update_conandata_path()
 
-        with open(self._conandata_path, 'w') as f:
-             yaml.dump(data, f, default_flow_style=False, sort_keys=False)
+        if self._conandata_path:
+            with open(self._conandata_path, 'w') as f:
+                 yaml.dump(data, f, default_flow_style=False, sort_keys=False)
 
     def _update_conandata_path(self, force=False):
         if self._conandata_path is None or force:
@@ -283,13 +308,15 @@ class Dependency:
             if folder is None or folder == "":
                 raise Exception(f"{self._name}: no folder set it config.yml")
 
-            self._conandata_path = self._recipe_dir.joinpath(folder, 'conandata.yml')
-            self._conanfile_path = self._recipe_dir.joinpath(folder, 'conanfile.py')
+            data_path = self._recipe_dir.joinpath(folder, 'conandata.yml')
+            file_path = self._recipe_dir.joinpath(folder, 'conanfile.py')
+            self._conandata_path = data_path if os.path.exists(data_path) else None
+            self._conanfile_path = file_path if os.path.exists(file_path) else None
 
     def validate(self):
         res = []
         self._check(silent=True)
-        if not self.blocked and self.local_url() == "" and (not "locked" in self._content["updater"] or self._content["updater"]["locked"] is not True):
+        if self.latest_release and not self.blocked and self.local_url() == "" and (not "locked" in self._content["updater"] or self._content["updater"]["locked"] is not True):
             # check url-pattern
             if "url-pattern" in self._content["updater"]:
                 for platform in self._platforms.keys():
@@ -302,6 +329,7 @@ class Dependency:
 
                         if url is None:
                             res.append(f"no url found for {platform}_{arch}")
+                            continue
 
                         r = requests.head(url)
                         if r.status_code >= 400:
@@ -374,7 +402,7 @@ class Dependency:
 
         if self.latest_release is None:
             if not silent:
-                self.logger.error(f'no version found (ID={self._content["updater"]["id"]})')
+                self.logger.error(f"no version found (ID={self._content["updater"]["id"]})")
             return False
 
         self.latest_release.logger = self.logger

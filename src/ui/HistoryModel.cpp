@@ -119,6 +119,7 @@ QHash<int, QByteArray> HistoryModel::roleNames() const
         { static_cast<int>(Roles::RemotePhoneNumber), "remotePhoneNumber" },
         { static_cast<int>(Roles::DurationSeconds), "durationSeconds" },
         { static_cast<int>(Roles::WasEstablished), "wasEstablished" },
+        { static_cast<int>(Roles::IsMissed), "isMissed" },
         { static_cast<int>(Roles::IsAnonymous), "isAnonymous" },
         { static_cast<int>(Roles::IsFavorite), "isFavorite" },
         { static_cast<int>(Roles::IsBlocked), "isBlocked" },
@@ -232,7 +233,10 @@ QVariant HistoryModel::data(const QModelIndex &index, int role) const
         return item->durationSeconds();
 
     case static_cast<int>(Roles::WasEstablished):
-        return item->durationSeconds() > 0;
+        return item->wasEstablished();
+
+    case static_cast<int>(Roles::IsMissed):
+        return item->isMissed();
 
     case static_cast<int>(Roles::IsAnonymous):
         return contactInfo.isAnonymous;

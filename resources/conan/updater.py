@@ -6,8 +6,7 @@ import yaml
 import os
 import re
 from updater.logger import logger
-from updater import Dependency, diff
-from updater.releases import RenovateRelease
+from updater import Dependency, diff, YamlLoader
 import colorlog
 import json
 from sh import grep, ErrorReturnCode_1
@@ -21,7 +20,6 @@ log_level = colorlog.INFO
 # uncomment this to see the sh commands
 # import logging
 # logging.basicConfig(level=log_level)
-
 
 class Conan:
     def __init__(self, dir : Path, renovate_dir=None):
@@ -72,6 +70,16 @@ class Conan:
         tool_requires = self.get_tool_requires()
         if bump_build is True:
             blacklist = tool_requires
+            clear_whitelist = False
+
+            for x in whitelist:
+                if x in blacklist:
+                    blacklist.remove(x)
+                    clear_whitelist = True
+
+            # user wants to bump a tool_requirement, which means we have to bump everything including the requested tool requirement itself
+            if clear_whitelist:
+                whitelist = []
 
         paths = list(self._recipes_dir.rglob('config.yml'))
         if len(paths) == 0:
@@ -83,7 +91,7 @@ class Conan:
         for path in paths:
             with open(path) as f:
                 try:
-                    content = yaml.safe_load(f)
+                    content = yaml.load(f, Loader=YamlLoader)
                     if validate and "updater" not in content and "system" not in content["versions"].keys():
                         results[path.parent.name] = "has no updater configuration in its config.yml"
                     elif "updater" in content:
@@ -141,21 +149,25 @@ class Conan:
 
 
     def _flush(self, dry_run=False):
-        replacements = {}
+        replacements = []
         for dep in self.dependencies.values():
             try:
                 res = dep.flush(dry_run)
                 if res is not None:
                     old_version, new_version = res
-                    replacements[dep.conan_version(version=old_version)] = dep.conan_version(version=new_version)
+                    replacements.append({
+                        "old": dep.conan_version(version=old_version),
+                        "new": dep.conan_version(version=new_version),
+                        "pattern": re.compile(rf"\b{re.escape(dep.name)}/[^@\"'\s]+{PACKAGE_SUFFIX}")
+                    })
             except Exception as e:
-                logger.error(f"{dep}: {e}")
+                logger.error(f"{dep} flush error: {e}")
 
         for dep in self.dependencies.values():
             try:
                 dep.post_flush(dry_run)
             except Exception as e:
-                logger.error(f"{dep}: {e}")
+                logger.error(f"{dep} post flush error: {e}")
 
         if len(replacements) > 0:
 
@@ -168,12 +180,12 @@ class Conan:
                 m = self._requires_pattern.search(raw_ref)
                 if m:
                     ref = m.group(1)
-
-                    if ref in replacements:
-                        if file_path not in profile_refs:
-                            profile_refs[file_path] = [ref]
-                        else:
-                            profile_refs[file_path].append(ref)
+                    for rep in replacements:
+                        if re.match(rep["pattern"], ref):
+                            if file_path not in profile_refs:
+                                profile_refs[file_path] = [{"old": ref, "new": rep["new"]}]
+                            else:
+                                profile_refs[file_path].append({"old": ref, "new": rep["new"]})
                 else:
                     logger.error(f"unknown ref format {raw_ref} in {file_path}")
 
@@ -183,7 +195,7 @@ class Conan:
                     changed = orig
 
                     for ref in refs:
-                        changed = changed.replace(ref, replacements[ref])
+                        changed = changed.replace(ref["old"], ref["new"])
 
                     if dry_run:
                         changes = diff(orig, changed)
@@ -194,6 +206,9 @@ class Conan:
                         f.truncate()
 
     def _export_renovate_files(self, whitelist, blacklist, dry_run=False):
+        if self._renovate_dir is None:
+            return
+        
         for dep in self.dependencies.values():
             if (len(whitelist) == 0 or dep.name in whitelist) and dep.name not in blacklist:
                 data = dep.dump_renovate()
@@ -216,7 +231,7 @@ class Conan:
             if config_path.exists():
                 with open(config_path) as f:
                     try:
-                        content = yaml.safe_load(f)
+                        content = yaml.load(f, Loader=YamlLoader)
 
                         if "updater" in content:
                             dep = self.create(data["depName"], content)
@@ -265,11 +280,19 @@ if __name__ == "__main__":
         dir = Path(args.dir)
     del args_dict["dir"]
 
+    if "RENOVATE_DRY_RUN" in os.environ and os.environ["RENOVATE_DRY_RUN"]:
+        args.dry_run = True
+
     conan = Conan(dir, renovate_dir=args.renovate_dir)
     del args_dict["renovate_dir"]
     merge_request = None
     if args.update_recipes:
-        conan.update_recipes(args.update_recipes, args.dry_run)
+        update_file = args.update_recipes
+        if update_file.startswith("$env:"):
+            env_var = update_file[5:]
+            if env_var in os.environ:
+                update_file = os.environ[env_var]
+        conan.update_recipes(update_file, args.dry_run)
     else:
         del args_dict["update_recipes"]
         conan.run(**args_dict)

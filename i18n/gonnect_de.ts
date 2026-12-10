@@ -5585,7 +5585,7 @@
     <message>
         <location filename="../src/sip/SIPAccount.cpp" line="1336"/>
         <source>No usable SRTP crypto suite available for account %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Keine nutzbare SRTP Krypto-Suite für Konto %1 verfügbar</translation>
     </message>
 </context>
 <context>

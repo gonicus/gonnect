@@ -19,7 +19,9 @@ public:
         Outgoing = 1 << 0,
         IncomingBlocked = 1 << 1,
         SIPCall = 1 << 2,
-        JitsiMeetCall = 1 << 3
+        JitsiMeetCall = 1 << 3,
+        Established = 1 << 4,
+        Ongoing = 1 << 5
     };
     Q_ENUM(Type)
     Q_DECLARE_FLAGS(Types, Type)
@@ -48,12 +50,15 @@ public:
     const QStringList &hops() const { return m_hops; }
     bool isSipSubscriptable() const { return m_isSipSubscriptable; }
     CallHistoryItem::Types type() const { return m_type; }
+    bool wasEstablished() const;
+    bool isMissed() const;
     void addFlags(Types flags);
 
     void setContactId(const QString &contactId);
     void setHops(const QStringList &hops);
 
     void endCall();
+    void endUnansweredCall();
 
 private:
     void flushToDatabase();

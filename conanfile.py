@@ -53,19 +53,17 @@ class GOnnectRecipe(ConanFile):
         cmake.install()
 
     def requirements(self):
-        # QT Version marker
-        #self.requires("qt/6.12.0");
-
+        self.requires("qt/6.12.1")
         self.requires("hidapi/0.16.0")
         self.requires("pjproject/2.18")
         self.requires("openldap/2.7.2")
         self.requires("libical/3.0.20")
         self.requires("vcard/cci.20250408")
-        self.requires("logfault/0.8.1-1")
+        self.requires("logfault/0.8.5")
         #self.requires("hunspell/1.7.2")
-        self.requires("snowballstem/3.1.1")
+        self.requires("snowballstem/3.2.1")
         self.requires("cmark/0.31.2")
-        self.requires("ksyntaxhighlighting/6.31.0")
+        self.requires("ksyntaxhighlighting/6.32.0")
         self.requires("icu/78.2")
         self.requires("ffmpeg/9.0.2")
 
@@ -74,7 +72,7 @@ class GOnnectRecipe(ConanFile):
 
         if self.settings.os == "Windows":
             self.requires("wintoast/1.3.2")
-            self.requires("qhotkey/2026-03-19")
+            self.requires("qhotkey/2025-09-30")
 
         if self.settings.os == "Linux":
             self.requires("libnotify/system")
@@ -86,7 +84,7 @@ class GOnnectRecipe(ConanFile):
         self.requires("qtkeychain/0.18.0")
         self.requires("qcoro6/0.13.0")
         self.requires("libusb/1.0.30")
-        self.requires("sqlcipher/4.17.0")
+        self.requires("sqlcipher/4.21.0")
 
     def build_requirements(self):
         if not self.conf.get("tools.gnu:pkg_config", check_type=str):

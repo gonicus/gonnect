@@ -1,3 +1,9 @@
 versions:
-  "0.8.1-1":
+  0.8.5:
     folder: all
+updater:
+  source: github
+  id: jgaa/logfault
+  prefix: v
+  strip_prefix: true
+  url-pattern: https://github.com/jgaa/logfault/archive/refs/tags/v${semver}.zip

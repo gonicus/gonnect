@@ -86,6 +86,7 @@ private:
 
 #ifdef Q_OS_FLATPAK
     QCoro::Task<> requestCameraAccess();
+    void removeLegacyProfiles();
 #endif
 
     QTimer m_debounceUpdateTimer;

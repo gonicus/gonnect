@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <releases>
+  <release version="2.5.1" date="2026-12-03">
+    <description>
+      <p>Changes:</p>
+      <ul>
+        <li>support for Cisco CUCM as a third-party SIP device, including hold and resume</li>
+        <li>fixed audio device selection and switching</li>
+        <li>fixed a crash on older processors</li>
+        <li>headset and busylight work correctly again in conferences</li>
+        <li>misbehaving USB headsets no longer block the user interface</li>
+        <li>rejecting an incoming call from the call screen works correctly</li>
+        <li>chat fixes for threads, message list, search and opening the right chat during a conference</li>
+        <li>no more notifications for status changes of other users</li>
+        <li>fixed status display of toggles</li>
+      </ul>
+    </description>
+  </release>
   <release version="2.5.0" date="2026-11-25">
     <description>
       <p>Changes:</p>

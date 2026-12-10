@@ -211,6 +211,10 @@ QString EnumTranslation::callType(const CallHistoryItem::Type callType) const
         return tr("SIP");
     case CallHistoryItem::Type::JitsiMeetCall:
         return tr("Jitsi Meet");
+    case CallHistoryItem::Type::Established:
+        return tr("Established");
+    case CallHistoryItem::Type::Ongoing:
+        return tr("Ongoing");
     }
 
     qCWarning(lcEnumTranslation) << "Unknown call type:" << callType;

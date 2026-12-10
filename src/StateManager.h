@@ -10,6 +10,8 @@
 
 class DBusActivationAdapter;
 class GOnnectDBusAPI;
+class QLocalSocket;
+class QLocalServer;
 
 class StateManager : public QObject
 {
@@ -33,6 +35,8 @@ public:
         return *_instance;
     }
 
+    void shutdown();
+
     void initialize();
     void initializeSip();
     bool globalShortcutsSupported() const;
@@ -43,12 +47,12 @@ public:
 #endif
 
     void sendArguments(const QStringList &args);
+    void handleInvoke(const QStringList &args);
+    void handlePendingInvoke();
     Q_INVOKABLE void restart();
 
     void inhibitScreenSaver();
     void releaseScreenSaver();
-
-    ~StateManager();
 
     bool isFirstInstance() const { return m_isFirstInstance; }
 
@@ -69,6 +73,18 @@ private:
 
     void sessionStateChanged(bool screensaverActive, InhibitHelper::InhibitState state);
     void updateInhibitState();
+    void handleGoUrl(const QString &url);
+
+#ifdef Q_OS_WINDOWS
+    static QString instanceServerName();
+    void handleInstanceConnection();
+    void readInstanceArguments(QLocalSocket *socket);
+
+    void *m_instanceMutex = nullptr;
+    QLocalServer *m_instanceServer = nullptr;
+#endif
+
+    QList<QStringList> m_pendingInvocations;
 
     InhibitHelper *m_inhibitHelper = nullptr;
     DBusActivationAdapter *m_activationAdapter = nullptr;
