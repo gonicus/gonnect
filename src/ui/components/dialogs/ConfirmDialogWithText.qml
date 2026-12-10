@@ -7,15 +7,12 @@ import base
 
 ConfirmDialog {
     id: control
+    dialogHeight: control.inputLabel ? 430 : 354
 
     signal acceptedWithText(string text)
 
     property string inputLabel
     property alias inputText: inputField.text
-
-    height: control.inputLabel ? 430 : 354
-    minimumHeight: control.height
-    maximumHeight: control.height
 
     TextField {
         id: inputField
