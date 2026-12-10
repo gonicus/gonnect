@@ -221,7 +221,7 @@ QString JitsiConnector::jitsiHtmlInternal()
 <html>
 <head>
   <script type="text/javascript">%1</script>
-  <script src="%2/external_api.js"></script>
+  <script src="%2/external_api.js" onerror="console.error('Failed to load external_api.js from' + this.src)"></script>
   <style type="text/css">
     html, body {
       height: 100%;
@@ -375,11 +375,20 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
     })
 
     jitsiConn.executeSetAudioInputDeviceCommand.connect((deviceId) => {
-        api.setAudioInputDevice(undefined, deviceId)
+        api.getCurrentDevices().then(devices => {
+            if (devices?.audioInput?.deviceId !== deviceId) {
+                api.setAudioInputDevice(undefined, deviceId)
+            }
+        })
     })
 
     jitsiConn.executeSetAudioOutputDeviceCommand.connect((deviceId) => {
-        api.setAudioOutputDevice(undefined, deviceId)
+        api.getCurrentDevices().then(devices => {
+            if (devices?.audioOutput?.deviceId !== deviceId) {
+                api.setAudioOutputDevice(undefined, deviceId)
+            }
+        })
+
     })
 
     jitsiConn.executeSetVideoInputDeviceCommand.connect((deviceId) => {

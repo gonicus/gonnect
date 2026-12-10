@@ -317,6 +317,9 @@ void CallHistory::readFromDatabase()
                     type |= CallHistoryItem::Type::SIPCall;
                 }
 
+                // Call cannot be ongoing at startup - flag might be left over from former crash
+                type.setFlag(CallHistoryItem::Type::Ongoing, false);
+
                 auto item = new CallHistoryItem(
                         QDateTime::fromSecsSinceEpoch(query.value("time").toLongLong()),
                         query.value("remoteUrl").toString(), query.value("account").toString(),
@@ -366,8 +369,8 @@ CallHistoryItem *CallHistory::addHistoryItem(CallHistoryItem::Types type, const 
                                              bool isSipSubscriptable, const QStringList &hops)
 {
 
-    auto item = new CallHistoryItem(remoteUrl, account, contactId, isSipSubscriptable, type, hops,
-                                    this);
+    auto item = new CallHistoryItem(remoteUrl, account, contactId, isSipSubscriptable,
+                                    type | CallHistoryItem::Type::Ongoing, hops, this);
     const auto index = insertItemAtCorrectPosition(item);
     Q_EMIT itemAdded(index, item);
     return item;

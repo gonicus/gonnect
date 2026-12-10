@@ -105,6 +105,7 @@ Item {
             required property bool isAnonymous
             required property bool isFavorite
             required property bool wasEstablished
+            required property bool isMissed
             required property bool hasBuddyState
             required property bool hasAvatar
             required property string avatarPath
@@ -195,9 +196,9 @@ Item {
                         text: delg.contactName
                         font.weight: Font.Medium
                         elide: Label.ElideRight
-                        color: control.enabled
-                               ? (delg.wasEstablished ? Theme.primaryTextColor : Theme.redColor)
-                               : Theme.secondaryTextColor
+                        color: !delg.enabled
+                               ? Theme.secondaryTextColor
+                               : (delg.isMissed ? Theme.redColor : Theme.primaryTextColor)
                         anchors {
                             left: parent.left
                             right: parent.right
@@ -309,10 +310,10 @@ Item {
                                 if (delg.type & CallHistoryItem.Type.Outgoing) {
                                     return Icons.callOutgoing
                                 }
-                                if (delg.wasEstablished) {
-                                    return Icons.callIncoming
+                                if (delg.isMissed) {
+                                    return Icons.callMissed
                                 }
-                                return Icons.callMissed
+                                return Icons.callIncoming
                             }
                         }
                     }
