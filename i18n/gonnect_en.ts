@@ -4,7 +4,7 @@
 <context>
     <name>CallSideBar</name>
     <message numerus="yes">
-        <location filename="../src/ui/components/CallSideBar.qml" line="297"/>
+        <location filename="../src/ui/components/CallSideBar.qml" line="313"/>
         <source>Person(s)</source>
         <translation>
             <numerusform>Person</numerusform>
@@ -46,6 +46,17 @@
     </message>
 </context>
 <context>
+    <name>CrashTechnicalData</name>
+    <message numerus="yes">
+        <location filename="../src/ui/components/crash/CrashTechnicalData.qml" line="20"/>
+        <source>The report lists %n loaded librarie(s). They are required to assign the crash location to the source code.</source>
+        <translation>
+            <numerusform>The report lists %n loaded library. It is required to assign the crash location to the source code.</numerusform>
+            <numerusform>The report lists %n loaded libraries. They are required to assign the crash location to the source code.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>FileSelectionOverview</name>
     <message numerus="yes">
         <location filename="../src/ui/components/popups/FileSelectionOverview.qml" line="32"/>
@@ -78,7 +89,7 @@
 <context>
     <name>QObject</name>
     <message numerus="yes">
-        <location filename="../src/StateManager.cpp" line="165"/>
+        <location filename="../src/StateManager.cpp" line="218"/>
         <source>There are %n active call(s).</source>
         <comment>calls</comment>
         <translation>
@@ -115,7 +126,7 @@
 <context>
     <name>SettingsPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/components/SettingsPage.qml" line="272"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="281"/>
         <source>day(s) of history</source>
         <translation>
             <numerusform>day of history</numerusform>

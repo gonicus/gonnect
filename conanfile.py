@@ -84,6 +84,7 @@ class GOnnectRecipe(ConanFile):
         self.requires("qcoro6/0.13.0")
         self.requires("libusb/1.0.30")
         self.requires("sqlcipher/4.21.0")
+        self.requires("sentry-native/0.16.8")
 
     def build_requirements(self):
         if not self.conf.get("tools.gnu:pkg_config", check_type=str):
@@ -93,6 +94,8 @@ class GOnnectRecipe(ConanFile):
         self.options["*/*"].shared = False
         self.options["openldap/*"].with_cyrus_sasl=False
         self.options["harfbuzz/*"].with_subset=True
+        self.options["sentry-native/*"].backend="inproc"
+        self.options["sentry-native/*"].with_qt=True
 
         if self.settings.os == "Windows":
             self.options["pjproject/*"].with_uuid=False

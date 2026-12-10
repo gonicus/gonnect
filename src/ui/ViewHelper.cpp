@@ -288,6 +288,21 @@ QString ViewHelper::culturalSphereExtension() const
                                                               : QStringLiteral("_") + sphere;
 }
 
+bool ViewHelper::showCrashButton() const
+{
+    return qEnvironmentVariableIsSet("GONNECT_SHOW_CRASH_BUTTON");
+}
+
+void ViewHelper::crashApp()
+{
+#ifndef __clang_analyzer__
+    if (showCrashButton()) {
+        volatile int *p = nullptr;
+        *p = 42; // NOLINT(clang-analyzer-core.NullDereference)
+    }
+#endif
+}
+
 void ViewHelper::quitApplicationNoConfirm() const
 {
     Application::instance()->quit();

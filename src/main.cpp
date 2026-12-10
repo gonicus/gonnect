@@ -6,6 +6,7 @@
 #include "GlobalInfo.h"
 #include "PersonCoinProvider.h"
 #include "WebEngineKeyEventFilter.h"
+#include "SentryController.h"
 
 #ifdef Q_OS_LINUX
 #  include <QDBusConnection>
@@ -59,6 +60,8 @@ static int runApplication(int &argc, char *argv[], QString &exePath)
     }
 
     qRegisterProtobufTypes();
+
+    SentryController::instance().initSentry(app);
 
     app.setWindowIcon(QIcon(":/icons/gonnect.svg"));
 
@@ -195,12 +198,13 @@ int main(int argc, char *argv[])
         }
 
         if (chromiumFlags.size() > 0) {
-            qputenv("QTWEBENGINE_CHROMIUM_FLAGS", chromiumFlags.join(" ").toStdString().c_str());
+            qputenv("QTWEBENGINE_CHROMIUM_FLAGS", qUtf8Printable(chromiumFlags.join(" ")));
         }
     } else {
         qputenv("QTWEBENGINE_CHROMIUM_FLAGS", webenginePresetEnv);
     }
 
+    SentryController::instance().closeSentry();
     QString exePath;
     int exitCode = runApplication(argc, argv, exePath);
     if (exitCode == RESTART_CODE && !restartApplication(exePath)) {

@@ -68,7 +68,7 @@ QString replacePlaceholders(const QString &settingsStringValue, const QVariantMa
     }
     for (qsizetype i = envList.size() - 1; i >= 0; --i) {
         const auto envMatch = envList.at(i);
-        const auto value = qEnvironmentVariable(envMatch.captured(1).toStdString().c_str());
+        const auto value = qEnvironmentVariable(qUtf8Printable(envMatch.captured(1)));
         str.replace(envMatch.capturedStart(0), envMatch.capturedLength(0), value);
     }
 
