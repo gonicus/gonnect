@@ -491,7 +491,16 @@ Item {
                     }
                 }
                 onTapped: (_, mouseButton) => {
-                    if (mouseButton === Qt.RightButton) {
+                    if (mouseButton === Qt.LeftButton) {
+                        const room = aggregatedRooms.bestMatchingChatRoom
+                        if (!room) {
+                            return
+                        }
+                        const provider = room.chatProvider()
+                        if (provider) {
+                            ViewHelper.showChatRoom(provider, room.id)
+                        }
+                    } else if (mouseButton === Qt.RightButton) {
                         if (delg.isSIPCall) {
                             historyListContextMenuComponent.createObject(delg).popup()
                         } else if (delg.isJitsiMeetCall) {
