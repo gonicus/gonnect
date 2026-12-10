@@ -5,14 +5,17 @@ import base
 
 BaseWindow {
     id: control
-    width: 510
-    height: 354
+    width: control.dialogWidth
+    height: control.dialogHeight
     visible: true
     title: qsTr("Dialog")
     resizable: false
 
-    minimumWidth: control.width
-    minimumHeight: control.height
-    maximumWidth: control.width
-    maximumHeight: control.height
+    property int dialogWidth: 510
+    property int dialogHeight: 354
+
+    minimumWidth: control.dialogWidth
+    minimumHeight: control.dialogHeight
+    maximumWidth: control.dialogWidth
+    maximumHeight: control.dialogHeight
 }

@@ -13,6 +13,7 @@
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include <QJsonObject>
+#include <QSignalBlocker>
 
 Q_LOGGING_CATEGORY(lcAuthManager, "gonnect.app.auth")
 
@@ -23,11 +24,10 @@ AuthManager::AuthManager(QObject *parent) : QObject{ parent }
 
 void AuthManager::init()
 {
-    m_isAuthManagerInitialized = true;
-
     ReadOnlyConfdSettings settings;
 
     if (!settings.childGroups().contains("jitsi")) {
+        markInitialized();
         return;
     }
 
@@ -36,7 +36,7 @@ void AuthManager::init()
     // Use this when other auth types for Jitsi Meet are implemented
     m_isJitsiAuthRequired = settings.value("authorizationMode", "none").toString() != "none";
     if (!m_isJitsiAuthRequired) {
-        Q_EMIT isAuthManagerInitializedChanged();
+        markInitialized();
         return;
     }
 
@@ -52,6 +52,21 @@ void AuthManager::init()
     m_reqFactory.setBaseUrl(settings.value("baseUrl", "").toUrl());
 
     m_authFlow = new QOAuth2AuthorizationCodeFlow(this);
+    m_authFlow->setAutoRefresh(true);
+    m_authFlow->setAuthorizationUrl(settings.value("authorizationUrl", "").toUrl());
+    m_authFlow->setTokenUrl(settings.value("tokenUrl", "").toUrl());
+    m_authFlow->setClientIdentifier(settings.value("clientIdentifier", "").toString());
+    m_authFlow->setSslConfiguration(sslConfig);
+
+    settings.endGroup();
+
+    if (m_authFlow->authorizationUrl().isEmpty() || m_authFlow->tokenUrl().isEmpty()) {
+        qCCritical(lcAuthManager) << "Jitsi authorization is required, but authorizationUrl or "
+                                     "tokenUrl is not configured";
+
+        ErrorBus::instance().error(
+                tr("Jitsi Meet login is not possible: the authorization is not configured."));
+    }
 
     QObject::connect(m_authFlow, &QOAuth2AuthorizationCodeFlow::serverReportedErrorOccurred, this,
                      [](const QString &error, const QString &errorDescription, const QUrl &url) {
@@ -83,13 +98,6 @@ void AuthManager::init()
                          }
                      });
 
-    QObject::connect(m_authFlow, &QOAuth2AuthorizationCodeFlow::serverReportedErrorOccurred, this,
-                     [](const QString &error, const QString &errorDescription, const QUrl &uri) {
-                         qCInfo(lcAuthManager).nospace().noquote()
-                                 << "OAuth error reported by server: " << error << " ("
-                                 << errorDescription << ", " << uri << ")";
-                     });
-
     QObject::connect(m_authFlow, &QOAuth2AuthorizationCodeFlow::requestFailed, this,
                      [this](const QAbstractOAuth::Error error) {
                          qCCritical(lcAuthManager) << "OAuth2 request failed:" << error;
@@ -99,39 +107,52 @@ void AuthManager::init()
                              qCInfo(lcAuthManager) << "Refresh failed - starting browser auth";
                              QMetaObject::invokeMethod(this, &AuthManager::startBrowserAuth,
                                                        Qt::QueuedConnection);
+                         } else {
+                             setIsWaitingForAuth(false);
                          }
                      });
 
     QObject::connect(m_authFlow, &QOAuth2AuthorizationCodeFlow::authorizeWithBrowser, this,
-                     [](const QUrl &url) {
+                     [this](const QUrl &url) {
                          qCInfo(lcAuthManager) << "Opening browser for auth:" << url;
                          const bool result = QDesktopServices::openUrl(url);
                          qCInfo(lcAuthManager) << "Browser opened:" << result;
+
+                         if (!result) {
+                             setIsWaitingForAuth(false);
+                             ErrorBus::instance().error(
+                                     tr("Unable to open browser for Jitsi Meet login."));
+                         }
                      });
 
-    Credentials::instance().get(
-            "jitsi/refreshToken",
-            [this, sslConfig](QKeychain::Error error, const QString &secret, const QString &) {
-                if (error == QKeychain::NoError) {
-                    if (!secret.isEmpty()) {
-                        m_authFlow->setRefreshToken(secret);
-                    }
+    readRefreshToken();
+}
 
-                    ReadOnlyConfdSettings settings;
-                    settings.beginGroup("jitsi");
+void AuthManager::markInitialized()
+{
+    m_isAuthManagerInitialized = true;
+    Q_EMIT isAuthManagerInitializedChanged();
+}
 
-                    m_authFlow->setAutoRefresh(true);
-                    m_authFlow->setAuthorizationUrl(settings.value("authorizationUrl", "").toUrl());
-                    m_authFlow->setTokenUrl(settings.value("tokenUrl", "").toUrl());
-                    m_authFlow->setClientIdentifier(
-                            settings.value("clientIdentifier", "").toString());
-                    m_authFlow->setSslConfiguration(sslConfig);
+QCoro::Task<> AuthManager::readRefreshToken()
+{
 
-                    settings.endGroup();
+    auto &credentials = Credentials::instance();
+    co_await credentials.waitForInitialized();
 
-                    Q_EMIT isAuthManagerInitializedChanged();
-                }
-            });
+    const auto result = co_await credentials.getAsync("jitsi/refreshToken");
+
+    if (result.error != QKeychain::NoError) {
+        qCWarning(lcAuthManager)
+                << "Unable to read Jitsi refresh token - a browser login will be required:"
+                << result.message;
+    } else if (!result.secret.isEmpty() && m_authFlow->refreshToken().isEmpty()) {
+        // This is the token from the keychain which must not be written back
+        const QSignalBlocker blocker(m_authFlow);
+        m_authFlow->setRefreshToken(result.secret);
+    }
+
+    markInitialized();
 }
 
 void AuthManager::storeRefreshToken(const QString &token) const
@@ -194,6 +215,13 @@ void AuthManager::startBrowserAuth()
         return;
     }
 
+    if (m_authFlow->authorizationUrl().isEmpty() || m_authFlow->tokenUrl().isEmpty()) {
+        setIsWaitingForAuth(false);
+        ErrorBus::instance().error(
+                tr("Jitsi Meet login is not possible: the authorization is not configured."));
+        return;
+    }
+
     clearReplyHandler();
 
     m_replyHandler = new QOAuthHttpServerReplyHandler(this);
@@ -204,6 +232,8 @@ void AuthManager::startBrowserAuth()
                 qCCritical(lcAuthManager) << "Error on receiving token:" << errorString;
                 if (handler == m_replyHandler) {
                     clearReplyHandler();
+                    setIsWaitingForAuth(false);
+                    ErrorBus::instance().error(tr("Jitsi Meet login failed: %1").arg(errorString));
                 }
             });
 
@@ -234,8 +264,8 @@ QDateTime AuthManager::tokenExpiry(const QString &token) const
     }
 
     QJsonParseError err;
-    const auto payload =
-            QJsonDocument::fromJson(QByteArray::fromBase64(parts.at(1).toUtf8()), &err);
+    const auto payload = QJsonDocument::fromJson(
+            QByteArray::fromBase64(parts.at(1).toUtf8(), QByteArray::Base64UrlEncoding), &err);
 
     if (payload.isNull()) {
         qCCritical(lcAuthManager) << "Error parsing refresh token:" << err.errorString();
@@ -275,11 +305,11 @@ void AuthManager::clearReplyHandler()
 void AuthManager::authenticateJitsiRoom(const QString &roomName)
 {
     if (!roomName.isEmpty()) {
+        setIsWaitingForAuth(true);
+
         if (ensureOAuthAuthenticated()) {
             authenticateJitsiImpl(roomName);
         } else {
-            setIsWaitingForAuth(true);
-
             if (m_authWaitingContext) {
                 delete m_authWaitingContext;
                 m_authWaitingContext = nullptr;
@@ -348,8 +378,8 @@ void AuthManager::authenticateJitsiImpl(const QString &roomName)
 
                          // Decode JWT
                          const auto encodedJwt = jsonObj.value("token").toString().toLatin1();
-                         const auto decodedJwt =
-                                 QByteArray::fromBase64(encodedJwt.split('.').at(1));
+                         const auto decodedJwt = QByteArray::fromBase64(
+                                 encodedJwt.split('.').at(1), QByteArray::Base64UrlEncoding);
                          const auto jwtJsonObject =
                                  QJsonDocument::fromJson(decodedJwt).object().toVariantHash();
 

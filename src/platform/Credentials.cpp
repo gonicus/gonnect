@@ -1,7 +1,10 @@
 #include <fcntl.h>
 #include <stdlib.h>
 #include <QLoggingCategory>
+#include <QPointer>
+#include <QCoroSignal>
 #include "Credentials.h"
+#include "WaiterHelper.h"
 
 #ifdef Q_OS_FLATPAK
 #  include "KeychainSettings.h"
@@ -218,4 +221,28 @@ void Credentials::get(const QString &key, CredentialsResponse callback)
         qCDebug(lcCredentials) << "starting credential read job for" << key;
         readJob->start();
     });
+}
+
+QCoro::Task<> Credentials::waitForInitialized()
+{
+    if (!m_initialized) {
+        co_await qCoro(this, &Credentials::initializedChanged);
+    }
+}
+
+QCoro::Task<CredentialsReadResult> Credentials::getAsync(const QString &key)
+{
+    CredentialsWaiter waiter;
+
+    get(key,
+        [guard = QPointer(&waiter)](QKeychain::Error error, const QString &secret,
+                                    const QString &message) {
+            if (guard) {
+                Q_EMIT guard->received(error, secret, message);
+            }
+        });
+
+    const auto result = co_await qCoro(&waiter, &CredentialsWaiter::received);
+    co_return CredentialsReadResult{ std::get<0>(result), std::get<1>(result),
+                                     std::get<2>(result) };
 }

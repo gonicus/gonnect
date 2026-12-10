@@ -2,10 +2,18 @@
 
 #include <QObject>
 #include <QQueue>
+#include <QCoroTask>
 #include <qt6keychain/keychain.h>
 
 typedef std::function<void(QKeychain::Error error, const QString &secret, const QString &message)>
         CredentialsResponse;
+
+struct CredentialsReadResult
+{
+    QKeychain::Error error = QKeychain::NoError;
+    QString secret;
+    QString message;
+};
 
 class Credentials : public QObject
 {
@@ -30,6 +38,9 @@ public:
 
     void set(const QString &key, const QString &secret, CredentialsResponse callback);
     void get(const QString &key, CredentialsResponse callback);
+
+    QCoro::Task<> waitForInitialized();
+    QCoro::Task<CredentialsReadResult> getAsync(const QString &key);
 
     ~Credentials() = default;
 

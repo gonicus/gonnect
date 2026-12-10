@@ -39,6 +39,17 @@ CallHistory *CallHistoryItem::callHistory() const
     return qobject_cast<CallHistory *>(parent());
 }
 
+bool CallHistoryItem::wasEstablished() const
+{
+    return m_type.testFlag(Type::Established) || m_durationSeconds > 0;
+}
+
+bool CallHistoryItem::isMissed() const
+{
+    return m_type.testFlag(Type::SIPCall) && !m_type.testFlag(Type::Outgoing)
+            && !m_type.testFlag(Type::Ongoing) && !wasEstablished();
+}
+
 void CallHistoryItem::addFlags(Types flags)
 {
     m_type |= flags;
@@ -61,6 +72,13 @@ void CallHistoryItem::endCall()
 {
     const auto now = QDateTime::currentDateTime();
     m_durationSeconds = m_time.secsTo(now);
+    m_type.setFlag(Type::Ongoing, false);
+    flushToDatabase();
+}
+
+void CallHistoryItem::endUnansweredCall()
+{
+    m_type.setFlag(Type::Ongoing, false);
     flushToDatabase();
 }
 

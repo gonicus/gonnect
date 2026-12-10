@@ -198,6 +198,25 @@ void Application::handleSigHup()
 }
 #endif // Q_OS_LINUX
 
+uint Application::logLevel() const
+{
+    static bool isInitialized = false;
+    static uint logLevel = 0;
+
+    if (!isInitialized) {
+        isInitialized = true;
+
+        if (m_isDebugRun) {
+            logLevel = 6;
+        } else {
+            ReadOnlyConfdSettings settings;
+            logLevel = settings.value("logging/level", 1).toUInt();
+        }
+    }
+
+    return logLevel;
+}
+
 Application::~Application()
 {
     qCDebug(lcApplication) << "Destructing app";

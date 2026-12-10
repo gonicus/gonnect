@@ -20,7 +20,7 @@ class CredentialsWaiter : public QObject
 public:
     CredentialsWaiter(QObject *parent = nullptr) : QObject{ parent } { }
 Q_SIGNALS:
-    void received(QKeychain::Error error, const QString &secret);
+    void received(QKeychain::Error error, const QString &secret, const QString &message);
 };
 
 class PasswordWaiter : public QObject

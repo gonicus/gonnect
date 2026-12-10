@@ -117,9 +117,7 @@ SIPCall::~SIPCall()
         ringToneFactory.ringingTone()->stop();
     }
 
-    if (m_historyItem && m_wasEstablished) {
-        m_historyItem->endCall();
-    }
+    endHistoryItem();
 
     qDeleteAll(m_metadata);
     m_metadata.clear();
@@ -764,9 +762,7 @@ void SIPCall::setContactInfo(const QString &sipUrl, bool isIncoming)
     if (m_sipUrl != sipUrl) {
         m_sipUrl = sipUrl;
 
-        if (m_historyItem && m_wasEstablished) {
-            m_historyItem->endCall();
-        }
+        endHistoryItem();
 
         m_contactInfo = PhoneNumberUtil::instance().contactInfoBySipUrl(sipUrl);
         m_isEmergencyCall = PhoneNumberUtil::isEmergencyCallUrl(sipUrl);
@@ -1097,6 +1093,19 @@ void SIPCall::updateRtcpStats()
             // Look at first audio stream, only
             break;
         }
+    }
+}
+
+void SIPCall::endHistoryItem()
+{
+    if (!m_historyItem) {
+        return;
+    }
+
+    if (m_wasEstablished) {
+        m_historyItem->endCall();
+    } else {
+        m_historyItem->endUnansweredCall();
     }
 }
 

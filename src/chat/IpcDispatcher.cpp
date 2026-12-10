@@ -547,7 +547,7 @@ void IpcDispatcher::loadMessages(IChatRoom *chatRoom, quint32 n, const QString &
 {
     Q_CHECK_PTR(chatRoom);
 
-    qCInfo(lcIpcDispatcher).noquote().nospace()
+    qCDebug(lcIpcDispatcher).noquote().nospace()
             << "loadMessages(IChatRoom(id=" << chatRoom->id() << ",name=" << chatRoom->name()
             << "), " << n << ", " << threadId << ", " << beforeMessageId << ")";
 
@@ -873,7 +873,7 @@ bool IpcDispatcher::sendRequest(RequestContainer *requestContainer, const SendPo
 
     const auto tag = request->tag();
     const QString tagDbg = tag > 0 ? QString("(tag: %1)").arg(tag) : "";
-    qCInfo(lcIpcDispatcher).noquote() << "Sending request with content" << types.first() << tagDbg;
+    qCDebug(lcIpcDispatcher).noquote() << "Sending request with content" << types.first() << tagDbg;
 
     // Handle tag
     if (policy.timeoutSeconds && tag > 0) {
@@ -948,7 +948,7 @@ void IpcDispatcher::processResponse(
     Q_ASSERT(!typeOfContent.isEmpty());
 
     const QString tagDbg = tag > 0 ? QString("(tag: %1)").arg(tag) : "";
-    qCInfo(lcIpcDispatcher).noquote()
+    qCDebug(lcIpcDispatcher).noquote()
             << "Processing response with content" << typeOfContent << tagDbg;
 
     // Unpack and process payload
