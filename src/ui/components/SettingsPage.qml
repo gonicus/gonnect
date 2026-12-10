@@ -1157,6 +1157,14 @@ Item {
                         margins: 20
                     }
 
+
+                    Button {
+                        visible: ViewHelper.showCrashButton
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: 'Crash with segfault'
+                        onClicked: () => ViewHelper.crashApp()
+                    }
+
                     CheckBox {
                         id: crashReportingCheckBox
                         text: qsTr('Offer to send crash reports (restart required)')
