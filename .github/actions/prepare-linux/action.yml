@@ -55,7 +55,7 @@ runs:
         host: 'linux'
         target: 'desktop'
         aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
-        modules: 'qtmultimedia qtwebengine qtwebchannel qtnetworkauth qtpositioning qtwebsockets qtgrpc'
+        modules: 'qtmultimedia qtwebengine@6.140.0 qtwebchannel qtnetworkauth qtpositioning qtwebsockets qtgrpc'
         arch: 'linux_gcc_64'
         cache: true
 
