@@ -129,9 +129,9 @@ QVariantMap buildEntries(const QStringList &files)
 
     static QSet<QString> checkedFiles;
     static const QRegularExpression numberedGroupRegex(
-        // check for group names with ending HEX or int number
-        QStringLiteral(R"(^(?<group>[a-zA-Z][\w-]*?[\-_]?)(?:[1-9]\d*|[0-9a-fA-F]{32})\/(?<key>[\w\-]+)$)")
-    );
+            // check for group names with ending HEX or int number
+            QStringLiteral(
+                    R"(^(?<group>[a-zA-Z][\w-]*?[\-_]?)(?:[1-9]\d*|[0-9a-fA-F]{32})\/(?<key>[\w\-]+)$)"));
 
     for (const auto &file : files) {
         const QSettings tmpSettings(file, QSettings::IniFormat);
@@ -155,12 +155,15 @@ QVariantMap buildEntries(const QStringList &files)
                 auto match = numberedGroupRegex.match(key);
                 if (match.hasMatch()) {
                     // check for key with number 0
-                    QString zeroKey = match.capturedView("group") + u"0/"_s + match.capturedView("key");
+                    QString zeroKey =
+                            match.capturedView("group") + u"0/"_s + match.capturedView("key");
                     if (!knownSections.contains(zeroKey)) {
-                        qCWarning(lcReadOnlySettings) << "invalid config section:" << key << "read from:" << file;
+                        qCWarning(lcReadOnlySettings)
+                                << "invalid config section:" << key << "read from:" << file;
                     }
                 } else {
-                    qCWarning(lcReadOnlySettings) << "invalid config section:" << key << "read from:" << file;
+                    qCWarning(lcReadOnlySettings)
+                            << "invalid config section:" << key << "read from:" << file;
                 }
             }
 
@@ -181,7 +184,7 @@ QVariantMap buildEntries(const QStringList &files)
             } else {
                 resolved.insert(key, settingsValue);
             }
-        }        
+        }
         checkedFiles.insert(file);
     }
 
