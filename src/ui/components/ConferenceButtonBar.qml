@@ -15,11 +15,14 @@ Item {
     property bool isSharingScreen: false
     property bool isTileView: false
     property bool isHandRaised: false
-    property bool isPreparing: false
+    property int phase: ConferencePhase.Idle
     property IConferenceConnector iConferenceConnector
 
     readonly property bool isVideoAvailable: control.iConferenceConnector?.isVideoAvailable ?? false
-    readonly property bool isInConference: control.iConferenceConnector?.isInConference ?? false
+    readonly property bool isPreparing: control.phase === ConferencePhase.Preparing
+    readonly property bool isInConference: [ ConferencePhase.WaitingInLobby,
+                                             ConferencePhase.InConference
+                                           ].includes(control.phase)
 
     signal setOnHold(value : bool)
     signal setAudioMuted(value : bool)
@@ -65,7 +68,7 @@ Item {
         Component.onCompleted: () => internal.updateElapsedTime()
 
         readonly property Timer elapsedTimeTimer: Timer {
-            running: control.iConferenceConnector?.isInConference ?? false
+            running: control.isInConference
             repeat: true
             interval: 100
             onTriggered: () => internal.updateElapsedTime()

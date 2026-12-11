@@ -400,8 +400,9 @@ qt_add_qml_module(gonnect
         ui/components/chat/ReactionButton.qml
         ui/components/chat/ReadMarker.qml
 
+        ui/components/conference/ConferencePhase.qml
         ui/components/conference/LabeledDeviceSelector.qml
-        ui/components/conference/Lobby.qml
+        ui/components/conference/Prejoin.qml
 
         ui/components/controls/AudioFileSelector.qml
         ui/components/controls/AudioLevelButton.qml

@@ -12,6 +12,25 @@ Item {
 
     signal preparationCanceled
 
+    readonly property int phase: {
+        if (confConn.isInConference) {
+            if (confConn.isWaitingInLobby) {
+                return ConferencePhase.WaitingInLobby
+            }
+            return ConferencePhase.InConference
+        }
+        if (internal.pendingStart !== null) {
+            return ConferencePhase.Preparing
+        }
+        if (authConn.enabled) {
+            return ConferencePhase.Authenticating
+        }
+        if (internal.isWebViewLoaded) {
+            return ConferencePhase.Leaving
+        }
+        return ConferencePhase.Idle
+    }
+
     Settings {
         id: joinSettings
         location: ViewHelper.userConfigPath
@@ -29,10 +48,19 @@ Item {
         property bool isWebViewLoaded: false
         property var pendingStart: null
 
-        readonly property bool isPreparing: internal.pendingStart !== null
-        readonly property bool showLobbyScreen: confConn.isLibJitsiMeetEnabled
-                                                && (internal.isPreparing || confConn.isWaitingInLobby)
-        readonly property bool isLobbyScreenWanted: confConn.isLibJitsiMeetEnabled && !confConn.isInConference
+        readonly property bool isPreparing: control.phase === ConferencePhase.Preparing
+        readonly property bool showLobbyScreen: [ ConferencePhase.Preparing,
+                                                  ConferencePhase.WaitingInLobby
+                                                ].includes(control.phase)
+        readonly property bool showConferenceView: [ ConferencePhase.Preparing,
+                                                     ConferencePhase.WaitingInLobby,
+                                                     ConferencePhase.InConference,
+                                                     ConferencePhase.Leaving
+                                                   ].includes(control.phase)
+        readonly property bool isLobbyScreenWanted: confConn.isLibJitsiMeetEnabled
+                                                    && ![ ConferencePhase.WaitingInLobby,
+                                                          ConferencePhase.InConference
+                                                        ].includes(control.phase)
                                                     && ((GlobalCallState.globalCallState & ICallState.State.Migrating) === 0)
 
         function continueStart(meetingId : string, displayName : string, startFlags : int, callHistoryItem : variant, contact : variant) {
@@ -177,7 +205,7 @@ Item {
             if (!AuthManager.isAuthManagerInitialized) {
                 return undefined
             }
-            if ((internal.isWebViewLoaded || internal.isPreparing) && CertificateProfile.profile) {
+            if (internal.showConferenceView && CertificateProfile.profile) {
                 if ([ VideoManager.CameraAccessState.Unknown, VideoManager.CameraAccessState.Pending ].includes(VideoManager.cameraAccessState)) {
                     return waitingForCameraAccessComponent
                 }
@@ -409,7 +437,7 @@ Item {
                 ConferenceButtonBar {
                     id: topBar
                     height: topBar.implicitHeight
-                    isPreparing: internal.isPreparing
+                    phase: control.phase
                     isOnHold: confConn.isOnHold
                     isMuted: confConn.isAudioMuted
                     isVideoMuted: confConn.isVideoMuted
@@ -620,8 +648,8 @@ Item {
                         margins: Theme.d
                     }
 
-                    sourceComponent: Lobby {
-                        isWaitingInLobby: confConn.isWaitingInLobby
+                    sourceComponent: Prejoin {
+                        isWaitingInLobby: control.phase === ConferencePhase.WaitingInLobby
                         isVideoActive: internal.isPreparing
                                        && (internal.pendingStart.startFlags & IConferenceConnector.StartFlag.VideoActive) !== 0
                         isAudioActive: internal.isPreparing
@@ -633,7 +661,7 @@ Item {
                 // TODO: correct design
                 Label {
                     id: connectionInterruptedHint
-                    visible: confConn.isConnectionInterrupted && !confConn.isWaitingInLobby
+                    visible: confConn.isConnectionInterrupted && control.phase === ConferencePhase.InConference
                     text: qsTr("Connection interrupted, trying to restore...")
                     anchors {
                         top: nativeVideoLoader.top

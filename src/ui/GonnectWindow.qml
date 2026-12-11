@@ -325,7 +325,10 @@ BaseWindow {
 
             hasActiveCall: callsModel.count > 0
             hasActiveUnfinishedCall: callsModel.unfinishedCount > 0
-            hasActiveConference: conferencePage.iConferenceConnector.isInConference
+            hasActiveConference: [ ConferencePhase.Preparing,
+                                   ConferencePhase.WaitingInLobby,
+                                   ConferencePhase.InConference
+                                 ].includes(conferencePage.phase)
             anchors {
                 left: parent.left
                 top: parent.top
