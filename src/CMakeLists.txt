@@ -400,6 +400,9 @@ qt_add_qml_module(gonnect
         ui/components/chat/ReactionButton.qml
         ui/components/chat/ReadMarker.qml
 
+        ui/components/conference/LabeledDeviceSelector.qml
+        ui/components/conference/Lobby.qml
+
         ui/components/controls/AudioFileSelector.qml
         ui/components/controls/AudioLevelButton.qml
         ui/components/controls/AudioPlayer.qml
@@ -409,6 +412,7 @@ qt_add_qml_module(gonnect
         ui/components/controls/BusyIndicator.qml
         ui/components/controls/Button.qml
         ui/components/controls/ButtonBarSeparator.qml
+        ui/components/controls/CameraSelector.qml
         ui/components/controls/CheckBox.qml
         ui/components/controls/ClipboardButton.qml
         ui/components/controls/ComboBox.qml
@@ -426,6 +430,7 @@ qt_add_qml_module(gonnect
         ui/components/controls/Label.qml
         ui/components/controls/LabeledItem.qml
         ui/components/controls/MenuContactInfo.qml
+        ui/components/controls/MicrophoneSelector.qml
         ui/components/controls/SearchField.qml
         ui/components/controls/Switch.qml
         ui/components/controls/TabBar.qml

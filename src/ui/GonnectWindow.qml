@@ -89,20 +89,24 @@ BaseWindow {
         }
 
         function onCallEnded(isConference : bool) {
-            const count = GlobalCallState.activeCallsCount
-            const isOnCallPage = SelectionState.selectedPage.type === MainPageSelection.PageType.Call
-            const isOnConferencePage = SelectionState.selectedPage.type === MainPageSelection.PageType.Conference
+            control.leaveCallPage(isConference)
+        }
+    }
 
-            if (count && isOnCallPage && VideoCallHelper.hasActiveVideoCall) {
-                control.showPage(SelectionState.conferencePageId(),
-                                           MainPageSelection.PageType.Conference)
-            } else if (count && isOnConferencePage && isConference) {
-                control.showPage(SelectionState.callPageId(),
-                                           MainPageSelection.PageType.Call)
-            } else if (!count && (isOnCallPage || isOnConferencePage)) {
-                control.showPage(SelectionState.homePageId(),
-                                           MainPageSelection.PageType.Base)
-            }
+    function leaveCallPage(isConference : bool) {
+        const count = GlobalCallState.activeCallsCount
+        const isOnCallPage = SelectionState.selectedPage.type === MainPageSelection.PageType.Call
+        const isOnConferencePage = SelectionState.selectedPage.type === MainPageSelection.PageType.Conference
+
+        if (count && isOnCallPage && VideoCallHelper.hasActiveVideoCall) {
+            control.showPage(SelectionState.conferencePageId(),
+                                       MainPageSelection.PageType.Conference)
+        } else if (count && isOnConferencePage && isConference) {
+            control.showPage(SelectionState.callPageId(),
+                                       MainPageSelection.PageType.Call)
+        } else if (!count && (isOnCallPage || isOnConferencePage)) {
+            control.showPage(SelectionState.homePageId(),
+                                       MainPageSelection.PageType.Base)
         }
     }
 
@@ -411,6 +415,8 @@ BaseWindow {
                 id: conferencePage
                 visible: false
                 anchors.fill: parent
+
+                onPreparationCanceled: () => control.leaveCallPage(true)
             }
 
             SettingsPage {
