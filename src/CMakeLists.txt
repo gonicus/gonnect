@@ -563,6 +563,8 @@ qt_add_qml_module(gonnect
         AppSettings.h
         AuthManager.cpp
         AuthManager.h
+        ConfigSections.h
+        ${PROJECT_BINARY_DIR}/src/ConfigSections.cpp
         ErrorBus.h
         ErrorBus.cpp
         GlobalCallState.h

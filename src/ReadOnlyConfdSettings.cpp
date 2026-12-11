@@ -14,8 +14,11 @@ static constexpr const char *NULL_DEVICE_NAME = "/dev/null";
 #endif
 
 #include "ReadOnlyConfdSettings.h"
+#include "ConfigSections.h"
 
 Q_LOGGING_CATEGORY(lcReadOnlySettings, "gonnect.app.settings")
+
+using namespace Qt::StringLiterals;
 
 namespace {
 #ifdef Q_OS_LINUX
@@ -123,6 +126,13 @@ QVariantMap buildEntries(const QStringList &files)
 #endif
 
     QVariantMap resolved;
+
+    static QSet<QString> checkedFiles;
+    static const QRegularExpression numberedGroupRegex(
+            // check for group names with ending HEX or int number
+            QStringLiteral(
+                    R"(^(?<group>[a-zA-Z][\w-]*?[\-_]?)(?:[1-9]\d*|[0-9a-fA-F]{32})\/(?<key>[\w\-]+)$)"));
+
     for (const auto &file : files) {
         const QSettings tmpSettings(file, QSettings::IniFormat);
 
@@ -131,12 +141,30 @@ QVariantMap buildEntries(const QStringList &files)
         if (!onlyForGroup.isEmpty() && !groupList.contains(onlyForGroup)) {
             continue;
         }
+        const bool shouldValidate = !checkedFiles.contains(file);
 
         // Copy over all keys, overwriting older values if desired
         const QStringList keys = tmpSettings.allKeys();
+        const auto knownSections = configSections();
+
         for (const auto &key : keys) {
             if (key.startsWith("scope/")) {
                 continue;
+            }
+            if (shouldValidate && !knownSections.contains(key)) {
+                auto match = numberedGroupRegex.match(key);
+                if (match.hasMatch()) {
+                    // check for key with number 0
+                    QString zeroKey =
+                            match.capturedView("group") + u"0/"_s + match.capturedView("key");
+                    if (!knownSections.contains(zeroKey)) {
+                        qCWarning(lcReadOnlySettings)
+                                << "invalid config section:" << key << "read from:" << file;
+                    }
+                } else {
+                    qCWarning(lcReadOnlySettings)
+                            << "invalid config section:" << key << "read from:" << file;
+                }
             }
 
             const QVariant settingsValue = tmpSettings.value(key);
@@ -157,6 +185,7 @@ QVariantMap buildEntries(const QStringList &files)
                 resolved.insert(key, settingsValue);
             }
         }
+        checkedFiles.insert(file);
     }
 
     return resolved;

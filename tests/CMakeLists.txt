@@ -23,8 +23,10 @@ qt_add_executable(contactsTest
     ${PROJECT_SOURCE_DIR}/src/contacts/PhoneNumberUtil.h
     ${PROJECT_SOURCE_DIR}/src/contacts/FuzzyCompare.cpp
     ${PROJECT_SOURCE_DIR}/src/contacts/FuzzyCompare.h
+    ${PROJECT_SOURCE_DIR}/src/ConfigSections.h
+    ${PROJECT_BINARY_DIR}/src/ConfigSections.cpp
     ${PROJECT_SOURCE_DIR}/src/ReadOnlyConfdSettings.h
-    ${PROJECT_SOURCE_DIR}/src/ReadOnlyConfdSettings.cpp
+    ${PROJECT_SOURCE_DIR}/src/ReadOnlyConfdSettings.cpp    
 )
 
 add_test(NAME contactsTest COMMAND contactsTest)
