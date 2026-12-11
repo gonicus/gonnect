@@ -524,6 +524,7 @@ qt_add_qml_module(gonnect
         ui/components/CallItem.qml
         ui/components/CallList.qml
         ui/components/CallSideBar.qml
+        ui/components/CameraErrorLabel.qml
         ui/components/Card.qml
         ui/components/CardHeading.qml
         ui/components/CardHeadingMoreMenuButton.qml

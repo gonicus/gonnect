@@ -50,6 +50,17 @@ Popup {
         }
     }
 
+    CameraErrorLabel {
+        id: cameraErrorLabel
+        visible: control.opened && VideoManager.cameraError !== ""
+        retryHint: qsTr("Close and reopen this preview to retry.")
+        anchors {
+            left: parent.left
+            right: parent.right
+            verticalCenter: videoOutput.verticalCenter
+        }
+    }
+
     Button {
         id: muteButton
         highlighted: true

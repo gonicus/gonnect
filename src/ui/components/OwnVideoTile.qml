@@ -31,18 +31,9 @@ Rectangle {
         }
     }
 
-    Label {
+    CameraErrorLabel {
         id: cameraErrorLabel
         visible: control.isActive && VideoManager.cameraError !== ""
-        color: Theme.secondaryTextColor
-        font.pixelSize: Theme.fontSizeSmall
-        wrapMode: Text.Wrap
-        horizontalAlignment: Text.AlignHCenter
-        text: qsTr("Camera not available")
-              + "\n"
-              + VideoManager.cameraError
-              + "\n"
-              + qsTr("Switch the camera off and on again to retry.")
         anchors {
             left: parent.left
             right: parent.right

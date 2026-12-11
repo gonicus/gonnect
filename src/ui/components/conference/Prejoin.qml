@@ -43,6 +43,17 @@ Item {
                 xScale: -1
             }
         }
+
+        CameraErrorLabel{
+            id: cameraErrorLabel
+            visible: control.isVideoActive && VideoManager.cameraError !== ""
+            anchors {
+                left: parent.left
+                right: parent.right
+                verticalCenter: parent.verticalCenter
+                margins: Theme.d * 2
+            }
+        }
     }
 
     Rectangle {
