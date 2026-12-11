@@ -545,6 +545,7 @@ qt_add_qml_module(gonnect
         ui/components/RoomAvatar.qml
         ui/components/RTTDisplay.qml
         ui/components/SettingsPage.qml
+        ui/components/SmallLevelMeter.qml
         ui/components/TogglerList.qml
         ui/components/UsersList.qml
         ui/components/VerticalLevelMeter.qml
@@ -852,6 +853,10 @@ qt_add_qml_module(gonnect
         helper/VideoCallHelper.h
         helper/VideoCallHelper.cpp
 
+        media/AudioLevel.h
+        media/AudioLevel.cpp
+        media/AudioLevelMeter.h
+        media/AudioLevelMeter.cpp
         media/AudioManager.h
         media/AudioManager.cpp
         media/AudioPort.h

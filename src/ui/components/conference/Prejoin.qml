@@ -100,7 +100,16 @@ Item {
 
                 onSwitchToggled: () => control.isAudioActive = micSelectorLabel.isSwitchChecked
 
-                MicrophoneSelector { }
+                MicrophoneSelector {
+                    id: micSelector
+                    showLevelMeter: control.isAudioActive
+                    meterLevel: micLevelMeter.level
+                }
+
+                AudioLevelMeter {
+                    id: micLevelMeter
+                    isActive: control.visible && control.isAudioActive
+                }
             }
         }
 

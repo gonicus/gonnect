@@ -11,6 +11,12 @@ ComboBox {
     valueRole: "id"
     textRole: "name"
     model: AudioManager.devices.filter(device => device.isInput)
+    leftPadding: control.padding  + (control.showLevelMeter
+                                     ? (levelMeter.anchors.leftMargin + levelMeter.width)
+                                     : 0)
+
+    property alias showLevelMeter: levelMeter.visible
+    property alias meterLevel: levelMeter.level
 
     function updateCurrentIndex() {
         control.currentIndex = control.indexOfValue(AudioManager.captureDeviceId)
@@ -37,5 +43,17 @@ ComboBox {
 
         required property int index
         required property string name
+    }
+
+    SmallLevelMeter {
+        id: levelMeter
+        visible: false
+        width: 10
+        anchors {
+            left: parent.left
+            top: parent.top
+            bottom: parent.bottom
+            margins: 8
+        }
     }
 }

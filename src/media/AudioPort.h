@@ -72,7 +72,6 @@ private:
 
     float activeTxLevel() const;
 
-    void updateAudioLevel(const char *data, qint64 size);
     void setSourceAudioLevel(qreal level);
 
     bool isSilence(const void *data, unsigned size) const;
