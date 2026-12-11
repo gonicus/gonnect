@@ -277,9 +277,21 @@ Item {
                 toggleColorMode: BarButton.ToggleColorMode.Warn
                 text: qsTr("Camera")
                 iconPath: Icons.cameraVideo
+                showDropdownButton: true
+
                 onClicked: () => control.setVideoMuted(!control.isVideoMuted)
+                onDropDownClicked: () => previewSelector.open()
 
                 Accessible.name: control.isVideoMuted ? qsTr("Enable camera") : qsTr("Disable camera")
+
+                CameraPreviewSelector {
+                    id: previewSelector
+                    isVideoMuted: control.isVideoMuted
+                    x: cameraMuteButton.width / 2 - previewSelector.width / 2
+                    y: cameraMuteButton.height
+
+                    onToggleMute: () => control.setVideoMuted(!control.isVideoMuted)
+                }
             }
 
             BarButton {
@@ -307,7 +319,7 @@ Item {
                     if (control.isSharingScreen) {
                         control.setScreenShare(false, false)
                     } else {
-                        if (GlobalInfo.useNewScreenSharingAPI()) {
+                        if (GlobapopuplInfo.useNewScreenSharingAPI()) {
                             screenShareMenu.popup(screenShareButton, 0, screenShareButton.height)
                         } else {
                             control.setScreenShare(true, true)

@@ -468,6 +468,7 @@ qt_add_qml_module(gonnect
         ui/components/popups/AudioDeviceMenu.qml
         ui/components/popups/BurgerMenu.qml
         ui/components/popups/CallMoreMenu.qml
+        ui/components/popups/CameraPreviewSelector.qml
         ui/components/popups/ChatUserSearch.qml
         ui/components/popups/ConferenceMoreMenu.qml
         ui/components/popups/CreateChatRoom.qml

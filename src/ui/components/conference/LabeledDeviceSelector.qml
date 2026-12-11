@@ -11,6 +11,7 @@ Column {
     property alias text: itemLabel.text
     property alias iconPath: iconItem.icon.source
     property alias isSwitchChecked: onOffSwitch.checked
+    property alias isSwitchVisible: onOffSwitch.visible
 
     signal switchToggled
 
