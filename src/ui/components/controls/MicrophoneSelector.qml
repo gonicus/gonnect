@@ -26,6 +26,9 @@ ComboBox {
 
     Component.onCompleted: () => control.updateCurrentIndex()
 
+    Accessible.name: qsTr("Microphone selection")
+    Accessible.description: qsTr("Select the microphone that should be used")
+
     Connections {
         target: AudioManager
         function onCaptureDeviceIdChanged() { control.updateCurrentIndex() }
@@ -43,6 +46,8 @@ ComboBox {
 
         required property int index
         required property string name
+
+        Accessible.name: delg.name
     }
 
     SmallLevelMeter {
@@ -55,5 +60,8 @@ ComboBox {
             bottom: parent.bottom
             margins: 8
         }
+
+        Accessible.role: Accessible.Indicator
+        Accessible.name: qsTr("Microphone input level")
     }
 }

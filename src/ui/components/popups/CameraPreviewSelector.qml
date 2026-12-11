@@ -19,13 +19,16 @@ Popup {
         iconPath: control.isVideoMuted ? Icons.cameraOff : Icons.cameraOn
         isSwitchChecked: true
         isSwitchVisible: false
+        accessibleId: "conference.camera.preview.device"
         anchors {
             top: parent.top
             left: parent.left
             right: parent.right
         }
 
-        CameraSelector { }
+        CameraSelector {
+            Accessible.id: "conference.camera.preview.select"
+        }
     }
 
     CameraPreview {
@@ -36,6 +39,7 @@ Popup {
     VideoOutput {
         id: videoOutput
         fillMode: VideoOutput.PreserveAspectFit
+        visible: VideoManager.cameraError === ""
         anchors {
             top: cameraSelectorLabel.bottom
             bottom: muteButton.top
@@ -48,6 +52,10 @@ Popup {
             origin.x: videoOutput.width / 2
             xScale: -1
         }
+
+        Accessible.id: "conference.camera.preview"
+        Accessible.role: Accessible.Graphic
+        Accessible.name: qsTr("Camera preview")
     }
 
     CameraErrorLabel {
@@ -59,6 +67,8 @@ Popup {
             right: parent.right
             verticalCenter: videoOutput.verticalCenter
         }
+
+        Accessible.id: "conference.camera.preview.error"
     }
 
     Button {
@@ -72,5 +82,7 @@ Popup {
         }
 
         onClicked: () => control.toggleMute()
+
+        Accessible.id: "conference.camera.preview.mute"
     }
 }

@@ -13,7 +13,13 @@ Column {
     property alias isSwitchChecked: onOffSwitch.checked
     property alias isSwitchVisible: onOffSwitch.visible
 
+    property string accessibleId
+
     signal switchToggled
+
+    Accessible.id: control.accessibleId
+    Accessible.role: Accessible.Grouping
+    Accessible.name: control.text
 
     Item {
         id: topRow
@@ -35,6 +41,8 @@ Column {
                 left: parent.left
                 verticalCenter: parent.verticalCenter
             }
+
+            Accessible.ignored: true
         }
 
         Label {
@@ -47,6 +55,8 @@ Column {
                 rightMargin: Theme.d / 2
                 verticalCenter: parent.verticalCenter
             }
+
+            Accessible.ignored: true
         }
 
         Switch {
@@ -61,6 +71,9 @@ Column {
             }
 
             onToggled: () => control.switchToggled()
+
+            Accessible.id: control.accessibleId + ".switch"
+            Accessible.name: control.text
         }
     }
 }

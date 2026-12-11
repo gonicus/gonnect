@@ -20,6 +20,9 @@ ComboBox {
 
     Component.onCompleted: () => control.updateCurrentIndex()
 
+    Accessible.name: qsTr("Camera selection")
+    Accessible.description: qsTr("Select the camera that should be used")
+
     Connections {
         target: VideoManager
         function onSelectedDeviceIdChanged() { control.updateCurrentIndex() }
@@ -37,5 +40,7 @@ ComboBox {
 
         required property int index
         required property string description
+
+        Accessible.name: delg.description
     }
 }

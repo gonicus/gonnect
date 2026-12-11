@@ -42,6 +42,10 @@ Item {
                 origin.x: videoOutput.width / 2
                 xScale: -1
             }
+
+            Accessible.id: "conference.prejoin.preview"
+            Accessible.role: Accessible.Graphic
+            Accessible.name: qsTr("Camera preview")
         }
 
         CameraErrorLabel{
@@ -53,6 +57,8 @@ Item {
                 verticalCenter: parent.verticalCenter
                 margins: Theme.d * 2
             }
+
+            Accessible.id: "conference.prejoin.camera.error"
         }
     }
 
@@ -81,6 +87,10 @@ Item {
         readonly property int freeWidth: controlArea.width - leftItems.width - rightItems.width - controlArea.minGap
         readonly property int sideMargin: Util.clamp(controlArea.freeWidth / 2, 0, Theme.d * 6)
 
+        Accessible.id: "conference.prejoin.controls"
+        Accessible.role: Accessible.Grouping
+        Accessible.name: control.isWaitingInLobby ? waitingLabel.text : qsTr("Check camera and audio")
+
         Row {
             id: leftItems
             spacing: Theme.d * 3
@@ -95,11 +105,14 @@ Item {
                 text: qsTr("Camera")
                 iconPath: cameraSelectorLabel.isSwitchChecked ? Icons.cameraOn : Icons.cameraOff
                 isSwitchChecked: control.isVideoActive
-                anchors .verticalCenter: parent.verticalCenter
+                accessibleId: "conference.prejoin.camera"
+                anchors.verticalCenter: parent.verticalCenter
 
                 onSwitchToggled: () => control.isVideoActive = cameraSelectorLabel.isSwitchChecked
 
-                CameraSelector { }
+                CameraSelector {
+                    Accessible.id: "conference.prejoin.camera.select"
+                }
             }
 
             LabeledDeviceSelector {
@@ -107,6 +120,7 @@ Item {
                 text: qsTr("Microphone")
                 iconPath: micSelectorLabel.isSwitchChecked ? Icons.audioInputMicrophone : Icons.microphoneSensitivityMuted
                 isSwitchChecked: control.isAudioActive
+                accessibleId: "conference.prejoin.microphone"
                 anchors.verticalCenter: parent.verticalCenter
 
                 onSwitchToggled: () => control.isAudioActive = micSelectorLabel.isSwitchChecked
@@ -141,7 +155,8 @@ Item {
 
                 onClicked: () => control.joinRequested(control.isVideoActive)
 
-                Accessible.id: "conference.lobby.join"
+                Accessible.id: "conference.prejoin.join"
+                Accessible.description: qsTr("Join the conference with the selected devices")
             }
 
             Label {
@@ -149,6 +164,8 @@ Item {
                 visible: control.isWaitingInLobby
                 text: qsTr("Waiting for a moderator to let you in...")
                 anchors.verticalCenter: parent.verticalCenter
+
+                Accessible.id: "conference.prejoin.waiting"
             }
         }
     }
