@@ -305,8 +305,8 @@ modules:
     sources:
       - type: git
         url: https://invent.kde.org/frameworks/syntax-highlighting.git
-        tag: v6.32.0
-        commit: 3b10888aaaedb01b3c2171a098c5768c467b981c
+        tag: v6.33.0
+        commit: 1e017a960bb58a5b67652e12e64c3d06fe177505
         x-checker-data:
           type: git
           tag-pattern: ^v([0-9.]+)$
