@@ -1,0 +1,13 @@
+diff --git a/src/lib/CMakeLists.txt b/src/lib/CMakeLists.txt
+index 1321ed96..06e9a873 100644
+--- a/src/lib/CMakeLists.txt
++++ b/src/lib/CMakeLists.txt
+@@ -97,7 +97,7 @@ ecm_generate_qdoc(KF6SyntaxHighlighting ksyntaxhighlighting.qdocconf)
+ ecm_add_installed_library_check(KF6SyntaxHighlighting
+     PACKAGE_NAME "KF6SyntaxHighlighting"
+     PACKAGE_TARGET_NAMESPACE "KF6::"
+-    QT_STRICT_MODE_LEVEL 6.12
++    QT_STRICT_MODE_LEVEL 6.11
+ )
+ 
+ ecm_installed_library_check_include_strings(KF6SyntaxHighlighting

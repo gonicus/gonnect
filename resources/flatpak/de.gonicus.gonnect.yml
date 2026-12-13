@@ -311,7 +311,9 @@ modules:
           type: git
           tag-pattern: ^v([0-9.]+)$
       - type: patch
-        path: patches/ecm-downgrade.patch
+        paths:
+          - patches/ksyntaxhighlighting-ecm-downgrade.patch
+          - patches/ksyntaxhighlighting-qt-strict-mode.patch
 
   - name: sqlcipher
     buildsystem: autotools
