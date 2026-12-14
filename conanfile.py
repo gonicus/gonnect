@@ -63,7 +63,7 @@ class GOnnectRecipe(ConanFile):
         #self.requires("hunspell/1.7.2")
         self.requires("snowballstem/3.2.1")
         self.requires("cmark/0.31.2")
-        self.requires("ksyntaxhighlighting/6.32.0")
+        self.requires("ksyntaxhighlighting/6.33.0")
         self.requires("icu/78.2")
         self.requires("ffmpeg/9.0.2")
 
@@ -85,6 +85,7 @@ class GOnnectRecipe(ConanFile):
         self.requires("qcoro6/0.13.0")
         self.requires("libusb/1.0.30")
         self.requires("sqlcipher/4.21.0")
+        self.requires("sentry-native/0.16.8")
 
     def build_requirements(self):
         if not self.conf.get("tools.gnu:pkg_config", check_type=str):
@@ -94,6 +95,8 @@ class GOnnectRecipe(ConanFile):
         self.options["*/*"].shared = False
         self.options["openldap/*"].with_cyrus_sasl=False
         self.options["harfbuzz/*"].with_subset=True
+        self.options["sentry-native/*"].backend="inproc"
+        self.options["sentry-native/*"].with_qt=True
 
         if self.settings.os == "Windows":
             self.options["pjproject/*"].with_uuid=False

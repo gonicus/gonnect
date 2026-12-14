@@ -21,7 +21,7 @@ runs:
 
     - name: Setup ccache
       if: inputs.deps == 'true'
-      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1
+      uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1
       with:
         key: ${{ runner.os }}-release
         max-size: 2G
@@ -55,7 +55,7 @@ runs:
         host: 'linux'
         target: 'desktop'
         aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
-        modules: 'qtmultimedia qtwebengine qtwebchannel qtnetworkauth qtpositioning qtwebsockets qtgrpc'
+        modules: 'qtmultimedia qtwebengine@6.140.0 qtwebchannel qtnetworkauth qtpositioning qtwebsockets qtgrpc'
         arch: 'linux_gcc_64'
         cache: true
 

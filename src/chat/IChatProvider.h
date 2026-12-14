@@ -124,6 +124,9 @@ public:
     /// nullptr.
     Q_INVOKABLE virtual void requestToggleRoomFavorite(IChatRoom *chatRoom) = 0;
 
+    /// Request to change the low priority status of the given room (must not be nullptr).
+    Q_INVOKABLE virtual void requestToggleRoomLowPriority(IChatRoom *chatRoom) = 0;
+
     /// Request to join the given chat room. The room must be directly joinable, i.e. does not
     /// require another user to accept the request. If successful, a corresponding chatRoomJoined()
     /// signal is send afterwards.

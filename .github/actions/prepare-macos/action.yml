@@ -25,7 +25,7 @@ runs:
         host: 'mac'
         target: 'desktop'
         aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
-        modules: 'qtshadertools qtmultimedia qtwebengine qtwebchannel qtnetworkauth qtpositioning qtwebsockets qtgrpc qtimageformats'
+        modules: 'qtshadertools qtmultimedia qtwebengine@6.140.0 qtwebchannel qtnetworkauth qtpositioning qtwebsockets qtgrpc qtimageformats'
         arch: 'clang_64'
         cache: true
 

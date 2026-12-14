@@ -25,6 +25,7 @@ find_package(KF6SyntaxHighlighting REQUIRED)
 find_package(ICU REQUIRED COMPONENTS uc i18n data)
 find_package(QCoro6 REQUIRED COMPONENTS Core Network DBus)
 find_package(Pj REQUIRED)
+find_package(sentry REQUIRED)
 
 if(UNIX)
     include(FindPkgConfig)
@@ -442,6 +443,11 @@ qt_add_qml_module(gonnect
         ui/components/controls/VoiceMailField.qml
         ui/components/controls/VolumeSlider.qml
 
+        ui/components/crash/CrashMessages.qml
+        ui/components/crash/CrashReportWindow.qml
+        ui/components/crash/CrashSystemInformation.qml
+        ui/components/crash/CrashTechnicalData.qml
+
         ui/components/dialogs/CredentialsDialog.qml
         ui/components/dialogs/BaseDialog.qml
         ui/components/dialogs/ConfirmDialog.qml
@@ -615,6 +621,15 @@ qt_add_qml_module(gonnect
         MSOAuthManager.cpp
         MSOAuthManager.h
         WaiterHelper.h
+
+        sentry/CrashReportContextModel.h
+        sentry/CrashReportContextModel.cpp
+        sentry/CrashReportBreadcrumbsModel.cpp
+        sentry/CrashReportBreadcrumbsModel.h
+        sentry/SentryController.h
+        sentry/SentryController.cpp
+        sentry/SentryEnvelope.h
+        sentry/SentryEnvelope.cpp
 
         sip/CallHistory.h
         sip/CallHistory.cpp
@@ -1078,6 +1093,7 @@ set_source_files_properties(
     webdav/WebDavClient.cpp
     dbus/portal/CameraPortal.cpp
     media/VideoManager.cpp
+    AuthManager.cpp 
     PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:GNU>:-Wno-subobject-linkage>")
 
 qt_add_protobuf(gonnect
@@ -1142,6 +1158,7 @@ target_link_libraries(gonnect
         QCoro6::Core
         QCoro6::Network
         QCoro6::DBus
+        sentry::sentry
         ${AKONADI_CONTACT_FACTORY}
         ${AKONADI_CALENDAR_FACTORY}
         ${CARDDAV_CONTACT_FACTORY}
@@ -1172,6 +1189,7 @@ target_include_directories(gonnect
     dbus
     dbus/portal
     helper
+    sentry
     sip
     calendar
     contacts

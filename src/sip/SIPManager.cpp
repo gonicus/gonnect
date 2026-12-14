@@ -80,12 +80,7 @@ void SIPManager::initialize()
     pj::EpConfig epConfig;
 
     auto app = static_cast<Application *>(Application::instance());
-    if (app->isDebugRun()) {
-        epConfig.logConfig.level = 6;
-    } else {
-        ReadOnlyConfdSettings settings;
-        epConfig.logConfig.level = settings.value("logging/level", 1).toUInt();
-    }
+    epConfig.logConfig.level = app->logLevel();
 
     if (epConfig.logConfig.level >= 4) {
         QLoggingCategory::setFilterRules(QStringLiteral("gonnect.*=true\n"

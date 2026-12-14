@@ -11,6 +11,7 @@ BaseDialog {
     signal accepted
 
     property alias text: contentLabel.text
+    property alias acceptText: okButton.text
 
     // Exposes the description label so that derived dialogs can place
     // additional controls (e.g. input fields) right below the text.

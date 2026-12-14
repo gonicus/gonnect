@@ -153,6 +153,7 @@ void JitsiConnector::checkMeetingEstablished()
 
 void JitsiConnector::setJitsiId(QString id)
 {
+    qCInfo(lcJitsiConnector) << "Jitsi Meet reports conference" << m_roomName << "joined";
     if (m_jitsiId != id) {
         if (!m_jitsiId.isEmpty()) {
             removeUser(m_jitsiId);
