@@ -290,7 +290,7 @@ cd <to where you've cloned this repository>
 conan config install resources/conan
 conan export-dependencies .
 conan install . --build=missing -s compiler.cppstd=20
-cmake --preset conan-release .
+cmake --preset conan-release
 cmake --build --preset conan-release --parallel $(nproc --all)
 ```
 

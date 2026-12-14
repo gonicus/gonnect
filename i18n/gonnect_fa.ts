@@ -405,12 +405,12 @@
 <context>
     <name>AudioManager</name>
     <message>
-        <location filename="../src/media/AudioManager.cpp" line="137"/>
+        <location filename="../src/media/AudioManager.cpp" line="135"/>
         <source>Default input</source>
         <translation type="unfinished">ورودی پیش‌فرض</translation>
     </message>
     <message>
-        <location filename="../src/media/AudioManager.cpp" line="138"/>
+        <location filename="../src/media/AudioManager.cpp" line="136"/>
         <source>Default output</source>
         <translation type="unfinished">خروجی پیش‌فرض</translation>
     </message>
@@ -952,7 +952,7 @@
         <translation type="unfinished">پایگاه داده تاریخچه تماس ناسازگار است. %1 را حذف کنید و برنامه را مجدداً راه‌اندازی کنید.</translation>
     </message>
     <message>
-        <location filename="../src/sip/CallHistory.cpp" line="403"/>
+        <location filename="../src/sip/CallHistory.cpp" line="409"/>
         <source>Database error: cannot remove history row</source>
         <translation type="unfinished">خطای پایگاه داده: حذف ردیف تاریخچه ممکن نیست</translation>
     </message>
@@ -1020,14 +1020,14 @@
         <translation type="unfinished">گفتگو</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/components/CallSideBar.qml" line="297"/>
+        <location filename="../src/ui/components/CallSideBar.qml" line="313"/>
         <source>Person(s)</source>
         <translation type="unfinished">
             <numerusform>%n نفر</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/components/CallSideBar.qml" line="314"/>
+        <location filename="../src/ui/components/CallSideBar.qml" line="330"/>
         <source>Info</source>
         <translation type="unfinished">اطلاعات</translation>
     </message>
@@ -1734,153 +1734,143 @@
 <context>
     <name>Conference</name>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="177"/>
-        <location filename="../src/ui/components/pages/Conference.qml" line="241"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="173"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="237"/>
         <source>Set room name</source>
         <translation type="unfinished">تنظیم نام اتاق</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="180"/>
-        <location filename="../src/ui/components/pages/Conference.qml" line="244"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="176"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="240"/>
         <source>Room name:</source>
         <translation type="unfinished">نام اتاق:</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="192"/>
-        <location filename="../src/ui/components/pages/Conference.qml" line="256"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="188"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="252"/>
         <source>Enter the room name</source>
         <translation type="unfinished">نام اتاق را وارد کنید</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="198"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="194"/>
         <source>Authenticate</source>
         <translation type="unfinished">احراز هویت</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="284"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="280"/>
         <source>Please authenticate in the opened browser window...</source>
         <translation type="unfinished">لطفاً در پنجره مرورگر باز‌شده احراز هویت کنید...</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="302"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="298"/>
         <source>Please answer the system dialog about camera access permission...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="330"/>
-        <source>Camera access has been denied. You can still join conferences without a camera, but due to technical intricacies, GOnnect must be restarted once.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="338"/>
-        <source>Restart GOnnect</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="568"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="529"/>
         <source>This conference is protected by a password. Please enter it to join the room.</source>
         <translation type="unfinished">این کنفرانس با رمز عبور محافظت شده است. رمز را برای ورود وارد کنید.</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="581"/>
-        <location filename="../src/ui/components/pages/Conference.qml" line="761"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="542"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="728"/>
         <source>Password</source>
         <translation type="unfinished">رمز عبور</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="593"/>
-        <location filename="../src/ui/components/pages/Conference.qml" line="771"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="554"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="738"/>
         <source>Enter the password</source>
         <translation type="unfinished">رمز عبور را وارد کنید</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="598"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="559"/>
         <source>Remember password</source>
         <translation type="unfinished">به‌خاطر سپردن رمز</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="613"/>
-        <location filename="../src/ui/components/pages/Conference.qml" line="819"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="574"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="786"/>
         <source>Cancel</source>
         <translation type="unfinished">لغو</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="622"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="583"/>
         <source>Join Room</source>
         <translation type="unfinished">ورود به اتاق</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="681"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="648"/>
         <source>Password required</source>
         <translation type="unfinished">رمز عبور لازم است</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="715"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="682"/>
         <source>Enter a password to protect this conference room. Other users must enter it before taking part in the session.</source>
         <translation type="unfinished">برای محافظت از این اتاق کنفرانس رمز عبوری وارد کنید. کاربران دیگر باید پیش از شرکت در جلسه آن را وارد کنند.</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="728"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="695"/>
         <source>This password has been set for the conference room and must be entered by users before taking part in the session.</source>
         <translation type="unfinished">این رمز عبور برای اتاق کنفرانس تنظیم شده است و کاربران باید پیش از شرکت در جلسه آن را وارد کنند.</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="741"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="708"/>
         <source>The room password has been set by someone else.</source>
         <translation type="unfinished">رمز اتاق توسط شخص دیگری تنظیم شده است.</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="804"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="771"/>
         <source>Show password</source>
         <translation type="unfinished">نمایش رمز</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="829"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="796"/>
         <source>Remove</source>
         <translation type="unfinished">حذف</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="837"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="804"/>
         <source>Save</source>
         <translation type="unfinished">ذخیره</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="868"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="835"/>
         <source>Video quality</source>
         <translation type="unfinished">کیفیت تصویر</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="885"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="852"/>
         <source>Change the video quality of this meeting</source>
         <translation type="unfinished">تغییر کیفیت تصویر این جلسه</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="891"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="858"/>
         <source>No video (audio only)</source>
         <translation type="unfinished">بدون تصویر (فقط صدا)</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="896"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="863"/>
         <source>Lowest quality</source>
         <translation type="unfinished">کمترین کیفیت</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="901"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="868"/>
         <source>Standard quality</source>
         <translation type="unfinished">کیفیت استاندارد</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="906"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="873"/>
         <source>Highest quality</source>
         <translation type="unfinished">بیشترین کیفیت</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="912"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="879"/>
         <source>Close</source>
         <translation type="unfinished">بستن</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Conference.qml" line="943"/>
+        <location filename="../src/ui/components/pages/Conference.qml" line="910"/>
         <source>Drag bar</source>
         <translation type="unfinished">نوار کشیدنی</translation>
     </message>
@@ -1916,28 +1906,28 @@
         <translation type="unfinished">نما</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="270"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="276"/>
         <source>Enable camera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="290"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="296"/>
         <source>Screen</source>
         <translation type="unfinished">صفحه‌نمایش</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="306"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="312"/>
         <source>Stop sharing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="312"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="318"/>
         <source>Share window</source>
         <translation type="unfinished">اشتراک‌گذاری پنجره</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="306"/>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="319"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="312"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="325"/>
         <source>Share screen</source>
         <translation type="unfinished">اشتراک‌گذاری صفحه</translation>
     </message>
@@ -1972,53 +1962,58 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="256"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="255"/>
+        <source>Microphone mute locked by headset</source>
+        <translation type="unfinished">بی‌صدا بودن میکروفون توسط هدست قفل شده است</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="262"/>
         <source>Unmute microphone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="256"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="262"/>
         <source>Mute microphone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="266"/>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="277"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="272"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="283"/>
         <source>Camera</source>
         <translation type="unfinished">دوربین</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="270"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="276"/>
         <source>Disable camera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="281"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="287"/>
         <source>Camera access denied. Allow it via system settings.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="283"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="289"/>
         <source>Camera not available</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="361"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="367"/>
         <source>Leave</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="330"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="336"/>
         <source>More</source>
         <translation type="unfinished">بیشتر</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="381"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="387"/>
         <source>Leave conference</source>
         <translation type="unfinished">ترک کنفرانس</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="389"/>
+        <location filename="../src/ui/components/ConferenceButtonBar.qml" line="395"/>
         <source>End conference for all</source>
         <translation type="unfinished">پایان کنفرانس برای همه</translation>
     </message>
@@ -2109,7 +2104,7 @@
 <context>
     <name>ConfirmDialog</name>
     <message>
-        <location filename="../src/ui/components/dialogs/ConfirmDialog.qml" line="15"/>
+        <location filename="../src/ui/components/dialogs/ConfirmDialog.qml" line="17"/>
         <source>Cancel</source>
         <translation type="unfinished">لغو</translation>
     </message>
@@ -2120,6 +2115,59 @@
         <location filename="../src/ui/components/controls/ControlBar.qml" line="83"/>
         <source>App menu</source>
         <translation type="unfinished">منوی برنامه</translation>
+    </message>
+</context>
+<context>
+    <name>CrashReportWindow</name>
+    <message>
+        <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="10"/>
+        <source>Problem report</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="26"/>
+        <source>GOnnect terminated unexpectedly during its last run. Below you see exactly what information would be sent when submitting the report. Log messages have already been redacted automatically - feel free to edit or remove information.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="34"/>
+        <source>Log messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="37"/>
+        <source>System information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="40"/>
+        <source>Technical data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="61"/>
+        <source>Send crash reports without review automatically in the future</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="69"/>
+        <source>Dismiss</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="77"/>
+        <source>Send</source>
+        <translation type="unfinished">ارسال</translation>
+    </message>
+</context>
+<context>
+    <name>CrashTechnicalData</name>
+    <message numerus="yes">
+        <location filename="../src/ui/components/crash/CrashTechnicalData.qml" line="20"/>
+        <source>The report lists %n loaded librarie(s). They are required to assign the crash location to the source code.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -2371,6 +2419,39 @@
         <location filename="../src/ui/components/DateEventsWidget.qml" line="64"/>
         <source>Displays the current status of the widget: %1</source>
         <translation type="unfinished">نمایش وضعیت فعلی ابزارک: %1</translation>
+    </message>
+</context>
+<context>
+    <name>DesktopMediaSelection</name>
+    <message>
+        <location filename="../src/ui/components/popups/DesktopMediaSelection.qml" line="67"/>
+        <source>Select screen to share</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/popups/DesktopMediaSelection.qml" line="67"/>
+        <source>Select window to share</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/popups/DesktopMediaSelection.qml" line="72"/>
+        <source>Which screen do you want to share?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/popups/DesktopMediaSelection.qml" line="73"/>
+        <source>Which window do you want to share?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/popups/DesktopMediaSelection.qml" line="121"/>
+        <source>Cancel</source>
+        <translation type="unfinished">لغو</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/popups/DesktopMediaSelection.qml" line="128"/>
+        <source>Share</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2649,7 +2730,7 @@
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="18"/>
-        <location filename="../src/ui/EnumTranslation.cpp" line="291"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="295"/>
         <source>Ringing</source>
         <translation type="unfinished">در حال زنگ زدن</translation>
     </message>
@@ -2783,11 +2864,11 @@
         <location filename="../src/ui/EnumTranslation.cpp" line="174"/>
         <location filename="../src/ui/EnumTranslation.cpp" line="187"/>
         <location filename="../src/ui/EnumTranslation.cpp" line="197"/>
-        <location filename="../src/ui/EnumTranslation.cpp" line="217"/>
-        <location filename="../src/ui/EnumTranslation.cpp" line="232"/>
-        <location filename="../src/ui/EnumTranslation.cpp" line="246"/>
-        <location filename="../src/ui/EnumTranslation.cpp" line="281"/>
-        <location filename="../src/ui/EnumTranslation.cpp" line="295"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="221"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="236"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="250"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="285"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="299"/>
         <source>Unknown</source>
         <translation type="unfinished">ناشناس</translation>
     </message>
@@ -2832,83 +2913,93 @@
         <translation type="unfinished">Jitsi Meet</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="226"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="215"/>
+        <source>Established</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/EnumTranslation.cpp" line="217"/>
+        <source>Ongoing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/EnumTranslation.cpp" line="230"/>
         <source>SAS string</source>
         <translation type="unfinished">رشته SAS</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="228"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="232"/>
         <source>SAS symbol</source>
         <translation type="unfinished">نماد SAS</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="240"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="244"/>
         <source>Alphabetical</source>
         <translation type="unfinished">الفبایی</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="242"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="246"/>
         <source>Latest activity</source>
         <translation type="unfinished">آخرین فعالیت</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="255"/>
-        <location filename="../src/ui/EnumTranslation.cpp" line="273"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="259"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="277"/>
         <source>Unknown state for %1</source>
         <translation type="unfinished">وضعیت ناشناخته برای %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="257"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="261"/>
         <source>%1 has joined the chat</source>
         <translation type="unfinished">%1 به گفتگو پیوست</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="259"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="263"/>
         <source>%1 has left the chat</source>
         <translation type="unfinished">%1 گفتگو را ترک کرد</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="261"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="265"/>
         <source>%1 has been invited</source>
         <translation type="unfinished">%1 دعوت شد</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="263"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="267"/>
         <source>%1 has knocked</source>
         <translation type="unfinished">%1 در زد</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="265"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="269"/>
         <source>%1 has been banned</source>
         <translation type="unfinished">%1 مسدود شد</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="267"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="271"/>
         <source>%1 has been unbanned</source>
         <translation type="unfinished">%1 رفع مسدودیت شد</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="269"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="273"/>
         <source>%1 has been kicked</source>
         <translation type="unfinished">%1 اخراج شد</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="283"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="287"/>
         <source>Offline</source>
         <translation type="unfinished">آفلاین</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="285"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="289"/>
         <source>Away</source>
         <translation type="unfinished">غایب</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="287"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="291"/>
         <source>Do not disturb</source>
         <translation type="unfinished">مزاحم نشوید</translation>
     </message>
     <message>
-        <location filename="../src/ui/EnumTranslation.cpp" line="289"/>
+        <location filename="../src/ui/EnumTranslation.cpp" line="293"/>
         <source>Available</source>
         <translation type="unfinished">در دسترس</translation>
     </message>
@@ -3143,27 +3234,27 @@
         <translation type="unfinished">عنوان روز انتخاب‌شده: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/HistoryList.qml" line="132"/>
+        <location filename="../src/ui/components/HistoryList.qml" line="133"/>
         <source>%1, %2, %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/HistoryList.qml" line="133"/>
+        <location filename="../src/ui/components/HistoryList.qml" line="134"/>
         <source>Company %1, location %2, duration %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/HistoryList.qml" line="246"/>
+        <location filename="../src/ui/components/HistoryList.qml" line="250"/>
         <source>, via %1</source>
         <translation type="unfinished">، از طریق %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/HistoryList.qml" line="366"/>
+        <location filename="../src/ui/components/HistoryList.qml" line="370"/>
         <source>hh:mm</source>
         <translation type="unfinished">hh:mm</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/HistoryList.qml" line="424"/>
+        <location filename="../src/ui/components/HistoryList.qml" line="428"/>
         <source>Are you sure you really want to remove this entry?</source>
         <translation type="unfinished">آیا مطمئنید که می‌خواهید این مورد را حذف کنید؟</translation>
     </message>
@@ -3354,7 +3445,7 @@
 <context>
     <name>InfoDialog</name>
     <message>
-        <location filename="../src/ui/components/dialogs/InfoDialog.qml" line="34"/>
+        <location filename="../src/ui/components/dialogs/InfoDialog.qml" line="35"/>
         <source>Ok</source>
         <translation type="unfinished">تأیید</translation>
     </message>
@@ -3496,17 +3587,17 @@
 <context>
     <name>JitsiConnector</name>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="1521"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="1530"/>
         <source>Active conference</source>
         <translation type="unfinished">کنفرانس فعال</translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="1526"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="1535"/>
         <source>Hang up</source>
         <translation type="unfinished">قطع تماس</translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="994"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="1003"/>
         <source>%1 has joined the conference</source>
         <translation type="unfinished">%1 به کنفرانس پیوست</translation>
     </message>
@@ -3521,18 +3612,18 @@
         <translation type="unfinished">کاربر بدون نام</translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="717"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="726"/>
         <source>Unknown user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="788"/>
-        <location filename="../src/ui/JitsiConnector.cpp" line="1570"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="797"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="1579"/>
         <source>Failed to persist room password: %1</source>
         <translation type="unfinished">ذخیرهٔ رمز عبور اتاق ناموفق بود: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="1008"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="1017"/>
         <source>%1 has left the conference</source>
         <translation type="unfinished">%1 کنفرانس را ترک کرد</translation>
     </message>
@@ -3749,42 +3840,59 @@
         <translation type="unfinished">GOnnect از طریق سینی سیستم دسترسی سریع فراهم می‌کند. محیط کاری شما آن را ارائه نمی‌دهد.</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="38"/>
+        <location filename="../src/Main.qml" line="39"/>
+        <source>GOnnect has detected a crash on its last run. If you want to help fixing the issue by providing information, press &apos;Continue&apos;. You can review and select the data to be sent to the developers.
+
+Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes on startup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/Main.qml" line="40"/>
+        <source>Continue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/Main.qml" line="41"/>
+        <source>Ignore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/Main.qml" line="49"/>
         <source>Information</source>
         <translation type="unfinished">اطلاعات</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="39"/>
+        <location filename="../src/Main.qml" line="50"/>
         <source>GOnnect is under testing for your operating system and is not yet officially released. There is no feature parity with the Linux version yet, and there may be bugs that we didn&apos;t find yet. You&apos;re welcome with reporting these issues on github. Happy testing!</source>
         <translation type="unfinished">GOnnect برای سیستم‌عامل شما در حال آزمایش است و هنوز رسماً منتشر نشده. ممکن است خطاهایی وجود داشته باشد. آن‌ها را در GitHub گزارش دهید. آزمایش خوبی داشته باشید!</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="64"/>
+        <location filename="../src/Main.qml" line="80"/>
         <source>There are still phone calls going on, do you really want to quit?</source>
         <translation type="unfinished">هنوز تماس‌های تلفنی در جریان است. آیا واقعاً می‌خواهید خارج شوید؟</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="92"/>
+        <location filename="../src/Main.qml" line="108"/>
         <source>Please enter the password for %1:</source>
         <translation type="unfinished">لطفاً رمز عبور %1 را وارد کنید:</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="129"/>
+        <location filename="../src/Main.qml" line="145"/>
         <source>Please enter the recovery key for %1:</source>
         <translation type="unfinished">لطفاً کلید بازیابی %1 را وارد کنید:</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="162"/>
+        <location filename="../src/Main.qml" line="178"/>
         <source>Please enter the password for the SIP account:</source>
         <translation type="unfinished">لطفاً رمز عبور حساب SIP را وارد کنید:</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="167"/>
+        <location filename="../src/Main.qml" line="183"/>
         <source>SIP Registration failed</source>
         <translation type="unfinished">ثبت SIP ناموفق بود</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="144"/>
+        <location filename="../src/Main.qml" line="160"/>
         <source>End all calls</source>
         <translation type="unfinished">پایان دادن به همه تماس‌ها</translation>
     </message>
@@ -3795,22 +3903,27 @@
         <translation>RTL</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="145"/>
+        <location filename="../src/Main.qml" line="38"/>
+        <source>Problem report</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/Main.qml" line="161"/>
         <source>Do you really want to close this window and terminate all ongoing calls?</source>
         <translation type="unfinished">آیا می‌خواهید این پنجره بسته و همه تماس‌ها پایان یابد؟</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="168"/>
+        <location filename="../src/Main.qml" line="184"/>
         <source>SIP registration failed with status %1: %2</source>
         <translation type="unfinished">ثبت SIP با وضعیت %1 ناموفق بود: %2</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="231"/>
+        <location filename="../src/Main.qml" line="247"/>
         <source>Error</source>
         <translation type="unfinished">خطا</translation>
     </message>
     <message>
-        <location filename="../src/Main.qml" line="237"/>
+        <location filename="../src/Main.qml" line="253"/>
         <source>Fatal Error</source>
         <translation type="unfinished">خطای مهلک</translation>
     </message>
@@ -5372,7 +5485,7 @@
         <translation>زیمبابوه</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/StateManager.cpp" line="165"/>
+        <location filename="../src/StateManager.cpp" line="218"/>
         <source>There are %n active call(s).</source>
         <comment>calls</comment>
         <translation type="unfinished">
@@ -5588,22 +5701,22 @@
 <context>
     <name>SIPCall</name>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="433"/>
+        <location filename="../src/sip/SIPCall.cpp" line="435"/>
         <source>Failed to initialize microphone audio</source>
         <translation type="unfinished">مقداردهی اولیه صدای میکروفون ناموفق بود</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="445"/>
+        <location filename="../src/sip/SIPCall.cpp" line="447"/>
         <source>Failed to initialize call audio</source>
         <translation type="unfinished">مقداردهی اولیه صدای تماس ناموفق بود</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="936"/>
+        <location filename="../src/sip/SIPCall.cpp" line="940"/>
         <source>Active call with %1</source>
         <translation type="unfinished">تماس فعال با %1</translation>
     </message>
     <message>
-        <location filename="../src/sip/SIPCall.cpp" line="965"/>
+        <location filename="../src/sip/SIPCall.cpp" line="969"/>
         <source>Hang up</source>
         <translation type="unfinished">قطع تماس</translation>
     </message>
@@ -5651,7 +5764,7 @@
 <context>
     <name>SIPManager</name>
     <message>
-        <location filename="../src/sip/SIPManager.cpp" line="298"/>
+        <location filename="../src/sip/SIPManager.cpp" line="293"/>
         <source>New Identity</source>
         <translation type="unfinished">هویت جدید</translation>
     </message>
@@ -5878,324 +5991,334 @@
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="141"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="150"/>
         <source>Settings</source>
         <translation type="unfinished">تنظیمات</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="176"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="185"/>
         <source>Show chat messages as desktop notifications</source>
         <translation type="unfinished">نمایش پیام‌های گفتگو به عنوان اعلان</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="203"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="212"/>
         <source>Enable USB headset driver [%1]</source>
         <translation type="unfinished">فعال‌سازی درایور هدست USB [%1]</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="203"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="212"/>
         <source>not detected</source>
         <translation type="unfinished">شناسایی نشد</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="232"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="241"/>
         <source>Show dial window on USB headset pick up</source>
         <translation type="unfinished">نمایش پنجره شماره‌گیری هنگام برداشتن هدست</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="353"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="362"/>
         <source>Color scheme</source>
         <translation type="unfinished">طرح رنگی</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="372"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="381"/>
         <source>System default</source>
         <translation type="unfinished">پیش‌فرض سیستم</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="376"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="385"/>
         <source>Light</source>
         <translation type="unfinished">روشن</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="380"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="389"/>
         <source>Dark</source>
         <translation type="unfinished">تیره</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="167"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="176"/>
         <source>Inverse Accept / Reject buttons</source>
         <translation type="unfinished">معکوس کردن دکمه‌های پذیرش/رد</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="323"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="332"/>
         <source>Use dark mode tray icon</source>
         <translation type="unfinished">استفاده از نماد سینی در حالت تاریک</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="212"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="221"/>
         <source>Disable USB headset mute state propagation</source>
         <translation type="unfinished">غیرفعال‌سازی همگام‌سازی وضعیت بی‌صدا هدست</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="426"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="435"/>
         <source>Phoning</source>
         <translation type="unfinished">تلفن</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="157"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="166"/>
         <source>Show main window on startup</source>
         <translation type="unfinished">نمایش پنجره اصلی هنگام راه‌اندازی</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="186"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="195"/>
         <source>Show presence state on busylight</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="222"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="231"/>
         <source>Disable synchronisation with the system mute state</source>
         <translation type="unfinished">غیرفعال‌سازی همگام‌سازی با وضعیت بی‌صدای سیستم</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="222"/>
-        <location filename="../src/ui/components/SettingsPage.qml" line="304"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="231"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="313"/>
         <source>restart required</source>
         <translation type="unfinished">راه‌اندازی مجدد لازم است</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="243"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="252"/>
         <source>History</source>
         <translation type="unfinished">تاریخچه</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/components/SettingsPage.qml" line="272"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="281"/>
         <source>day(s) of history</source>
         <translation type="unfinished">
             <numerusform>روز تاریخچه</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="295"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="304"/>
         <source>Appearance</source>
         <translation type="unfinished">ظاهر</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="304"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="313"/>
         <source>Use custom window decoration</source>
         <translation type="unfinished">استفاده از تزئین سفارشی پنجره</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="386"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="395"/>
         <source>Theme selection box</source>
         <translation type="unfinished">کادر انتخاب پوسته</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="387"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="396"/>
         <source>Select the UI theme</source>
         <translation type="unfinished">انتخاب پوسته رابط کاربری</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="400"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="409"/>
         <source>Currently selected theme option</source>
         <translation type="unfinished">گزینه پوسته انتخاب‌شده</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="435"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="444"/>
         <source>Signalling busy when a call is active</source>
         <translation type="unfinished">اعلام اشغال هنگام فعال بودن تماس</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="520"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="529"/>
         <source>Rules for telephone number transmission</source>
         <translation type="unfinished">قوانین انتقال شماره تلفن</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="529"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="538"/>
         <source>Standard preferred identity</source>
         <translation type="unfinished">هویت ترجیحی استاندارد</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="547"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="556"/>
         <source>Default</source>
         <translation type="unfinished">پیش‌فرض</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="550"/>
-        <location filename="../src/ui/components/SettingsPage.qml" line="715"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="559"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="724"/>
         <source>Auto</source>
         <translation type="unfinished">خودکار</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="556"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="565"/>
         <source>Prefererred identity selection</source>
         <translation type="unfinished">انتخاب هویت ترجیحی</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="557"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="566"/>
         <source>Select the preferred identity</source>
         <translation type="unfinished">انتخاب هویت ترجیحی</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="570"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="579"/>
         <source>Currently selected identity option</source>
         <translation type="unfinished">گزینه هویت انتخاب‌شده</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="626"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="635"/>
         <source>No preferred identities yet.</source>
         <translation type="unfinished">هنوز هویت ترجیحی وجود ندارد.</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="646"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="655"/>
         <source>Currently highlighted preferred identity. Tap to edit.</source>
         <translation type="unfinished">هویت ترجیحی فعلی. برای ویرایش ضربه بزنید.</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="703"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="712"/>
         <source>Standard</source>
         <translation type="unfinished">استاندارد</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="743"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="752"/>
         <source>Add identity</source>
         <translation type="unfinished">افزودن هویت</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="758"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="767"/>
         <source>Add a new preferred identity entry</source>
         <translation type="unfinished">افزودن هویت ترجیحی جدید</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="776"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="785"/>
         <source>Audio settings</source>
         <translation type="unfinished">تنظیمات صدا</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="790"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="799"/>
         <source>managed by device</source>
         <translation type="unfinished">مدیریت‌شده توسط دستگاه</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="799"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="808"/>
         <source>Input device</source>
         <translation type="unfinished">دستگاه ورودی</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="863"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="872"/>
         <source>Output device</source>
         <translation type="unfinished">دستگاه خروجی</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="927"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="936"/>
         <source>Output device for ring tone</source>
         <translation type="unfinished">دستگاه خروجی برای زنگ</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="959"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="968"/>
         <source>Currently selected ring output option</source>
         <translation type="unfinished">گزینه خروجی زنگ انتخاب‌شده</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="991"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1000"/>
         <source>Ring tone</source>
         <translation type="unfinished">زنگ</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1063"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1072"/>
         <source>Adjust pause between ring tones [s]</source>
         <translation type="unfinished">تنظیم مکث بین زنگ‌ها [ثانیه]</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1084"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1093"/>
         <source>Notification tone</source>
         <translation type="unfinished">صدای اعلان</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1110"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1119"/>
         <source>Notification tone volume</source>
         <translation type="unfinished">بلندی صدای اعلان</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1187"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1170"/>
+        <source>Offer to send crash reports (restart required)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1180"/>
+        <source>Send crash reports automatically without review</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1225"/>
         <source>Reload contacts</source>
         <translation type="unfinished">بارگذاری مجدد مخاطبین</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="789"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="798"/>
         <source>Prefer USB headset ring sound if available</source>
         <translation type="unfinished">استفاده از زنگ هدست USB در صورت در دسترس بودن</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="290"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="299"/>
         <source>Keep a call history for this number of days (from 1 to 999). Any entry before this time span is automatically removed. Changing this setting has an effect on the next day or a restart of GOnnect.</source>
         <translation type="unfinished">تاریخچه تماس‌ها را برای این تعداد روز نگه دارید (از ۱ تا ۹۹۹). هر مورد قدیمی‌تر از این بازه به‌طور خودکار حذف می‌شود. تغییر این تنظیم در روز بعد یا پس از راه‌اندازی مجدد GOnnect اعمال می‌شود.</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1018"/>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1037"/>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1111"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1027"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1046"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1120"/>
         <source>Currently set to: </source>
         <translation type="unfinished">مقدار فعلی: </translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1017"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1026"/>
         <source>Ring tone volume</source>
         <translation type="unfinished">صدای زنگ</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="818"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="827"/>
         <source>Audio input device</source>
         <translation type="unfinished">دستگاه ورودی صدا</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="831"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="840"/>
         <source>Currently selected audio input device</source>
         <translation type="unfinished">دستگاه ورودی صدای انتخاب‌شده</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="882"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="891"/>
         <source>Audio output device</source>
         <translation type="unfinished">دستگاه خروجی صدا</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="895"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="904"/>
         <source>Currently selected audio output device</source>
         <translation type="unfinished">دستگاه خروجی صدای انتخاب‌شده</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="946"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="955"/>
         <source>Audio output device for ring tone</source>
         <translation type="unfinished">دستگاه خروجی صدا برای زنگ</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1036"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1045"/>
         <source>Pause between ring tones [s]</source>
         <translation type="unfinished">مکث بین زنگ‌ها [ثانیه]</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1069"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1078"/>
         <source>%1 s</source>
         <extracomment>Label for showing seconds</extracomment>
         <translation type="unfinished">%1 ث</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1143"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1152"/>
         <source>Debugging</source>
         <translation type="unfinished">اشکال‌زدایی</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1153"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1191"/>
         <source>Use this button to start a debug run. The App will restart and then begin to record additional information that can be useful for debugging purposes. During this run, come back here to download the information. A debug run is limited to 5 minutes, after which the App will automatically restart again in normal mode.</source>
         <translation type="unfinished">برای شروع اشکال‌زدایی این دکمه را فشار دهید. برنامه مجدداً راه‌اندازی شده و اطلاعات تشخیصی ثبت می‌کند. این حالت ۵ دقیقه است.</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1166"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1204"/>
         <source>Start debug run (restart app)</source>
         <translation type="unfinished">شروع اشکال‌زدایی (راه‌اندازی مجدد برنامه)</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/SettingsPage.qml" line="1177"/>
+        <location filename="../src/ui/components/SettingsPage.qml" line="1215"/>
         <source>Download debug information</source>
         <translation type="unfinished">دانلود اطلاعات اشکال‌زدایی</translation>
     </message>
@@ -6404,27 +6527,27 @@
 <context>
     <name>StateManager</name>
     <message>
-        <location filename="../src/StateManager.cpp" line="67"/>
+        <location filename="../src/StateManager.cpp" line="107"/>
         <source>Show dial window and focus search field</source>
         <translation type="unfinished">نمایش پنجره شماره‌گیری و فوکوس فیلد جستجو</translation>
     </message>
     <message>
-        <location filename="../src/StateManager.cpp" line="70"/>
+        <location filename="../src/StateManager.cpp" line="110"/>
         <source>End all calls</source>
         <translation type="unfinished">پایان دادن به همه تماس‌ها</translation>
     </message>
     <message>
-        <location filename="../src/StateManager.cpp" line="72"/>
+        <location filename="../src/StateManager.cpp" line="112"/>
         <source>Redial last outgoing call</source>
         <translation type="unfinished">شماره‌گیری مجدد آخرین تماس خروجی</translation>
     </message>
     <message>
-        <location filename="../src/StateManager.cpp" line="75"/>
+        <location filename="../src/StateManager.cpp" line="115"/>
         <source>Toggle hold</source>
         <translation type="unfinished">تغییر وضعیت نگه‌داری</translation>
     </message>
     <message>
-        <location filename="../src/StateManager.cpp" line="140"/>
+        <location filename="../src/StateManager.cpp" line="193"/>
         <source>Phone calls are active</source>
         <translation type="unfinished">تماس‌ها فعال هستند</translation>
     </message>

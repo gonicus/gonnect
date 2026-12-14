@@ -258,7 +258,7 @@ HeadsetDevice *USBDevices::parseReportDescriptor(const hid_device_info *deviceIn
     } catch (...) {
         QString ps = QString::fromWCharArray(deviceInfo->product_string);
         qCWarning(lcHeadsets, "failed to parse report descriptor for %s [%s]", deviceInfo->path,
-                  ps.toStdString().c_str());
+                  qUtf8Printable(ps));
         return nullptr;
     }
 
@@ -271,7 +271,7 @@ HeadsetDevice *USBDevices::parseReportDescriptor(const hid_device_info *deviceIn
     } catch (...) {
         QString ps = QString::fromWCharArray(deviceInfo->product_string);
         qCWarning(lcHeadsets, "no Microsoft Teams related usage found for %s [%s]",
-                  deviceInfo->path, ps.toStdString().c_str());
+                  deviceInfo->path, qUtf8Printable(ps));
     }
 
     static const QList<UsageId> usageIdsOfInterest = {
@@ -292,7 +292,7 @@ HeadsetDevice *USBDevices::parseReportDescriptor(const hid_device_info *deviceIn
     QHash<UsageId, UsageInfo> usageInfos;
 
     QString ps = QString::fromWCharArray(deviceInfo->product_string);
-    qCDebug(lcHeadsets, "HID headset %s [%s] found:", deviceInfo->path, ps.toStdString().c_str());
+    qCDebug(lcHeadsets, "HID headset %s [%s] found:", deviceInfo->path, qUtf8Printable(ps));
     if (!teamsUsageMapping.isEmpty()) {
         qCDebug(lcHeadsets, "  Teams support enabled");
     }

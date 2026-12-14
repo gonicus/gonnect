@@ -32,7 +32,7 @@ bool IBusylightDevice::open()
         return true;
     }
 
-    hid_device *device = hid_open_path(m_path.toStdString().c_str());
+    hid_device *device = hid_open_path(qUtf8Printable(m_path));
     if (device) {
         m_device = device;
         switchOff();
