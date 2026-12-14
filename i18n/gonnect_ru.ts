@@ -431,9 +431,25 @@
 <context>
     <name>AuthManager</name>
     <message>
-        <location filename="../src/AuthManager.cpp" line="148"/>
+        <location filename="../src/AuthManager.cpp" line="68"/>
+        <location filename="../src/AuthManager.cpp" line="221"/>
+        <source>Jitsi Meet login is not possible: the authorization is not configured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/AuthManager.cpp" line="124"/>
+        <source>Unable to open browser for Jitsi Meet login.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/AuthManager.cpp" line="169"/>
         <source>Failed to persist jitsi refresh token: %1</source>
         <translation>Не удалось сохранить токен обновления Jitsi: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/AuthManager.cpp" line="236"/>
+        <source>Jitsi Meet login failed: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1187,12 +1203,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="279"/>
+        <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="283"/>
         <source>Are you sure you really want to leave this chat?</source>
         <translation>Вы действительно хотите покинуть этот чат?</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="324"/>
+        <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="328"/>
         <source>Call %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1481,42 +1497,52 @@
 <context>
     <name>ChatRoomContextMenu</name>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="31"/>
+        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="35"/>
         <source>Join conference</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="46"/>
+        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="50"/>
         <source>Toggle favorite</source>
         <translation>Добавить/удалить из избранного</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="53"/>
+        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="58"/>
+        <source>Make normal priority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="59"/>
+        <source>Make low priority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="66"/>
         <source>Edit room...</source>
         <translation>Редактировать комнату...</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="60"/>
+        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="73"/>
         <source>Invite users...</source>
         <translation>Пригласить пользователей...</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="67"/>
+        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="80"/>
         <source>Edit conference url...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="73"/>
+        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="86"/>
         <source>Leave room...</source>
         <translation>Покинуть комнату...</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="79"/>
+        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="92"/>
         <source>Disable search index</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="79"/>
+        <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="92"/>
         <source>Enable search index</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1524,17 +1550,17 @@
 <context>
     <name>ChatRoomList</name>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomList.qml" line="67"/>
+        <location filename="../src/ui/components/chat/ChatRoomList.qml" line="68"/>
         <source>Chat room list</source>
         <translation>Список комнат чата</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomList.qml" line="68"/>
+        <location filename="../src/ui/components/chat/ChatRoomList.qml" line="69"/>
         <source>List of all chat rooms</source>
         <translation>Список всех комнат чата</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/chat/ChatRoomList.qml" line="100"/>
+        <location filename="../src/ui/components/chat/ChatRoomList.qml" line="103"/>
         <source>Are you sure you really want to leave this chat?</source>
         <translation>Вы действительно хотите покинуть этот чат?</translation>
     </message>
@@ -1542,7 +1568,7 @@
 <context>
     <name>ChatRoomListItem</name>
     <message numerus="yes">
-        <location filename="../src/ui/components/chat/ChatRoomListItem.qml" line="29"/>
+        <location filename="../src/ui/components/chat/ChatRoomListItem.qml" line="30"/>
         <source>%n unread message(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -1554,14 +1580,17 @@
 <context>
     <name>ChatRoomProxyModel</name>
     <message>
-        <location filename="../src/chat/ChatRoomProxyModel.cpp" line="60"/>
+        <location filename="../src/chat/ChatRoomProxyModel.cpp" line="187"/>
         <source>Favorites</source>
         <translation>Избранное</translation>
     </message>
     <message>
-        <location filename="../src/chat/ChatRoomProxyModel.cpp" line="62"/>
-        <location filename="../src/chat/ChatRoomProxyModel.cpp" line="71"/>
-        <location filename="../src/chat/ChatRoomProxyModel.cpp" line="77"/>
+        <location filename="../src/chat/ChatRoomProxyModel.cpp" line="189"/>
+        <source>Low priority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/chat/ChatRoomProxyModel.cpp" line="193"/>
         <source>Others</source>
         <translation>Прочие</translation>
     </message>
@@ -1699,32 +1728,37 @@
         <translation>Подключение...</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Chats.qml" line="297"/>
+        <location filename="../src/ui/components/pages/Chats.qml" line="299"/>
         <source>Show favorites on top</source>
         <translation>Показывать избранное сверху</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Chats.qml" line="313"/>
+        <location filename="../src/ui/components/pages/Chats.qml" line="315"/>
+        <source>Show low priority chats at bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/components/pages/Chats.qml" line="331"/>
         <source>Show unread chats on top</source>
         <translation>Показывать непрочитанные чаты сверху</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Chats.qml" line="349"/>
+        <location filename="../src/ui/components/pages/Chats.qml" line="367"/>
         <source>Search user...</source>
         <translation>Поиск пользователя...</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Chats.qml" line="354"/>
+        <location filename="../src/ui/components/pages/Chats.qml" line="372"/>
         <source>Search public room...</source>
         <translation>Поиск публичной комнаты...</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Chats.qml" line="359"/>
+        <location filename="../src/ui/components/pages/Chats.qml" line="377"/>
         <source>Create room...</source>
         <translation>Создать комнату...</translation>
     </message>
     <message>
-        <location filename="../src/ui/components/pages/Chats.qml" line="403"/>
+        <location filename="../src/ui/components/pages/Chats.qml" line="422"/>
         <source>Unread</source>
         <translation>Непрочитано</translation>
     </message>
@@ -2221,12 +2255,12 @@
 <context>
     <name>Credentials</name>
     <message>
-        <location filename="../src/platform/Credentials.cpp" line="116"/>
+        <location filename="../src/platform/Credentials.cpp" line="119"/>
         <source>Storing credentials for %1 failed: %2</source>
         <translation>Не удалось сохранить данные для входа для %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/platform/Credentials.cpp" line="198"/>
+        <location filename="../src/platform/Credentials.cpp" line="201"/>
         <source>reading credentials for %1 failed: %2</source>
         <translation>Не удалось прочитать данные для входа для %1: %2</translation>
     </message>
@@ -2280,7 +2314,7 @@
 <context>
     <name>DateEventFeederManager</name>
     <message>
-        <location filename="../src/calendar/DateEventFeederManager.cpp" line="117"/>
+        <location filename="../src/calendar/DateEventFeederManager.cpp" line="106"/>
         <source>Failed to persist calendar credentials: %1</source>
         <translation>Не удалось сохранить учетные данные календаря: %1</translation>
     </message>
@@ -3519,79 +3553,79 @@
 <context>
     <name>IpcDispatcher</name>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="484"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="486"/>
         <source>The file %1 exceeds the file size limit of %2 and cannot be sent.</source>
         <translation>Файл %1 превышает допустимый раздел %2 и не может быть отправлен.</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="981"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="983"/>
         <source>The IPC client of %1 repeatedly reported network errors.</source>
         <translation>IPC-клиент %1 неоднократно сообщал о сетевых ошибках.</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="996"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="998"/>
         <source>An IPC error ocurred (%1, %2 (code %3):
 %4</source>
         <translation>Произошла ошибка IPC (%1, %2 (код %3):
 %4</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="1001"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="1003"/>
         <source>An IPC error ocurred (%1, %2 (code %3)</source>
         <translation>Произошла ошибка IPC (%1, %2 (код %3)</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2332"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2346"/>
         <source>Someone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2340"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2354"/>
         <source>Image sent by %1</source>
         <translation>Изображение отправлено %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2342"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2356"/>
         <source>[%1] Image sent by %2</source>
         <translation>[%1] Изображение отправлено %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2348"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2362"/>
         <source>Audio file sent by %1</source>
         <translation>Аудиофайл отправлен %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2350"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2364"/>
         <source>[%1] Audio file sent by %2</source>
         <translation>[%1] Аудиофайл отправлен %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2357"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2371"/>
         <source>Video file sent by %1</source>
         <translation>Видео отправлено %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2359"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2373"/>
         <source>[%1] Video file sent by %2</source>
         <translation>[%1] Видео отправлено %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2366"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2380"/>
         <source>File sent by %1</source>
         <translation>Файл отправлен %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2368"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2382"/>
         <source>[%1] File sent by %2</source>
         <translation>[%1] Файл отправлен %2</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2375"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2389"/>
         <source>Message from %1</source>
         <translation>Сообщение от %1</translation>
     </message>
     <message>
-        <location filename="../src/chat/IpcDispatcher.cpp" line="2377"/>
+        <location filename="../src/chat/IpcDispatcher.cpp" line="2391"/>
         <source>[%1] Message from %2</source>
         <translation>[%1] Сообщение от %2</translation>
     </message>
@@ -3599,43 +3633,43 @@
 <context>
     <name>JitsiConnector</name>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="1530"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="1531"/>
         <source>Active conference</source>
         <translation>Активная конференция</translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="1535"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="1536"/>
         <source>Hang up</source>
         <translation>Завершить</translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="1003"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="1004"/>
         <source>%1 has joined the conference</source>
         <translation>%1 присоединился к конференции</translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="197"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="198"/>
         <source>[%1] Message from %2</source>
         <translation>[%1] Сообщение от %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="249"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="250"/>
         <source>Unnamed user</source>
         <translation>Безымянный пользователь</translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="726"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="727"/>
         <source>Unknown user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="797"/>
-        <location filename="../src/ui/JitsiConnector.cpp" line="1579"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="798"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="1580"/>
         <source>Failed to persist room password: %1</source>
         <translation>Не удалось сохранить пароль комнаты: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/JitsiConnector.cpp" line="1017"/>
+        <location filename="../src/ui/JitsiConnector.cpp" line="1018"/>
         <source>%1 has left the conference</source>
         <translation>%1 покинул конференцию</translation>
     </message>

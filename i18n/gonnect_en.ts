@@ -26,7 +26,7 @@
 <context>
     <name>ChatRoomListItem</name>
     <message numerus="yes">
-        <location filename="../src/ui/components/chat/ChatRoomListItem.qml" line="29"/>
+        <location filename="../src/ui/components/chat/ChatRoomListItem.qml" line="30"/>
         <source>%n unread message(s)</source>
         <translation>
             <numerusform>%n unread message</numerusform>

@@ -65,7 +65,7 @@ void AuthManager::init()
                                      "tokenUrl is not configured";
 
         ErrorBus::instance().error(
-                tr("Jitsi Meet login is not possible: the authorization is not configured."));
+                tr("Jitsi Meet login is not possible: the authorization is not configured"));
     }
 
     QObject::connect(m_authFlow, &QOAuth2AuthorizationCodeFlow::serverReportedErrorOccurred, this,
@@ -218,7 +218,7 @@ void AuthManager::startBrowserAuth()
     if (m_authFlow->authorizationUrl().isEmpty() || m_authFlow->tokenUrl().isEmpty()) {
         setIsWaitingForAuth(false);
         ErrorBus::instance().error(
-                tr("Jitsi Meet login is not possible: the authorization is not configured."));
+                tr("Jitsi Meet login is not possible: the authorization is not configured"));
         return;
     }
 
