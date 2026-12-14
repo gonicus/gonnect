@@ -1,0 +1,9 @@
+#include "ConfigSections.h"
+
+const QStringList &configSections()
+{
+    static const QStringList map = {@SECTIONS@
+    };
+
+    return map;
+}

@@ -1,9 +1,11 @@
 cmake_minimum_required(VERSION 3.26)
 project(GOnnect VERSION 2.6.0 LANGUAGES CXX)
+
 include(cmake/CCache.cmake)
 include(cmake/Workarounds.cmake)
 include(cmake/Versioning.cmake)
 include(cmake/Icons.cmake)
+include(cmake/SettingsValidator.cmake)
 useCompilerCache()
 
 set(APPLICATION_NAME       "${PROJECT_NAME}" )
