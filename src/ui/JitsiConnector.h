@@ -138,6 +138,8 @@ public:
     uint numberOfUsers() const override { return m_users.size(); }
     void kickUser(const QString &id) override;
     void kickUser(ConferenceUser *user) override;
+    void lowerHand(const QString &userId) override;
+    void lowerAllHands() override;
     void grantUserRole(const QString &userId, ConferenceUser::Role newRole) override;
     void grantUserRole(ConferenceUser *user, ConferenceUser::Role newRole) override;
     ConferenceUser *largeVideoUser() const override { return m_largeVideoUser; };
@@ -286,6 +288,8 @@ Q_SIGNALS:
     void executeSetNoiseSupressionCommand(bool value);
     void executeSetLargeVideoUser(QString id);
     void executeKickUserCommand(QString id);
+    void executeLowerHandCommand(QString id);
+    void executeLowerAllHandsCommand();
     void executeGrantModeratorCommand(QString id);
     void executeMuteAllCommand();
     void executeSetLobbyEnabledCommand(bool enabled);

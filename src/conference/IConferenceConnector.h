@@ -183,6 +183,13 @@ public:
     virtual uint numberOfUsers() const = 0;
     Q_INVOKABLE virtual void kickUser(const QString &userId) = 0;
     virtual void kickUser(ConferenceUser *user) = 0;
+
+    /// Lower hand of a user (if moderator)
+    Q_INVOKABLE virtual void lowerHand(const QString &userId) = 0;
+
+    /// Lower hand of alls users (if moderator)
+    Q_INVOKABLE virtual void lowerAllHands() = 0;
+
     Q_INVOKABLE virtual void grantUserRole(const QString &userId, ConferenceUser::Role newRole) = 0;
     virtual void grantUserRole(ConferenceUser *user, ConferenceUser::Role newRole) = 0;
     virtual ConferenceUser *largeVideoUser() const = 0;

@@ -35,6 +35,8 @@
 /// { type: "grantModerator", participantId: "<id>" }
 /// { type: "muteAll" }
 /// { type: "setHandRaised", isRaised: bool }
+/// { type: "lowerHand", participantId: "<id>" }
+/// { type: "lowerAllHands" }
 /// { type: "receiverConstraints", ...  } - sent by JitsiVideoBridge
 
 namespace JitsiSessionProtocol {
@@ -200,6 +202,8 @@ QString kickParticipantCommand(const QString &participantId);
 QString grantModeratorCommand(const QString &participantId);
 QString muteAllCommand();
 QString setHandRaisedCommand(bool isRaised);
+QString lowerHandCommand(const QString &participantId);
+QString lowerAllHandsCommand();
 QString sendMessageCommand(const QString &text);
 QString joinWithPasswordCommand(const QString &password);
 QString setRoomPasswordCommand(const QString &password);

@@ -357,6 +357,16 @@ QString JitsiSessionProtocol::setHandRaisedCommand(bool isRaised)
     return commandMessage("setHandRaised"_L1, { { "isRaised"_L1, isRaised } });
 }
 
+QString JitsiSessionProtocol::lowerHandCommand(const QString &participantId)
+{
+    return commandMessage("lowerHand"_L1, { { "participantId"_L1, participantId } });
+}
+
+QString JitsiSessionProtocol::lowerAllHandsCommand()
+{
+    return commandMessage("lowerAllHands"_L1);
+}
+
 QString JitsiSessionProtocol::sendMessageCommand(const QString &text)
 {
 

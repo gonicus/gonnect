@@ -17,8 +17,9 @@ QHash<int, QByteArray> UsersModel::roleNames() const
         { static_cast<int>(Roles::Role), "role" },
         { static_cast<int>(Roles::IsAudioMuted), "isAudioMuted" },
         { static_cast<int>(Roles::IsVideoMuted), "isVideoMuted" },
-        { static_cast<int>(Roles::IsHandRaised), "isHandRaised" },
         { static_cast<int>(Roles::IsDominantSpeaker), "isDominantSpeaker" },
+        { static_cast<int>(Roles::IsHandRaised), "isHandRaised" },
+        { static_cast<int>(Roles::HandRaisedDateTime), "handRaisedDateTime" },
     };
 }
 
@@ -44,10 +45,12 @@ QVariant UsersModel::data(const QModelIndex &index, int role) const
         return user->isAudioMuted();
     case Roles::IsVideoMuted:
         return user->isVideoMuted();
-    case Roles::IsHandRaised:
-        return user->isHandRaised();
     case Roles::IsDominantSpeaker:
         return user->isDominantSpeaker();
+    case Roles::IsHandRaised:
+        return user->isHandRaised();
+    case Roles::HandRaisedDateTime:
+        return user->handRaisedDateTime();
 
     default:
     case Roles::DisplayName:

@@ -107,6 +107,14 @@ JitsiSession::JitsiSession(JitsiConnector *connector, JitsiVideoBridge *bridge, 
         sendIfJoined(JitsiSessionProtocol::setHandRaisedCommand(!m_connector->isHandRaised()));
     });
 
+    connect(m_connector, &JitsiConnector::executeLowerHandCommand, this,
+            [this](const QString &participantId) {
+                sendIfJoined(JitsiSessionProtocol::lowerHandCommand(participantId));
+            });
+
+    connect(m_connector, &JitsiConnector::executeLowerAllHandsCommand, this,
+            [this]() { sendIfJoined(JitsiSessionProtocol::lowerAllHandsCommand()); });
+
     connect(m_connector, &JitsiConnector::executeSetNoiseSupressionCommand, this,
             [this](bool isEnabled) {
                 sendIfJoined(JitsiSessionProtocol::setNoiseSuppressionCommand(isEnabled));

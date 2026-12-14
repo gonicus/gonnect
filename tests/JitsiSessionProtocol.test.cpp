@@ -464,6 +464,17 @@ void JitsiSessionProtocolTest::createsHandCommand()
 
     QCOMPARE(object.value("type"_L1).toString(), u"setHandRaised"_s);
     QCOMPARE(object.value("isRaised"_L1).toBool(), true);
+
+    const QJsonObject lower =
+            QJsonDocument::fromJson(JitsiSessionProtocol::lowerHandCommand(u"abcd"_s).toUtf8())
+                    .object();
+
+    QCOMPARE(lower.value("type"_L1).toString(), u"lowerHand"_s);
+    QCOMPARE(lower.value("participantId"_L1).toString(), u"abcd"_s);
+    const QJsonObject lowerAll =
+            QJsonDocument::fromJson(JitsiSessionProtocol::lowerAllHandsCommand().toUtf8()).object();
+
+    QCOMPARE(lowerAll.value("type"_L1).toString(), u"lowerAllHands"_s);
 }
 
 void JitsiSessionProtocolTest::createsMessageCommand()

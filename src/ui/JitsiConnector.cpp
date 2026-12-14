@@ -1971,6 +1971,16 @@ void JitsiConnector::kickUser(ConferenceUser *user)
     kickUser(user->id());
 }
 
+void JitsiConnector::lowerHand(const QString &userId)
+{
+    Q_EMIT executeLowerHandCommand(userId);
+}
+
+void JitsiConnector::lowerAllHands()
+{
+    Q_EMIT executeLowerAllHandsCommand();
+}
+
 void JitsiConnector::grantUserRole(const QString &userId, ConferenceUser::Role newRole)
 {
     if (newRole != ConferenceUser::Role::Moderator) {

@@ -431,6 +431,7 @@ qt_add_qml_module(gonnect
         ui/components/controls/JoinRuleComboBox.qml
         ui/components/controls/Label.qml
         ui/components/controls/LabeledItem.qml
+        ui/components/controls/ListItemButton.qml
         ui/components/controls/MenuContactInfo.qml
         ui/components/controls/MicrophoneSelector.qml
         ui/components/controls/SearchField.qml
@@ -549,6 +550,7 @@ qt_add_qml_module(gonnect
         ui/components/MainTabBar.qml
         ui/components/OwnVideoTile.qml
         ui/components/PresenceStatusIndicator.qml
+        ui/components/RaisedHandsList.qml
         ui/components/RoundedVideoOutput.qml
         ui/components/RoomAvatar.qml
         ui/components/RTTDisplay.qml
@@ -1011,6 +1013,8 @@ qt_add_qml_module(gonnect
         ui/NumberStatsModel.cpp
         ui/NumberStatsProxyModel.h
         ui/NumberStatsProxyModel.cpp
+        ui/RaisedHandsProxyModel.h
+        ui/RaisedHandsProxyModel.cpp
         ui/RandomRoomNameGenerator.h
         ui/RandomRoomNameGenerator.cpp
         ui/UsersModel.h

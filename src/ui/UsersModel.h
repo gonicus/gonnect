@@ -20,8 +20,9 @@ public:
         Role,
         IsAudioMuted,
         IsVideoMuted,
-        IsHandRaised,
         IsDominantSpeaker,
+        IsHandRaised,
+        HandRaisedDateTime
     };
 
     explicit UsersModel(QObject *parent = nullptr);

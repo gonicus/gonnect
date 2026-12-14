@@ -53,7 +53,7 @@
         'removeTrack', 'replaceTrack', 'setReceiverConstraints', 'setSenderVideoConstraint',
         'sendTextMessage', 'muteParticipant', 'kickParticipant', 'grantOwner', 'lock', 'unlock',
         'joinLobby', 'enableLobby', 'disableLobby', 'lobbyApproveAccess', 'lobbyDenyAccess',
-        'getTranscriptionStatus', 'getMetadataHandler', 'dial'
+        'getTranscriptionStatus', 'getMetadataHandler', 'dial', 'sendEndpointMessage'
     ]
 
 
@@ -98,6 +98,8 @@
     control.on('grantModerator', message => conference?.grantOwner(message.participantId))
     control.on('muteAll', muteAll)
     control.on('setHandRaised', message => setHandRaised(message.isRaised))
+    control.on('lowerHand', message => lowerHand(message.participantId))
+    control.on('lowerAllHands', lowerAllHands)
     control.on('sendMessage', message => conference?.sendTextMessage(message.text))
     control.on('joinWithPassword', message => conference?.join(message.password))
     control.on('setRoomPassword', message => setRoomPassword(message.password))
@@ -609,6 +611,28 @@
         const timestamp = isRaised ? Date.now() : 0
         conference.setLocalParticipantProperty('raisedHand', timestamp)
         reportHandRaised(conference.myUserId(), timestamp)
+    }
+
+    // Lower hand of another participant
+    function lowerHand(participantId) {
+        if (!conference) {
+            return
+        }
+
+        if (participantId === conference.myUserId()) {
+            setHandRaised(false)
+        } else if (conference.isModerator()) {
+            conference.sendEndpointMessage(participantId, { name: 'lower-hand-message' })
+        }
+    }
+
+    function lowerAllHands() {
+        if (!conference?.isModerator()) {
+            return
+        }
+
+        conference.sendEndpointMessage('', { name: 'lower-hand-message' })
+        setHandRaised(false)
     }
 
     function reportHandRaised(participantId, timestamp) {
