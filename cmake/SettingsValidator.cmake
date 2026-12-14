@@ -1,26 +1,23 @@
-set(SAMPLE_CONFIG "${PROJECT_SOURCE_DIR}/docs/modules/ROOT/examples/sample.conf")
 set(OUTPUT_FILE "${PROJECT_BINARY_DIR}/src/ConfigSections.cpp")
 
-# CMake neu konfigurieren, wenn sich sample.conf ändert
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    "${SAMPLE_CONFIG}"
-)
+if(NOT EXISTS ${OUTPUT_FILE})
+    message(STATUS "Creating settings validator from documentation")    
+    set(SAMPLE_CONFIG "${PROJECT_SOURCE_DIR}/docs/modules/ROOT/examples/sample.conf")
+    set(sections "")
+    set(section "")
 
-message(STATUS "Creating settings validator from documentation")
-set(SAMPLE_CONFIG "${PROJECT_SOURCE_DIR}/docs/modules/ROOT/examples/sample.conf")
-set(sections "")
+    file(STRINGS "${SAMPLE_CONFIG}" input_lines)
 
-file(STRINGS "${SAMPLE_CONFIG}" input_lines)
+    foreach(line IN LISTS input_lines)
+        if(line MATCHES "^#\\[")
+            string(REGEX REPLACE "^.*\\[([^]]+)\\].*$" "\\1" section "${line}")
+        elseif(NOT "${section}" STREQUAL "" AND line MATCHES "^#[a-zA-Z0-9_-]+=")
+            string(REGEX REPLACE "^#([^=]+)=.*$" "\\1" key "${line}")
+            set(sections "${sections}\n        \"${section}/${key}\",")
+        endif()
+    endforeach()
 
-foreach(line IN LISTS input_lines)
-    if(line MATCHES "^#\\[")
-        string(REGEX REPLACE "^.*\\[([^]]+)\\].*$" "\\1" section "${line}")
-    elseif(line MATCHES "^#[a-zA-Z0-9_-]+=")
-        string(REGEX REPLACE "^#([^=]+)=.*$" "\\1" key "${line}")
-        set(sections "${sections}\n        \"${section}/${key}\",")
-    endif()
-endforeach()
+    set(SECTIONS "${sections}")
 
-set(SECTIONS "${sections}")
-
-configure_file(${PROJECT_SOURCE_DIR}/src/ConfigSections.cpp.in ${PROJECT_BINARY_DIR}/src/ConfigSections.cpp @ONLY)
+    configure_file(${PROJECT_SOURCE_DIR}/src/ConfigSections.cpp.in ${PROJECT_BINARY_DIR}/src/ConfigSections.cpp @ONLY)
+endif()
