@@ -1,6 +1,8 @@
 #pragma once
 #ifdef WIN32
 #  include <winsock2.h>
+#  include <windows.h>
+#  include <cfgmgr32.h>
 #endif
 
 #include <hidapi.h>
@@ -52,6 +54,17 @@ private:
 
     void refresh();
     void clearDevices();
+
+#ifdef WIN32
+    void registerWindowsHotplug();
+    void unregisterWindowsHotplug();
+    static DWORD CALLBACK windowsHotplugCallback(HCMNOTIFICATION notification, PVOID context,
+                                                 CM_NOTIFY_ACTION action,
+                                                 PCM_NOTIFY_EVENT_DATA eventData,
+                                                 DWORD eventDataSize);
+
+    HCMNOTIFICATION m_cmNotification = nullptr;
+#endif
 
     HeadsetDevice *parseReportDescriptor(const hid_device_info *deviceInfo);
     HeadsetDevice *parseReportDescriptor(const hid_device_info *deviceInfo,

@@ -63,7 +63,8 @@ else()
         libusb::libusb
         wintoast::wintoast
         QHotkey
-        runtimeobject)
+        runtimeobject
+        cfgmgr32)
 endif()
 
 set(APP_SOURCES main.cpp)
