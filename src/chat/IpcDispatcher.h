@@ -176,6 +176,7 @@ public:
                                    IChatRoom::JoinRule joinRule,
                                    const QString &avatarPath) override;
     virtual void requestToggleRoomFavorite(IChatRoom *chatRoom) override;
+    virtual void requestToggleRoomLowPriority(IChatRoom *chatRoom) override;
     virtual void joinRoomRequest(const QString &roomId) override;
     virtual void knockRoomRequest(const QString &roomId, const QString &message = "") override;
     virtual void requestRoomLeave(const QString &roomId) override;

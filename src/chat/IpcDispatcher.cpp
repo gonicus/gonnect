@@ -135,6 +135,8 @@ ChatUser::PresenceState IpcDispatcher::presenceStateConv(
         return ChatUser::PresenceState::Away;
     case PresenceStateGadget::PresenceState::Online:
         return ChatUser::PresenceState::Online;
+    case PresenceStateGadget::PresenceState::OnCall:
+        return ChatUser::PresenceState::OnCall;
     }
 
     qCCritical(lcIpcDispatcher) << "Unknown state:" << state;
@@ -1678,6 +1680,12 @@ void IpcDispatcher::processResponse(
             updateHasFavoriteRooms();
         }
 
+        // Low priority
+        if (changeEvent.hasLowPriority() && changeEvent.lowPriority() != room->isLowPriority()) {
+            room->setIsLowPriority(changeEvent.lowPriority());
+            updateHasFavoriteRooms();
+        }
+
         // Room permissions
         if (changeEvent.hasPermissions()) {
             room->setPermissions(roomPermissionsGrpcToGonnect(changeEvent.permissions()));
@@ -2081,6 +2089,7 @@ IpcChatRoom *IpcDispatcher::addChatRoom(const de::gonicus::gonnect::Room &room, 
     roomObj->setPermissions(roomPermissionsGrpcToGonnect(room.permissions()));
     roomObj->setIsDirect(room.isDirect());
     roomObj->setIsFavorite(room.isFavorite());
+    roomObj->setIsLowPriority(room.lowPriority());
     roomObj->setRoomSettings(roomSettingsProtoToIpc(room.roomSettings()));
     roomObj->setPinnedMessageIds(room.pinnedMessages());
 
@@ -2290,6 +2299,12 @@ void IpcDispatcher::makeNotificationNewMessage(ChatMessage *messageObj)
         return;
     }
 
+    // No notifications for low priority rooms
+    IChatRoom *chatRoom = q_check_ptr(messageObj->chatRoom());
+    if (!chatRoom || chatRoom->isLowPriority()) {
+        return;
+    }
+
     // Check if not active and in foreground anyway
     auto &selectionState = SelectionState::instance();
     if (selectionState.isMainWindowActive()
@@ -2304,7 +2319,6 @@ void IpcDispatcher::makeNotificationNewMessage(ChatMessage *messageObj)
     // Check global and room-specific notification settings
     using NotificationSetting = NotificationSetting::Setting;
     auto notificationSetting = m_notificationSetting;
-    IChatRoom *chatRoom = q_check_ptr(messageObj->chatRoom());
 
     // Override in room
     const auto roomNotificationSetting = chatRoom->roomSettings().notificationSetting;
@@ -2603,8 +2617,11 @@ void IpcDispatcher::forwardOwnPresenceState()
         break;
 
     case PresenceState::State::Away:
-    case PresenceState::State::Busy:
         statusReq.setState(PresenceStateGadget::PresenceState::Away);
+        break;
+
+    case PresenceState::State::Busy:
+        statusReq.setState(PresenceStateGadget::PresenceState::OnCall);
         break;
 
     case PresenceState::State::Available:
@@ -3067,9 +3084,36 @@ void IpcDispatcher::requestToggleRoomFavorite(IChatRoom *chatRoom)
 {
     GONNECT_ASSERT(chatRoom, "chatRoom pointer must not be nullptr")
 
+    const bool newValue = !chatRoom->isFavorite();
+
     RoomChangeRequest changeReq;
     changeReq.setRoomId(chatRoom->id());
-    changeReq.setIsFavorite(!chatRoom->isFavorite());
+    changeReq.setIsFavorite(newValue);
+
+    // isFavorite and lowPriority are mutually exclusive
+    if (newValue && chatRoom->isLowPriority()) {
+        changeReq.setLowPriority(false);
+    }
+
+    auto req = createRequest();
+    req->setRoomChangeRequest(changeReq);
+    sendRequest(req);
+}
+
+void IpcDispatcher::requestToggleRoomLowPriority(IChatRoom *chatRoom)
+{
+    GONNECT_ASSERT(chatRoom, "chatRoom pointer must not be nullptr")
+
+    const bool newValue = !chatRoom->isLowPriority();
+
+    RoomChangeRequest changeReq;
+    changeReq.setRoomId(chatRoom->id());
+    changeReq.setLowPriority(newValue);
+
+    // isFavorite and lowPriority are mutually exclusive
+    if (newValue && chatRoom->isFavorite()) {
+        changeReq.setIsFavorite(false);
+    }
 
     auto req = createRequest();
     req->setRoomChangeRequest(changeReq);
