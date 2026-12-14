@@ -9,7 +9,7 @@ if(NOT EXISTS ${OUTPUT_FILE})
     file(STRINGS "${SAMPLE_CONFIG}" input_lines)
 
     foreach(line IN LISTS input_lines)
-        if(line MATCHES "^#\\[")
+        if(line MATCHES "^#?\\[")
             string(REGEX REPLACE "^.*\\[([^]]+)\\].*$" "\\1" section "${line}")
         elseif(NOT "${section}" STREQUAL "" AND line MATCHES "^#[a-zA-Z0-9_-]+=")
             string(REGEX REPLACE "^#([^=]+)=.*$" "\\1" key "${line}")
