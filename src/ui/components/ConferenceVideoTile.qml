@@ -9,7 +9,7 @@ Rectangle {
     id: control
 
     required property ConferenceVideoSource source
-    required property bool isMuted
+    required property bool isVideoMuted
     required property string userId
     required property IConferenceConnector conferenceConnector
 
@@ -24,6 +24,7 @@ Rectangle {
         readonly property Contact contact: (internal.user && internal.user.isAuthenticated && internal.user.email)
                                            ? ContactHelper.lookupByEmail(internal.user.email)
                                            : null
+        readonly property bool isAudioMuted: internal.user?.isAudioMuted ?? false
 
         function updateUser() {
             internal.user = control.conferenceConnector.userById(control.userId)
@@ -44,18 +45,22 @@ Rectangle {
 
     Accessible.role: Accessible.Graphic
     Accessible.name: internal.displayName || qsTr("Unnamed user")
-    Accessible.description: internal.isHandRaised ? qsTr("Hand raised") : ""
+    Accessible.description: [
+        internal.isAutioMuted ? qsTr("Muted") : "",
+        internal.isHandRaised ? qsTr("Hand raised") : ""
+    ].filter(s => s !== "").join(", ")
 
     states: [
         State {
             name: "noVideo"
-            when: control.isMuted
+            when: control.isVideoMuted
 
             PropertyChanges {
                 avatarImage.size: Math.round(control.height / 3)
                 avatarImage.anchors.verticalCenterOffset: -(labelContainer.height + Theme.d) / 2
                 labelContainer.anchors.topMargin: Theme.d
                 labelBackground.visible: false
+                nameLabel.font.pixelSize: 18
             }
             AnchorChanges {
                 target: avatarImage
@@ -77,7 +82,7 @@ Rectangle {
     ConferenceVideoOutput {
         source: control.source
         videoSink: videoOutput.videoSink
-        displayedHeight: control.isMuted ? 0 : Math.round(videoOutput.height * Screen.devicePixelRatio)
+        displayedHeight: control.isVideoMuted ? 0 : Math.round(videoOutput.height * Screen.devicePixelRatio)
     }
 
     RoundedVideoOutput {
@@ -85,7 +90,7 @@ Rectangle {
         backgroundColor: control.color
         anchors.fill: parent
         radius: control.radius
-        visible: !control.isMuted
+        visible: !control.isVideoMuted
     }
 
     AvatarImage {
@@ -144,13 +149,39 @@ Rectangle {
                 rightPadding: Theme.d / 2
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(nameLabel.implicitWidth,
-                                control.isMuted
+                                control.isVideoMuted
                                 ? control.width - 2 * Theme.d
                                 : control.width - avatarImage.width - 3 * Theme.d)
 
                 Accessible.ignored: true
             }
         }
+    }
+
+    Rectangle {
+        id: mutedIndicator
+        visible: internal.isAudioMuted
+        width: Theme.d * 3
+        height: Theme.d * 3
+        radius: mutedIndicator.width / 2
+        color: Theme.backgroundColor
+        anchors {
+            top: control.top
+            right: control.right
+            margins: Theme.d
+        }
+
+        IconLabel {
+            anchors.centerIn: parent
+            icon {
+                source: Icons.microphoneSensitivityMuted
+                width: Theme.d * 1.5
+                height: Theme.d * 1.5
+                color: Theme.primaryTextColor
+            }
+        }
+
+        Accessible.ignored: true
     }
 
     Rectangle {

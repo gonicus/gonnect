@@ -10,7 +10,7 @@ QHash<int, QByteArray> ConferenceVideoModel::roleNames() const
         { static_cast<int>(Roles::Source), "source" },
         { static_cast<int>(Roles::UserId), "userId" },
         { static_cast<int>(Roles::Type), "type" },
-        { static_cast<int>(Roles::IsMuted), "isMuted" },
+        { static_cast<int>(Roles::IsVideoMuted), "isVideoMuted" },
     };
 }
 
@@ -35,7 +35,7 @@ QVariant ConferenceVideoModel::data(const QModelIndex &index, int role) const
         return source->userId();
     case Roles::Type:
         return QVariant::fromValue(source->type());
-    case Roles::IsMuted:
+    case Roles::IsVideoMuted:
         return source->isMuted();
     }
     return {};
@@ -52,7 +52,7 @@ ConferenceVideoSource *ConferenceVideoModel::addSource(const QString &id, const 
 
     connect(videoSource, &ConferenceVideoSource::isMutedChanged, this, [this, videoSource]() {
         const auto changed = index(static_cast<int>(m_sources.indexOf(videoSource)));
-        Q_EMIT dataChanged(changed, changed, { static_cast<int>(Roles::IsMuted) });
+        Q_EMIT dataChanged(changed, changed, { static_cast<int>(Roles::IsVideoMuted) });
     });
 
     connect(videoSource, &ConferenceVideoSource::requestedHeightChanged, this,

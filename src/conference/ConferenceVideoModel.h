@@ -13,7 +13,7 @@ class ConferenceVideoModel : public QAbstractListModel
     QML_UNCREATABLE("")
 
 public:
-    enum class Roles { Source = Qt::UserRole + 1, UserId, Type, IsMuted };
+    enum class Roles { Source = Qt::UserRole + 1, UserId, Type, IsVideoMuted };
 
     explicit ConferenceVideoModel(QObject *parent = nullptr);
 

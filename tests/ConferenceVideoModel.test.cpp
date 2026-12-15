@@ -80,7 +80,7 @@ void ConferenceVideoModelTest::reportsMuteChange()
 
     QCOMPARE(spy.count(), 1);
     QCOMPARE(spy.at(0).at(0).value<QModelIndex>().row(), 1);
-    QCOMPARE(roleData(model, 1, Roles::IsMuted).toBool(), true);
+    QCOMPARE(roleData(model, 1, Roles::IsVideoMuted).toBool(), true);
 }
 
 void ConferenceVideoModelTest::clearsAllSources()
