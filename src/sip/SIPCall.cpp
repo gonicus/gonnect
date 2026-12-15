@@ -864,8 +864,12 @@ bool SIPCall::hasCapability(const QString &capability) const
 
 bool SIPCall::triggerCapability(const QString &capability)
 {
-    if (m_account && m_account->isInstantMessagingAllowed()) {
-        if (capability.startsWith("jitsi")) {
+    const bool isJitsiCapability = capability.startsWith("jitsi");
+    const bool isNonNegotiatedUpgrade =
+            isJitsiCapability && m_imHandler->nonNegotiatedUpgradeEnabled();
+
+    if (m_account && (m_account->isInstantMessagingAllowed() || isNonNegotiatedUpgrade)) {
+        if (isJitsiCapability) {
             addCallState(ICallState::State::Migrating);
         }
         return m_imHandler->triggerCapability(capability, m_historyItem);

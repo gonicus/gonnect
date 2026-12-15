@@ -26,14 +26,13 @@ public:
     bool triggerCapability(const QString &capability,
                            QPointer<CallHistoryItem> callHistoryItem = QPointer<CallHistoryItem>());
 
-    bool hasCapability(const QString &capability) const
-    {
-        return m_capabilities.contains(capability) && m_ownCapabilities.contains(capability);
-    }
+    bool hasCapability(const QString &capability) const;
 
     void openMeeting(const QString &meetingId, const QString &displayName = "", bool hangup = false,
                      QPointer<CallHistoryItem> callHistoryItem = QPointer<CallHistoryItem>(),
                      QPointer<Contact> contact = QPointer<Contact>());
+
+    bool nonNegotiatedUpgradeEnabled() const;
 
 Q_SIGNALS:
     void capabilitiesChanged();
@@ -44,6 +43,8 @@ private:
                         QPointer<CallHistoryItem> callHistoryItem = QPointer<CallHistoryItem>(),
                         const QString &displayName = "",
                         QPointer<Contact> contact = QPointer<Contact>());
+
+    QString nonNegotiatedUpgradeRoomName() const;
 
     void migrationHangup();
 
