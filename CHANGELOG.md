@@ -1,3 +1,13 @@
+# [2.6.0-beta.2](https://github.com/gonicus/gonnect/compare/v2.6.0-beta.1...v2.6.0-beta.2) (2026-12-15)
+
+### Bug Fixes
+
+* **deps:** Update krb5-1.22.3.tar.gz to 1.22.4-final ([#904](https://github.com/gonicus/gonnect/issues/904)) ([#906](https://github.com/gonicus/gonnect/issues/906)) ([24c2aec](https://github.com/gonicus/gonnect/commit/24c2aecd60ca9618460609931229d847c29f3ba7))
+
+### Features
+
+* optional SIP to Jitsi Meet upgrade non-negotiated ([#905](https://github.com/gonicus/gonnect/issues/905)) ([#907](https://github.com/gonicus/gonnect/issues/907)) ([c38b59a](https://github.com/gonicus/gonnect/commit/c38b59a0db6a5e895312c5a308b9b5eca3280849))
+
 # [2.6.0-beta.1](https://github.com/gonicus/gonnect/compare/v2.5.1...v2.6.0-beta.1) (2026-12-15)
 
 ### Bug Fixes
