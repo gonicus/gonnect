@@ -117,7 +117,9 @@ Event parseUserJoined(EventFields &fields)
 {
     return UserJoined{ .participantId = fields.requiredString("participantId"_L1),
                        .displayName = fields.optionalString("displayName"_L1),
-                       .role = roleFromString(fields.optionalString("role"_L1)) };
+                       .role = roleFromString(fields.optionalString("role"_L1)),
+                       .isAuthenticated = fields.requiredBool("isAuthenticated"_L1),
+                       .email = fields.optionalString("email"_L1) };
 }
 
 Event parseUserLeft(EventFields &fields)

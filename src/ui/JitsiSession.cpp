@@ -230,7 +230,8 @@ void JitsiSession::handle(const JitsiSessionProtocol::RoleChanged &roleChanged)
 
 void JitsiSession::handle(const JitsiSessionProtocol::UserJoined &userJoined)
 {
-    m_connector->addUser(userJoined.participantId, userJoined.displayName);
+    m_connector->addUser(userJoined.participantId, userJoined.displayName, userJoined.email,
+                         userJoined.isAuthenticated);
     m_connector->setUserRole(userJoined.participantId, userJoined.role);
 }
 

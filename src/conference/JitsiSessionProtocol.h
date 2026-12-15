@@ -13,7 +13,12 @@
 /// JS -> GOnnect:
 /// { type: "joined", participantId: "<id>", role: "moderator|participant|none" }
 /// { type: "roleChanged", participantId: "<id>", role: "moderator|participant|none" }
-/// { type: "userJoined", participantId: "<id>", displayName: "<name>", role: "..." }
+/// { type: "userJoined",
+///   participantId: "<id>",
+///   displayName: "<name>",
+///   role: "...",
+///   isAuthenticated: bool,
+///   email: "<email address>" }
 /// { type: "userLeft", participantId: "<id>" }
 /// { type: "displayNameChanged", participantId: "<id>", displayName: "<name>" }
 /// { type: "participantMuted", participantId: "<id>", isAudioMuted: bool, isVideoMuted: bool }
@@ -108,6 +113,8 @@ struct UserJoined
     QString participantId;
     QString displayName;
     ConferenceUser::Role role = ConferenceUser::Role::None;
+    bool isAuthenticated = false;
+    QString email;
 };
 struct UserLeft
 {

@@ -162,7 +162,7 @@ void JitsiConnector::setJitsiId(QString id)
         m_jitsiId = id;
 
         if (!id.isEmpty()) {
-            addUser(id, jitsiDisplayName());
+            addUser(id, jitsiDisplayName(), {}, m_isOwnUserAuthenticated);
         }
 
         Q_EMIT ownIdChanged();
@@ -672,6 +672,8 @@ QString JitsiConnector::sessionHtmlInternal()
             ? QString::fromUtf8(authManager.jitsiTokenForRoom(m_roomName))
             : QString();
 
+    m_isOwnUserAuthenticated = !jwt.isEmpty();
+
     const QJsonObject config{
         { "endpoint", m_videoBridge->endpoint().toString() },
         { "token", m_videoBridge->token() },
@@ -1130,7 +1132,8 @@ void JitsiConnector::showVirtualBackgroundDialog()
     Q_EMIT executeToggleVirtualBackgroundDialogCommand();
 }
 
-void JitsiConnector::addUser(const QString &id, const QString &displayName)
+void JitsiConnector::addUser(const QString &id, const QString &displayName, const QString &email,
+                             bool isAuthenticated)
 {
     qCDebug(lcJitsiConnector).noquote().nospace()
             << "Adding user " << displayName << " (" << id << ")";
@@ -1148,7 +1151,8 @@ void JitsiConnector::addUser(const QString &id, const QString &displayName)
         Q_EMIT knockAnswered(id);
     }
 
-    auto user = new ConferenceUser(id, displayName, ConferenceUser::Role::User, this);
+    auto user = new ConferenceUser(id, displayName, ConferenceUser::Role::User, email,
+                                   isAuthenticated, this);
     m_users.insert(i, user);
     Q_EMIT userAdded(i, user);
     Q_EMIT numberOfUsersChanged();
@@ -1955,6 +1959,11 @@ void JitsiConnector::setSharingScreen(bool shareScreen)
 ConferenceUser::Role JitsiConnector::ownRole() const
 {
     return m_ownRole;
+}
+
+ConferenceUser *JitsiConnector::userById(const QString &userId) const
+{
+    return findUserById(userId);
 }
 
 void JitsiConnector::kickUser(const QString &id)

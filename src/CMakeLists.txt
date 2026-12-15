@@ -558,6 +558,7 @@ qt_add_qml_module(gonnect
         ui/components/SmallLevelMeter.qml
         ui/components/TogglerList.qml
         ui/components/UsersList.qml
+        ui/components/VerifiedIcon.qml
         ui/components/VerticalLevelMeter.qml
         ui/components/WindowHeader.qml
         # Dynamic UI

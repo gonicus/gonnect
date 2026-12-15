@@ -72,7 +72,8 @@ public:
 
     Q_INVOKABLE void onPasswordRequired();
 
-    Q_INVOKABLE void addUser(const QString &id, const QString &displayName);
+    Q_INVOKABLE void addUser(const QString &id, const QString &displayName,
+                             const QString &email = {}, bool isAuthenticated = false);
     Q_INVOKABLE void removeUser(const QString &id);
     Q_INVOKABLE void setUserRole(const QString &id, const QString &roleString);
     void setUserRole(const QString &id, ConferenceUser::Role role);
@@ -136,6 +137,7 @@ public:
     ConferenceUser::Role ownRole() const override;
     QList<ConferenceUser *> users() const override { return m_users; }
     uint numberOfUsers() const override { return m_users.size(); }
+    ConferenceUser *userById(const QString &userId) const override;
     void kickUser(const QString &id) override;
     void kickUser(ConferenceUser *user) override;
     void lowerHand(const QString &userId) override;
@@ -211,6 +213,7 @@ private:
     ConferenceUser *findUserById(const QString &userId) const;
 
     ConferenceUser::Role m_ownRole = ConferenceUser::Role::None;
+    bool m_isOwnUserAuthenticated = false;
     QString m_jitsiId;
     MuteSyncGuard m_muteSync;
     bool m_didExecuteAudioMuteToggle = false;

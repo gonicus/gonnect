@@ -20,6 +20,8 @@ QHash<int, QByteArray> UsersModel::roleNames() const
         { static_cast<int>(Roles::IsDominantSpeaker), "isDominantSpeaker" },
         { static_cast<int>(Roles::IsHandRaised), "isHandRaised" },
         { static_cast<int>(Roles::HandRaisedDateTime), "handRaisedDateTime" },
+        { static_cast<int>(Roles::Email), "email" },
+        { static_cast<int>(Roles::IsAuthenticated), "isAuthenticated" },
     };
 }
 
@@ -51,6 +53,10 @@ QVariant UsersModel::data(const QModelIndex &index, int role) const
         return user->isHandRaised();
     case Roles::HandRaisedDateTime:
         return user->handRaisedDateTime();
+    case Roles::Email:
+        return user->email();
+    case Roles::IsAuthenticated:
+        return user->isAuthenticated();
 
     default:
     case Roles::DisplayName:

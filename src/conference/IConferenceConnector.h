@@ -181,6 +181,8 @@ public:
 
     virtual QList<ConferenceUser *> users() const = 0;
     virtual uint numberOfUsers() const = 0;
+    Q_INVOKABLE virtual ConferenceUser *userById(const QString &userId) const = 0;
+
     Q_INVOKABLE virtual void kickUser(const QString &userId) = 0;
     virtual void kickUser(ConferenceUser *user) = 0;
 

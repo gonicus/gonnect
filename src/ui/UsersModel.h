@@ -22,7 +22,9 @@ public:
         IsVideoMuted,
         IsDominantSpeaker,
         IsHandRaised,
-        HandRaisedDateTime
+        HandRaisedDateTime,
+        Email,
+        IsAuthenticated
     };
 
     explicit UsersModel(QObject *parent = nullptr);

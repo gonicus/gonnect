@@ -61,7 +61,7 @@ void JitsiSessionProtocolTest::parsesRoleChanged()
 void JitsiSessionProtocolTest::parsesUserJoined()
 {
     const auto event = JitsiSessionProtocol::parseEvent(
-            uR"({"type":"userJoined","participantId":"abcd1234","displayName":"Alice","role":"participant"})"_s);
+            uR"({"type":"userJoined","participantId":"abcd1234","displayName":"Alice","role":"participant","isAuthenticated":true,"email":"alice@example.org"})"_s);
 
     QVERIFY2(event.has_value(), errorText(event).constData());
     const auto *userJoined = std::get_if<JitsiSessionProtocol::UserJoined>(&*event);
@@ -69,6 +69,8 @@ void JitsiSessionProtocolTest::parsesUserJoined()
     QCOMPARE(userJoined->participantId, u"abcd1234"_s);
     QCOMPARE(userJoined->displayName, u"Alice"_s);
     QCOMPARE(userJoined->role, Role::User);
+    QVERIFY(userJoined->isAuthenticated);
+    QCOMPARE(userJoined->email, u"alice@example.org"_s);
 }
 
 void JitsiSessionProtocolTest::parsesUserLeft()
@@ -342,6 +344,8 @@ void JitsiSessionProtocolTest::rejectsInvalidEvent_data()
     QTest::newRow("joined without id") << uR"({"type":"joined","role":"moderator"})"_s;
     QTest::newRow("role change without id") << uR"({"type":"roleChanged","role":"moderator"})"_s;
     QTest::newRow("user join without id") << uR"({"type":"userJoined","displayName":"Alice"})"_s;
+    QTest::newRow("user join without authentication state")
+            << uR"({"type":"userJoined","participantId":"abcd1234","displayName":"Alice"})"_s;
     QTest::newRow("user leave without id") << uR"({"type":"userLeft"})"_s;
     QTest::newRow("name change without id")
             << uR"({"type":"displayNameChanged","displayName":"Bob"})"_s;

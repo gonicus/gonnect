@@ -7,6 +7,7 @@ Item {
     id: control
 
     required property ConferenceVideoModel videoModel
+    required property IConferenceConnector conferenceConnector
     required property bool isOwnVideoActive
 
     readonly property int tileSpacing: Theme.d
@@ -50,6 +51,7 @@ Item {
             delegate: ConferenceVideoTile {
                 width: control.tileLayout.width
                 height: control.tileLayout.height
+                conferenceConnector: confConn
             }
         }
     }

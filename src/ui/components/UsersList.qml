@@ -35,14 +35,21 @@ Item {
             required property string id
             required property string displayName
             required property int role
+            required property string email
+            required property bool isAuthenticated
 
             readonly property bool isModerator: delg.role === ConferenceUser.Role.Moderator
             readonly property bool isMe: delg.id === control.conferenceConnector?.ownId ?? false
             readonly property bool canBecomeModerator: !delg.isMe && control.conferenceConnector?.ownRole === ConferenceUser.Role.Moderator
+            readonly property Contact contact: delg.isMe ? ViewHelper.currentUser
+                                                         : ((delg.isAuthenticated && delg.email)
+                                                            ? ContactHelper.lookupByEmail(delg.email)
+                                                            : null)
 
             Accessible.role: Accessible.ListItem
             Accessible.name: delg.displayName
-            Accessible.description: [delg.isModerator ? qsTr("moderator") : "",
+            Accessible.description: [delg.isAuthenticated ? qsTr("verified") : "",
+                                     delg.isModerator ? qsTr("moderator") : "",
                                      delg.isMe ? qsTr("it's you") : ""].filter((s) => s !== "").join(", ")
 
             Rectangle {
@@ -72,6 +79,7 @@ Item {
             AvatarImage {
                 id: avatarImage
                 initials: ViewHelper.initials(delg.displayName) || qsTr("?")
+                source: delg.contact?.avatarUrl ?? ""
                 size: 40
                 anchors {
                     left: parent.left
@@ -95,6 +103,18 @@ Item {
                 Accessible.ignored: true
             }
 
+            VerifiedIcon {
+                id: verfiedIcon
+                isVerified: delg.isAuthenticated
+                anchors {
+                    left: avatarImage.right
+                    leftMargin: 10
+                    verticalCenter: parent.verticalCenter
+                }
+
+                Accessible.ignored: true
+            }
+
             Label {
                 id: nameLabel
                 text: delg.displayName || qsTr("Unnamed user")
@@ -104,9 +124,9 @@ Item {
                 font.weight: Font.Medium
                 anchors {
                     verticalCenter: parent.verticalCenter
-                    left: avatarImage.right
+                    left: verfiedIcon.right
                     right: parent.right
-                    leftMargin: 10
+                    leftMargin: Theme.d / 2
                     rightMargin: 20
                 }
 

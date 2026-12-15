@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls.Material
+import QtQuick.Controls.impl
 import base
 
 Rectangle {
@@ -8,11 +10,69 @@ Rectangle {
 
     required property ConferenceVideoSource source
     required property bool isMuted
+    required property string userId
+    required property IConferenceConnector conferenceConnector
+
+    QtObject {
+        id: internal
+
+        property ConferenceUser user
+
+        readonly property string displayName: internal.user?.displayName ?? ""
+        readonly property bool isHandRaised: (internal.user?.isHandRaised ?? false)
+                                             && (control.source.type === ConferenceVideoSource.Type.Camera)
+        readonly property Contact contact: (internal.user && internal.user.isAuthenticated && internal.user.email)
+                                           ? ContactHelper.lookupByEmail(internal.user.email)
+                                           : null
+
+        function updateUser() {
+            internal.user = control.conferenceConnector.userById(control.userId)
+        }
+
+        Component.onCompleted: () => internal.updateUser()
+
+        readonly property Connections confConnConnections: Connections {
+            target: control.conferenceConnector
+            function onNumberOfUsersChanged() { internal.updateUser() }
+        }
+    }
 
     implicitHeight: Theme.d * 18
     implicitWidth: Math.round(control.implicitHeight * 16 / 9)
     radius: Theme.d
     color: Theme.backgroundSecondaryColor
+
+    Accessible.role: Accessible.Graphic
+    Accessible.name: internal.displayName || qsTr("Unnamed user")
+    Accessible.description: internal.isHandRaised ? qsTr("Hand raised") : ""
+
+    states: [
+        State {
+            name: "noVideo"
+            when: control.isMuted
+
+            PropertyChanges {
+                avatarImage.size: Math.round(control.height / 3)
+                avatarImage.anchors.verticalCenterOffset: -(labelContainer.height + Theme.d) / 2
+                labelContainer.anchors.topMargin: Theme.d
+                labelBackground.visible: false
+            }
+            AnchorChanges {
+                target: avatarImage
+                anchors.left: undefined
+                anchors.bottom: undefined
+                anchors.horizontalCenter: control.horizontalCenter
+                anchors.verticalCenter: control.verticalCenter
+            }
+            AnchorChanges {
+                target: labelContainer
+                anchors.left: undefined
+                anchors.verticalCenter: undefined
+                anchors.top: avatarImage.bottom
+                anchors.horizontalCenter: control.horizontalCenter
+            }
+        }
+    ]
 
     ConferenceVideoOutput {
         source: control.source
@@ -26,5 +86,96 @@ Rectangle {
         anchors.fill: parent
         radius: control.radius
         visible: !control.isMuted
+    }
+
+    AvatarImage {
+        id: avatarImage
+        //: Fallback initials for conference user; must not be > 2 chars
+        initials: ViewHelper.initials(internal.displayName) || qsTr("?")
+        source: internal.contact?.avatarUrl ?? ""
+        size: Theme.d * 3
+        anchors {
+            left: control.left
+            bottom: control.bottom
+            margins: Theme.d
+        }
+
+        Accessible.ignored: true
+    }
+
+    Item {
+        id: labelContainer
+        implicitHeight: Math.max(verifiedIcon.height, nameLabel.height) + 2 * labelContainer.padding
+        implicitWidth: labelRow.implicitWidth + 2 * labelContainer.padding
+        anchors {
+            verticalCenter: avatarImage.verticalCenter
+            left: avatarImage.right
+            leftMargin: Theme.d / 2
+        }
+
+        readonly property int padding: 4
+
+        Rectangle {
+            id: labelBackground
+            color: Theme.backgroundColor
+            opacity: 0.7
+            radius: Theme.d / 2
+            anchors.fill: parent
+        }
+
+        Row {
+            id: labelRow
+            anchors.centerIn: parent
+
+            VerifiedIcon {
+                id: verifiedIcon
+                isVerified: internal.user?.isAuthenticated ?? false
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Label {
+                id: nameLabel
+                text: internal.displayName || qsTr("Unnamed user")
+                elide: Label.ElideRight
+                font.weight: Font.Medium
+                topPadding: Theme.d / 4
+                bottomPadding: Theme.d / 4
+                leftPadding: Theme.d / 2
+                rightPadding: Theme.d / 2
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(nameLabel.implicitWidth,
+                                control.isMuted
+                                ? control.width - 2 * Theme.d
+                                : control.width - avatarImage.width - 3 * Theme.d)
+
+                Accessible.ignored: true
+            }
+        }
+    }
+
+    Rectangle {
+        id: handIndicator
+        visible: internal.isHandRaised
+        width: Theme.d * 3
+        height: Theme.d * 3
+        radius: handIndicator.width / 2
+        color: Theme.backgroundColor
+        anchors {
+            top: control.top
+            left: control.left
+            margins: Theme.d
+        }
+
+        IconLabel {
+            anchors.centerIn: parent
+            icon {
+                source: Icons.transformBrowse
+                width: Theme.d * 2
+                height: Theme.d * 2
+                color: Theme.primaryTextColor
+            }
+        }
+
+        Accessible.ignored: true
     }
 }

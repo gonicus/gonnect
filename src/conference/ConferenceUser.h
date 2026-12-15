@@ -15,6 +15,8 @@ class ConferenceUser : public QObject
     Q_PROPERTY(QString id READ id CONSTANT FINAL)
     Q_PROPERTY(QString displayName READ displayName NOTIFY displayNameChanged FINAL)
     Q_PROPERTY(ConferenceUser::Role role READ role NOTIFY roleChanged FINAL)
+    Q_PROPERTY(QString email READ email CONSTANT FINAL)
+    Q_PROPERTY(bool isAuthenticated READ isAuthenticated CONSTANT FINAL)
     Q_PROPERTY(bool isAudioMuted READ isAudioMuted NOTIFY isAudioMutedChanged FINAL)
     Q_PROPERTY(bool isVideoMuted READ isVideoMuted NOTIFY isVideoMutedChanged FINAL)
     Q_PROPERTY(QDateTime handRaisedDateTime READ handRaisedDateTime NOTIFY handRaisedDateTimeChanged
@@ -29,11 +31,17 @@ public:
     static QString userRoleToString(const Role role);
 
     explicit ConferenceUser(const QString &id, const QString &displayName, Role role,
+                            const QString &email = {}, bool isAuthenticated = false,
                             QObject *parent = nullptr);
 
     QString id() const { return m_id; }
     QString displayName() const { return m_displayName; }
     Role role() const { return m_role; }
+
+    /// Only set if user is authenticated
+    QString email() const { return m_email; }
+    bool isAuthenticated() const { return m_isAuthenticated; }
+
     bool isAudioMuted() const { return m_isAudioMuted; }
     bool isVideoMuted() const { return m_isVideoMuted; }
     QDateTime handRaisedDateTime() const { return m_handRaisedDateTime; }
@@ -59,6 +67,8 @@ private:
     QString m_id;
     QString m_displayName;
     Role m_role = Role::None;
+    QString m_email;
+    bool m_isAuthenticated = false;
 
     bool m_isAudioMuted = true;
     bool m_isVideoMuted = true;

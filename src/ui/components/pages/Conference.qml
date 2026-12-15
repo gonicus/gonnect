@@ -631,6 +631,7 @@ Item {
 
                     sourceComponent: ConferenceVideoView {
                         videoModel: confConn.videoModel
+                        conferenceConnector: confConn
                         isOwnVideoActive: confConn.isInConference
                                           && confConn.isVideoAvailable
                                           && !confConn.isVideoMuted

@@ -179,7 +179,17 @@
         applyReceiverConstraints()
 
         const events = JitsiMeetJS.events.conference
-        conference.on(events.CONFERENCE_JOINED, () => {
+
+        // Catch and show errors before they reach the library
+        const on = (event, handler) => conference.on(event, (...args) => {
+            try {
+                handler(...args)
+            } catch (error) {
+                console.error('GOnnect session event handler failed:', error?.stack ?? error)
+            }
+        })
+
+        on(events.CONFERENCE_JOINED, () => {
             control.send({
                 type: 'joined',
                 participantId: conference.myUserId(),
@@ -189,7 +199,7 @@
             reportTranscription()
         })
 
-        conference.on(events.USER_ROLE_CHANGED, (participantId, role) => {
+        on(events.USER_ROLE_CHANGED, (participantId, role) => {
             control.send({
                 type: 'roleChanged',
                 participantId,
@@ -197,21 +207,24 @@
             })
         })
 
-        conference.on(events.USER_JOINED, (participantId, participant) => {
+        on(events.USER_JOINED, (participantId, participant) => {
             if (participant.isHidden()) {
                 // Transcriber, recorder, etc.
                 return
             }
 
+            const identity = participant.getIdentity?.()
             control.send({
                 type: 'userJoined',
                 participantId,
-                displayName: participant.getDisplayName() ?? '',
-                role: participant.getRole()
+                displayName: displayNameOf(participant),
+                role: participant.getRole(),
+                isAuthenticated: Boolean(identity),
+                email: identity?.user?.email ?? ''
             })
         })
 
-        conference.on(events.USER_LEFT, participantId => {
+        on(events.USER_LEFT, participantId => {
             control.send({
                 type: 'userLeft',
                 participantId
@@ -219,15 +232,20 @@
             reportTracks()
         })
 
-        conference.on(events.DISPLAY_NAME_CHANGED, (participantId, displayName) => {
+        on(events.DISPLAY_NAME_CHANGED, (participantId, displayName) => {
+            const participant = conference.getParticipantById(participantId)
+            if (!participant || participant.isHidden()) {
+                return
+            }
+
             control.send({
                 type: 'displayNameChanged',
                 participantId,
-                displayName
+                displayName: displayNameOf(participant, displayName)
             })
         })
 
-        conference.on(events.PARTICIPANT_PROPERTY_CHANGED, (participant, name, oldValue, value) => {
+        on(events.PARTICIPANT_PROPERTY_CHANGED, (participant, name, oldValue, value) => {
             if (name === 'raisedHand') {
                 reportHandRaised(participant.getId(), handRaisedTimestamp(value))
             }
@@ -235,7 +253,7 @@
 
         // When moderator wants to lower hand of someone else, an endpoint message is sent to that
         // peer who then sends the hand raise update
-        conference.on(events.ENDPOINT_MESSAGE_RECEIVED, (participant, data) => {
+        on(events.ENDPOINT_MESSAGE_RECEIVED, (participant, data) => {
             if (data?.name === 'lower-hand-message'
                 && participant.isModerator()
                 && !config.raisedHands?.disableLowerHandByModerator) {
@@ -247,28 +265,30 @@
                 reportTranscriptionResult(data)
             }
         })
-        conference.on(events.NON_PARTICIPANT_MESSAGE_RECEIVED, (id, data) => {
+        on(events.NON_PARTICIPANT_MESSAGE_RECEIVED, (id, data) => {
             if (id === transcriberId) {
                 reportTranscriptionResult(data)
             }
         })
-        conference.on(events.TRANSCRIPTION_STATUS_CHANGED, reportTranscription)
-        conference.on(events.METADATA_UPDATED, reportTranscription)
+        on(events.TRANSCRIPTION_STATUS_CHANGED, reportTranscription)
+        on(events.METADATA_UPDATED, reportTranscription)
 
-        conference.on(events.DOMINANT_SPEAKER_CHANGED, participantId => {
+        on(events.DOMINANT_SPEAKER_CHANGED, participantId => {
             control.send({ type: 'dominantSpeaker', participantId })
         })
 
-        conference.on(events.MESSAGE_RECEIVED, (participantId, text, stamp, displayName) => {
+        on(events.MESSAGE_RECEIVED, (participantId, text, stamp, displayName) => {
             // Own messages are also received but already shown by GOnnect
             if (participantId === conference.myUserId()) {
                 return
             }
 
+            const sender = conference.getParticipantById(participantId)
+
             control.send({
                 type: 'messageReceived',
                 participantId: participantId || displayName,
-                displayName: conference.getParticipantById(participantId)?.getDisplayName() ?? displayName ?? '',
+                displayName: sender ? displayNameOf(sender, displayName) : displayName ?? '',
                 text,
                 timestamp: messageTimestamp(stamp),
                 isFromHistory: Boolean(stamp)
@@ -276,39 +296,39 @@
         })
 
         // TODO: support private messages
-        conference.on(events.PRIVATE_MESSAGE_RECEIVED, participantId => {
+        on(events.PRIVATE_MESSAGE_RECEIVED, participantId => {
             console.info('GOnnect session ignores private message from', participantId)
         })
 
-        conference.on(events.KICKED, () => fail('conference.kicked'))
+        on(events.KICKED, () => fail('conference.kicked'))
 
         // Connection means media connection to bridge (ICE)
-        conference.on(events.CONNECTION_INTERRUPTED, () => {
+        on(events.CONNECTION_INTERRUPTED, () => {
             control.send({ type: 'mediaConnectionChanged', isInterrupted: true })
         })
-        conference.on(events.CONNECTION_RESTORED, () => {
+        on(events.CONNECTION_RESTORED, () => {
             control.send({ type: 'mediaConnectionChanged', isInterrupted: false })
         })
 
         // Can be reported right after joining a locked room
-        conference.on(events.LOCK_STATE_CHANGED, isLocked => {
+        on(events.LOCK_STATE_CHANGED, isLocked => {
             control.send({ type: 'roomLockChanged', isLocked })
         })
 
         // Reported right after joining room with lobby
-        conference.on(events.MEMBERS_ONLY_CHANGED, isEnabled => {
+        on(events.MEMBERS_ONLY_CHANGED, isEnabled => {
             control.send({ type: 'lobbyChanged', isEnabled })
         })
 
         // Only moderators see lobby
-        conference.on(events.LOBBY_USER_JOINED, (participantId, displayName) => {
+        on(events.LOBBY_USER_JOINED, (participantId, displayName) => {
             control.send({ type: 'lobbyUserJoined', participantId, displayName: displayName ?? '' })
         })
-        conference.on(events.LOBBY_USER_LEFT, participantId => {
+        on(events.LOBBY_USER_LEFT, participantId => {
             control.send({ type: 'lobbyUserLeft', participantId })
         })
 
-        conference.on(events.CONFERENCE_FAILED, error => {
+        on(events.CONFERENCE_FAILED, error => {
             const errors = JitsiMeetJS.errors.conference
 
             // Ask again on wrong password
@@ -324,22 +344,22 @@
             }
             fail(error)
         })
-        conference.on(events.TRACK_ADDED, track => {
+        on(events.TRACK_ADDED, track => {
             playRemoteAudio(track)
             watchRemoteVideo(track)
             reportParticipantMuted(track)
             reportTracks()
         })
-        conference.on(events.TRACK_REMOVED, track => {
+        on(events.TRACK_REMOVED, track => {
             stopRemoteAudio(track)
             reportParticipantMuted(track)
             reportTracks()
         })
-        conference.on(events.TRACK_MUTE_CHANGED, track => {
+        on(events.TRACK_MUTE_CHANGED, track => {
             reportParticipantMuted(track)
             reportTracks()
         })
-        conference.on(events.PARTICIPANT_SOURCE_UPDATED, reportTracks)
+        on(events.PARTICIPANT_SOURCE_UPDATED, reportTracks)
 
         conference.setDisplayName(settings.displayName)
 
@@ -548,6 +568,10 @@
 
         const timestamp = parseInt(value, 10)
         return Number.isNaN(timestamp) ? 0 : timestamp
+    }
+
+    function displayNameOf(participant, fallback = participant.getDisplayName()) {
+        return participant.getIdentity()?.user?.name || fallback || ''
     }
 
     function messageTimestamp(stamp) {
