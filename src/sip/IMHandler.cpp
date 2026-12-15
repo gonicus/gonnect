@@ -3,6 +3,7 @@
 #include <QUrl>
 #include <QUuid>
 #include <QDesktopServices>
+#include <QCryptographicHash>
 #include <pjsua-lib/pjsua.h>
 #include <qurlquery.h>
 
@@ -132,9 +133,28 @@ void IMHandler::migrationHangup()
     }
 }
 
+bool IMHandler::nonNegotiatedUpgradeEnabled() const
+{
+    static bool isEnabled = false;
+    static bool initialized = false;
+
+    if (!initialized) {
+        initialized = true;
+        ReadOnlyConfdSettings settings;
+        isEnabled = settings.value("jitsi/forceNonNegotiatedUpgradeRooms", false).toBool();
+    }
+
+    return isEnabled;
+}
+
 bool IMHandler::requestMeeting(bool hangup, QPointer<CallHistoryItem> callHistoryItem,
                                const QString &displayName, QPointer<Contact> contact)
 {
+    if (nonNegotiatedUpgradeEnabled()) {
+        openMeeting(nonNegotiatedUpgradeRoomName(), displayName, true, callHistoryItem, contact);
+        return true;
+    }
+
     if (!m_capabilities.contains("jitsi")) {
         return false;
     }
@@ -162,6 +182,17 @@ bool IMHandler::requestMeeting(bool hangup, QPointer<CallHistoryItem> callHistor
     openMeeting(meetingId, displayName, hangup, callHistoryItem, contact);
 
     return true;
+}
+
+QString IMHandler::nonNegotiatedUpgradeRoomName() const
+{
+    QStringList numbers{ PhoneNumberUtil::canonicalNumber(m_call->account()->ownNumber()),
+                         PhoneNumberUtil::canonicalNumber(
+                                 m_call->remoteContactInfo().phoneNumber) };
+    numbers.sort();
+    const auto hash =
+            QCryptographicHash::hash(numbers.join('|').toUtf8(), QCryptographicHash::Sha256);
+    return QStringLiteral("gonnect-%1").arg(QString::fromLatin1(hash.toHex().left(16)));
 }
 
 bool IMHandler::sendCapabilities()
@@ -217,6 +248,14 @@ bool IMHandler::triggerCapability(const QString &capability,
     }
 
     return false;
+}
+
+bool IMHandler::hasCapability(const QString &capability) const
+{
+    if (capability == "jitsi" && nonNegotiatedUpgradeEnabled()) {
+        return true;
+    }
+    return m_capabilities.contains(capability) && m_ownCapabilities.contains(capability);
 }
 
 IMHandler::~IMHandler() { }
