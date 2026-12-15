@@ -33,6 +33,10 @@ USBDevices::USBDevices(QObject *parent) : QObject(parent)
     m_refreshDebouncer.setInterval(2s);
     connect(&m_refreshDebouncer, &QTimer::timeout, this, &USBDevices::refresh);
 
+#ifdef WIN32
+    registerWindowsHotplug();
+#endif
+
     m_refreshTicker.setInterval(250ms);
     m_refreshTicker.moveToThread(t);
     m_refreshTicker.connect(t, SIGNAL(started()), SLOT(start()));
@@ -65,7 +69,9 @@ USBDevices::USBDevices(QObject *parent) : QObject(parent)
 
         t->start();
     } else {
+#ifndef WIN32
         qCWarning(lcHeadsets) << "USB hotplug not supported - refresh not available";
+#endif
     }
 }
 
@@ -88,6 +94,10 @@ void USBDevices::initialize()
 void USBDevices::shutdown()
 {
     BusylightDeviceManager::instance().shutdown();
+
+#ifdef WIN32
+    unregisterWindowsHotplug();
+#endif
 
     if (!m_ctx) {
         return;
@@ -327,3 +337,58 @@ HeadsetDeviceProxy *USBDevices::getHeadsetDeviceProxy()
 
     return m_proxy;
 }
+
+#ifdef WIN32
+// GUID_DEVINTERFACE_HID from hidclass.h
+static const GUID s_guidDevinterfaceHid = {
+    0x4D1E55B2, 0xF16F, 0x11CF, { 0x88, 0xCB, 0x00, 0x11, 0x11, 0x00, 0x00, 0x30 }
+};
+
+void USBDevices::registerWindowsHotplug()
+{
+    CM_NOTIFY_FILTER filter = {};
+    filter.cbSize = sizeof(filter);
+    filter.FilterType = CM_NOTIFY_FILTER_TYPE_DEVICEINTERFACE;
+    filter.u.DeviceInterface.ClassGuid = s_guidDevinterfaceHid;
+
+    const CONFIGRET res = CM_Register_Notification(
+            &filter, this, &USBDevices::windowsHotplugCallback, &m_cmNotification);
+    if (res != CR_SUCCESS) {
+        m_cmNotification = nullptr;
+        qCWarning(lcHeadsets) << "USB hotplug not supported -" << res;
+    }
+}
+
+void USBDevices::unregisterWindowsHotplug()
+{
+    if (m_cmNotification) {
+        CM_Unregister_Notification(m_cmNotification);
+        m_cmNotification = nullptr;
+    }
+}
+
+DWORD CALLBACK USBDevices::windowsHotplugCallback(HCMNOTIFICATION, PVOID context,
+                                                  CM_NOTIFY_ACTION action,
+                                                  PCM_NOTIFY_EVENT_DATA eventData, DWORD)
+{
+    if (action != CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL
+        && action != CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL) {
+        return ERROR_SUCCESS;
+    }
+
+    auto self = static_cast<USBDevices *>(context);
+
+    if (eventData && lcHeadsets().isDebugEnabled()) {
+        const auto path = QString::fromWCharArray(eventData->u.DeviceInterface.SymbolicLink);
+        qCDebug(lcHeadsets) << "device" << path
+                            << (action == CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL ? "added"
+                                                                                  : "removed");
+    }
+
+    // Go on by switching to the original thread
+    QMetaObject::invokeMethod(
+            self, [self]() { self->m_refreshDebouncer.start(); }, Qt::QueuedConnection);
+
+    return ERROR_SUCCESS;
+}
+#endif

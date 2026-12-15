@@ -212,9 +212,12 @@ int main(int argc, char *argv[])
         qputenv("QTWEBENGINE_CHROMIUM_FLAGS", webenginePresetEnv);
     }
 
-    SentryController::instance().closeSentry();
     QString exePath;
     int exitCode = runApplication(argc, argv, exePath);
+
+    SentryController::instance().closeSentry();
+    qInstallMessageHandler(nullptr);
+
     if (exitCode == RESTART_CODE && !restartApplication(exePath)) {
         return -1;
     }

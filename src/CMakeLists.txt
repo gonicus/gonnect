@@ -71,7 +71,7 @@ else()
         ffmpeg::avcodec
         ffmpeg::avutil
         ffmpeg::swscale
-    )
+        cfgmgr32)
 endif()
 
 set(APP_SOURCES main.cpp)
