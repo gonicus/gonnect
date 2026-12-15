@@ -15,7 +15,7 @@
 #  include "CameraPortal.h"
 #endif
 
-#if defined(Q_OS_LINUX) || defined(Q_OS_FLATPAK)
+#if defined(Q_OS_LINUX)
 #  include "linux/PipeWireCameraSource.h"
 #endif
 
