@@ -333,8 +333,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/sqlcipher/sqlcipher.git
-        tag: v4.21.0
-        commit: 367f8d64f4252a7c1dd478a56ebe4b31c66b1867
+        tag: v4.22.0
+        commit: 9c847bda1c2a24f1fdec634399529253163766fc
         x-checker-data:
           type: git
           tag-pattern: ^v([0-9.]+)$
