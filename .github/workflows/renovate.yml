@@ -104,8 +104,8 @@ jobs:
 
     - name: Configure Git and record base SHA
       run: |
-        git config user.name "Flatpak External Data Checker [bot]"
-        git config user.email "41898282+github-actions[bot]@https://github.com"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         echo "BASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
     - uses: docker://ghcr.io/flathub-infra/flatpak-external-data-checker:latest
@@ -116,7 +116,7 @@ jobs:
         GITHUB_TOKEN: "dummy" # workaround to keep updater from creating a PR, we want the commits only
       with:
         entrypoint: /bin/bash
-        args: -c "git config --global --add safe.directory /github/workspace && git config --global user.name 'github-actions[bot]' && git config --global user.email '41898282+github-actions[bot]@https://github.com' && cd /github/workspace && /app/flatpak-external-data-checker --update resources/flatpak/de.gonicus.gonnect.yml; EXIT_CODE=$?; chown -R --reference=/github/workspace/.git/config /github/workspace; exit $EXIT_CODE"
+        args: -c "git config --global --add safe.directory /github/workspace && git config --global user.name 'github-actions[bot]' && git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com' && cd /github/workspace && /app/flatpak-external-data-checker --update resources/flatpak/de.gonicus.gonnect.yml; EXIT_CODE=$?; chown -R --reference=/github/workspace/.git/config /github/workspace; exit $EXIT_CODE"
 
     - name: Warn if checker reported errors
       if: steps.checker.outcome == 'failure'
