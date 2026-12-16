@@ -675,6 +675,11 @@ qt_add_qml_module(gonnect
         calendar/IDateEventFeeder.h
         calendar/IDateEventFeederFactory.h
 
+        ai/AiPlugin.h
+        ai/AiPlugin.cpp
+        ai/IAiPlugin.h
+        ai/ITranscriber.h
+
         chat/AllChatProvidersRoomProxyModel.h
         chat/AllChatProvidersRoomProxyModel.cpp
         chat/AllChatProvidersRoomSearchProxyModel.h
@@ -1108,6 +1113,7 @@ target_include_directories(gonnect
     contacts
     conference
     presence
+    ai
     ui
     ui/chat
     usb

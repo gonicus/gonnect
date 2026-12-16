@@ -5,6 +5,7 @@
 struct PluginInfo
 {
     QString binPath;
+    QString libPath;
     QString displayName;
     QString version;
     QString type;
