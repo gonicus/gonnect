@@ -102,11 +102,8 @@ jobs:
     - name: Cleanup Git LFS hooks for external data checker
       run: rm -f .git/hooks/post-checkout .git/hooks/post-commit .git/hooks/post-merge .git/hooks/pre-push
 
-    - name: Configure Git and record base SHA
-      run: |
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        echo "BASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+    - name: Record base SHA
+      run: echo "BASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
     - uses: docker://ghcr.io/flathub-infra/flatpak-external-data-checker:latest
       id: checker
@@ -130,6 +127,10 @@ jobs:
         COMMIT_PREFIX: "fix(deps):"
       run: |
         set -eo pipefail
+
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
         if [ "$DRY_RUN" = "true" ]; then
           echo "=== DRY-RUN MODE ACTIVE: Nothing will be pushed and no PRs will be created ==="
         fi
