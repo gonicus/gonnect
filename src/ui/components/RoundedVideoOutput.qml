@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Shapes
 import QtMultimedia
 import base
 
@@ -9,8 +10,38 @@ Item {
     id: control
 
     property real radius: 0
-    property color backgroundColor: Theme.backgroundcolor
+    property color surroundingColor: Theme.backgroundColor
     readonly property alias videoSink: videoOutput.videoSink
+
+    component Corner: Shape {
+        id: corner
+        width: control.radius
+        height: control.radius
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: control.surroundingColor
+            strokeColor: "transparent"
+            startX: 0
+            startY: 0
+
+            PathLine {
+                x: control.radius
+                y: 0
+            }
+            PathArc {
+                x: 0
+                y: control.radius
+                radiusX: control.radius
+                radiusY: control.radius
+                direction: PathArc.Counterclockwise
+            }
+            PathLine {
+                x: 0
+                y: 0
+            }
+        }
+    }
 
     VideoOutput {
         id: videoOutput
@@ -18,18 +49,34 @@ Item {
         fillMode: VideoOutput.PreserveAspectFit
     }
 
-    Rectangle {
-        id: cornerCover
-        color: 'transparent'
-        radius: control.radius * 2
-        antialiasing: true
+    Corner {
         anchors {
-            fill: parent
-            margins: -control.radius
+            left: parent.left
+            top: parent.top
         }
-        border {
-            width: control.radius
-            color: control.backgroundColor
+    }
+
+    Corner {
+        rotation: 90
+        anchors {
+            right: parent.right
+            top: parent.top
+        }
+    }
+
+    Corner {
+        rotation: 180
+        anchors {
+            right: parent.right
+            bottom: parent.bottom
+        }
+    }
+
+    Corner {
+        rotation: 270
+        anchors {
+            left: parent.left
+            bottom: parent.bottom
         }
     }
 }

@@ -28,6 +28,9 @@ public:
     void clear();
 
     ConferenceVideoSource *source(const QString &id) const;
+    /// First hit if found, nullptr if none found
+    ConferenceVideoSource *sourceOfUser(const QString &userId,
+                                        ConferenceVideoSource::Type type) const;
     QList<ConferenceVideoSource *> sources() const { return m_sources; }
 
 Q_SIGNALS:

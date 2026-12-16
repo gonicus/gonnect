@@ -478,6 +478,7 @@ qt_add_qml_module(gonnect
         ui/components/popups/CameraPreviewSelector.qml
         ui/components/popups/ChatUserSearch.qml
         ui/components/popups/ConferenceMoreMenu.qml
+        ui/components/popups/ConferenceViewMenu.qml
         ui/components/popups/CreateChatRoom.qml
         ui/components/popups/DesktopMediaSelection.qml
         ui/components/popups/DialInInfo.qml
@@ -548,7 +549,6 @@ qt_add_qml_module(gonnect
         ui/components/HistoryList.qml
         ui/components/IndicatorIcon.qml
         ui/components/MainTabBar.qml
-        ui/components/OwnVideoTile.qml
         ui/components/PresenceStatusIndicator.qml
         ui/components/RaisedHandsList.qml
         ui/components/RoundedVideoOutput.qml
@@ -789,6 +789,8 @@ qt_add_qml_module(gonnect
 
         conference/ConferenceLinkedRoomsProxyModel.h
         conference/ConferenceLinkedRoomsProxyModel.cpp
+        conference/ConferenceTileProxyModel.h
+        conference/ConferenceTileProxyModel.cpp
         conference/ConferenceUser.h
         conference/ConferenceUser.cpp
         conference/ConferenceVideoModel.h

@@ -42,6 +42,8 @@ Q_SIGNALS:
 private:
     void attach();
     void detach();
+    /// Fals if another output has taken over the source
+    bool isCurrentOutput() const;
 
     QPointer<ConferenceVideoSource> m_source;
     QPointer<QVideoSink> m_videoSink;

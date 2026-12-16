@@ -39,6 +39,15 @@ Item {
         property bool isVideoActiveOnJoin: true
     }
 
+    Settings {
+        id: viewSettings
+        location: ViewHelper.userConfigPath
+        category: "conference"
+
+        property int tileSortStrategy: ConferenceTileProxyModel.SortStrategy.Alphabetical
+        property int viewMode: ConferenceVideoView.ViewMode.Grid
+    }
+
     QtObject {
         id: internal
 
@@ -443,6 +452,9 @@ Item {
                     isVideoMuted: confConn.isVideoMuted
                     isSharingScreen: confConn.isSharingScreen
                     isTileView: confConn.isTileView
+                    isNativeVideoView: confConn.isNativeVideoEnabled
+                    viewMode: viewSettings.viewMode
+                    tileSortStrategy: viewSettings.tileSortStrategy
                     isHandRaised: confConn.isHandRaised
                     iConferenceConnector: confConn
                     anchors {
@@ -459,6 +471,8 @@ Item {
                         confConn.setSharingScreen(value)
                     }
                     onSetTileView: (value) => confConn.setTileView(value)
+                    onSetViewMode: mode => viewSettings.viewMode = mode
+                    onSetTileSortStrategy: strategy => viewSettings.tileSortStrategy = strategy
                     onSetRaiseHand: (value) => confConn.setHandRaised(value)
 
                     onShowVirtualBackgroundDialog: () => confConn.showVirtualBackgroundDialog()
@@ -630,11 +644,9 @@ Item {
                     }
 
                     sourceComponent: ConferenceVideoView {
-                        videoModel: confConn.videoModel
                         conferenceConnector: confConn
-                        isOwnVideoActive: confConn.isInConference
-                                          && confConn.isVideoAvailable
-                                          && !confConn.isVideoMuted
+                        viewMode: viewSettings.viewMode
+                        sortStrategy: viewSettings.tileSortStrategy
                     }
                 }
 

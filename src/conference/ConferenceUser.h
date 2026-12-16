@@ -48,6 +48,9 @@ public:
     bool isHandRaised() const { return m_handRaisedDateTime.isValid(); }
     bool isDominantSpeaker() const { return m_isDominantSpeaker; }
 
+    QDateTime joinedDateTime() const { return m_joinedDateTime; }
+    QDateTime latestActivityDateTime() const { return m_latestActivityDateTime; }
+
     void setRole(Role newRole);
     void setDisplayName(const QString &displayName);
     void setAudioMuted(bool isMuted);
@@ -75,4 +78,7 @@ private:
 
     QDateTime m_handRaisedDateTime;
     bool m_isDominantSpeaker = false;
+
+    QDateTime m_joinedDateTime;
+    QDateTime m_latestActivityDateTime;
 };

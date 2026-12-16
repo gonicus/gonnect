@@ -1,8 +1,11 @@
 #pragma once
 
+#include "ConferenceVideoSource.h"
+
 #include <QAbstractListModel>
 #include <QQmlEngine>
 
+class ConferenceUser;
 class IConferenceConnector;
 
 class UsersModel : public QAbstractListModel
@@ -24,7 +27,11 @@ public:
         IsHandRaised,
         HandRaisedDateTime,
         Email,
-        IsAuthenticated
+        IsAuthenticated,
+        CameraSource,
+        ScreenShareSource,
+        JoinedDateTime,
+        LatestActivityDateTime
     };
 
     explicit UsersModel(QObject *parent = nullptr);
@@ -37,6 +44,10 @@ private Q_SLOTS:
     void onConferenceConnectorChanged();
 
 private:
+    ConferenceVideoSource *videoSource(const ConferenceUser *user,
+                                       ConferenceVideoSource::Type type) const;
+    void notifyVideoSourcesChanged();
+
     IConferenceConnector *m_conferenceConnector = nullptr;
     QObject *m_jistiConnectorContext = nullptr;
 

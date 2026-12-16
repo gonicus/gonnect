@@ -32,7 +32,7 @@ void ConferenceVideoOutput::setDisplayedHeight(int height)
 {
     if (m_displayedHeight != height) {
         m_displayedHeight = height;
-        if (m_source) {
+        if (isCurrentOutput()) {
             m_source->setRequestedHeight(height);
         }
         Q_EMIT displayedHeightChanged();
@@ -49,8 +49,13 @@ void ConferenceVideoOutput::attach()
 
 void ConferenceVideoOutput::detach()
 {
-    if (m_source) {
+    if (isCurrentOutput()) {
         m_source->framePump()->setSink(nullptr);
         m_source->setRequestedHeight(0);
     }
+}
+
+bool ConferenceVideoOutput::isCurrentOutput() const
+{
+    return m_source && m_source->framePump()->sink() == m_videoSink;
 }

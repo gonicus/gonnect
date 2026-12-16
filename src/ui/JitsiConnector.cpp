@@ -1831,7 +1831,6 @@ void JitsiConnector::resetConferenceState()
     setIsInConference(false);
 
     // Reset per-conference toggle state so it doesn't leak into the next conference
-    setIsInConference(false);
     setIsSharingScreenInternal(false);
     setVideoMutedInternal(false);
     setIsLobbyEnabledInternal(false);

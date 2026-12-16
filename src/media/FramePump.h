@@ -4,8 +4,7 @@
 #include <QMutex>
 #include <QPointer>
 #include <QVideoFrame>
-
-class QVideoSink;
+#include <QVideoSink>
 
 // Make sure only the latest frame is kept.
 class FramePump : public QObject
@@ -16,6 +15,7 @@ public:
     explicit FramePump(QObject *parent = nullptr);
 
     void setSink(QVideoSink *sink);
+    QVideoSink *sink() const { return m_sink; }
 
     /// Callable from any thread
     void push(QVideoFrame frame);

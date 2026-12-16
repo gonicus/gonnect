@@ -9,18 +9,29 @@ Rectangle {
     id: control
 
     required property ConferenceVideoSource source
-    required property bool isVideoMuted
     required property string userId
     required property IConferenceConnector conferenceConnector
+
+    // Color of the area the tile is placed on
+    property color surroundingColor: Theme.backgroundColor
+
+    readonly property bool isVideoMuted: internal.isOwn
+                                         ? (!internal.isOwnVideoActive || internal.hasCameraError)
+                                         : (control.source?.isMuted ?? true)
 
     QtObject {
         id: internal
 
         property ConferenceUser user
 
+        readonly property bool isOwn: control.userId === control.conferenceConnector.ownId
+        readonly property bool isOwnVideoActive: internal.isOwn
+                                                 && control.conferenceConnector.isInConference
+                                                 && control.conferenceConnector.isVideoAvailable
+                                                 && !control.conferenceConnector.isVideoMuted
+        readonly property bool hasCameraError: internal.isOwnVideoActive && VideoManager.cameraError !== ""
         readonly property string displayName: internal.user?.displayName ?? ""
-        readonly property bool isHandRaised: (internal.user?.isHandRaised ?? false)
-                                             && (control.source.type === ConferenceVideoSource.Type.Camera)
+        readonly property bool isHandRaised: internal.user?.isHandRaised ?? false
         readonly property Contact contact: (internal.user && internal.user.isAuthenticated && internal.user.email)
                                            ? ContactHelper.lookupByEmail(internal.user.email)
                                            : null
@@ -46,7 +57,7 @@ Rectangle {
     Accessible.role: Accessible.Graphic
     Accessible.name: internal.displayName || qsTr("Unnamed user")
     Accessible.description: [
-        internal.isAutioMuted ? qsTr("Muted") : "",
+        internal.isAudioMuted ? qsTr("Muted") : "",
         internal.isHandRaised ? qsTr("Hand raised") : ""
     ].filter(s => s !== "").join(", ")
 
@@ -85,12 +96,21 @@ Rectangle {
         displayedHeight: control.isVideoMuted ? 0 : Math.round(videoOutput.height * Screen.devicePixelRatio)
     }
 
+    CameraPreview {
+        videoSink: videoOutput.videoSink
+        isActive: internal.isOwnVideoActive
+    }
+
     RoundedVideoOutput {
         id: videoOutput
-        backgroundColor: control.color
+        surroundingColor: control.surroundingColor
         anchors.fill: parent
         radius: control.radius
         visible: !control.isVideoMuted
+        transform: Scale {
+            origin.x: videoOutput.width / 2
+            xScale: internal.isOwn ? -1 : 1
+        }
     }
 
     AvatarImage {
@@ -106,6 +126,16 @@ Rectangle {
         }
 
         Accessible.ignored: true
+    }
+
+    CameraErrorLabel {
+        visible: internal.hasCameraError
+        anchors {
+            top: handIndicator.bottom
+            left: control.left
+            right: control.right
+            margins: Theme.d
+        }
     }
 
     Item {

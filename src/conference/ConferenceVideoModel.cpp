@@ -101,6 +101,16 @@ ConferenceVideoSource *ConferenceVideoModel::source(const QString &id) const
     return row < 0 ? nullptr : m_sources.at(row);
 }
 
+ConferenceVideoSource *ConferenceVideoModel::sourceOfUser(const QString &userId,
+                                                          ConferenceVideoSource::Type type) const
+{
+    const auto it =
+            std::ranges::find_if(m_sources, [userId, type](const ConferenceVideoSource *source) {
+                return source->userId() == userId && source->type() == type;
+            });
+    return it == m_sources.cend() ? nullptr : *it;
+}
+
 qsizetype ConferenceVideoModel::indexOf(const QString &id) const
 {
     const auto it = std::ranges::find_if(

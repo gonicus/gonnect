@@ -14,6 +14,9 @@ Item {
     property bool isVideoMuted: false
     property bool isSharingScreen: false
     property bool isTileView: false
+    property bool isNativeVideoView: false
+    property int viewMode: ConferenceVideoView.ViewMode.Grid
+    property int tileSortStrategy: ConferenceTileProxyModel.SortStrategy.Alphabetical
     property bool isHandRaised: false
     property int phase: ConferencePhase.Idle
     property IConferenceConnector iConferenceConnector
@@ -28,7 +31,9 @@ Item {
     signal setAudioMuted(value : bool)
     signal setVideoMuted(value : bool)
     signal setScreenShare(value : bool, screen: bool)
+    signal setViewMode(mode : int)
     signal setTileView(value : bool)
+    signal setTileSortStrategy(strategy : int)
     signal setRaiseHand(value : bool)
     signal showVirtualBackgroundDialog
     signal openSetPasswordDialog
@@ -227,11 +232,40 @@ Item {
 
             BarButton {
                 id: tileViewButton
-                visible: control.iConferenceConnector.hasCapability(IConferenceConnector.Capability.TileView)
+                visible: control.isNativeVideoView
+                         || control.iConferenceConnector.hasCapability(IConferenceConnector.Capability.TileView)
                 enabled: !control.isOnHold
                 text: qsTr("View")
-                iconPath: control.isTileView ? Icons.viewLeftNew : Icons.viewGrid
-                onClicked: () => control.setTileView(!control.isTileView)
+                iconPath: {
+                    if (control.isNativeVideoView) {
+                        return control.viewMode === ConferenceVideoView.ViewMode.Stage
+                                ? Icons.viewLeftNew
+                                : Icons.viewGrid
+                    }
+
+                    return control.isTileView ? Icons.viewLeftNew : Icons.viewGrid
+                }
+                showDropdownButton: control.isNativeVideoView
+
+                onDropDownClicked: () => viewMenu.open()
+                onClicked: () => {
+                               if (control.isNativeVideoView) {
+                                   viewMenu.open()
+                               } else {
+                                   control.setTileView(!control.isTileView)
+                               }
+                           }
+
+                ConferenceViewMenu {
+                    id: viewMenu
+                    x: tileViewButton.width / 2 - viewMenu.width / 2
+                    y: tileViewButton.height
+                    viewMode: control.viewMode
+                    sortStrategy: control.tileSortStrategy
+
+                    onViewModeSelected: mode => control.setViewMode(mode)
+                    onSortStrategySelected: strategy => control.setTileSortStrategy(strategy)
+                }
             }
 
             ButtonBarSeparator {}

@@ -62,6 +62,9 @@ void ConferenceUser::setDominantSpeaker(bool isDominantSpeaker)
 {
     if (m_isDominantSpeaker != isDominantSpeaker) {
         m_isDominantSpeaker = isDominantSpeaker;
+        if (isDominantSpeaker) {
+            m_latestActivityDateTime = QDateTime::currentDateTime();
+        }
         Q_EMIT isDominantSpeakerChanged();
     }
 }
