@@ -15,7 +15,7 @@
 #  include "CameraPortal.h"
 #endif
 
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX)
 #  include "linux/PipeWireCameraSource.h"
 #endif
 
@@ -66,12 +66,7 @@ VideoManager::VideoManager(QObject *parent) : QObject{ parent }
 
     setCameraSource(std::make_unique<QtCameraSource>());
 
-#ifdef Q_OS_FLATPAK
-    connect(&m_pipewireCameras, &PipeWireCameraDevices::devicesChanged, this,
-            [this]() { m_debounceUpdateTimer.start(); });
-
     removeLegacyProfiles();
-#endif
 
     connect(this, &VideoManager::selectedDeviceIdChanged, this, [this]() {
         const auto key = QString("video%1/camera").arg(m_currentProfile);
@@ -327,7 +322,6 @@ void VideoManager::removeConsumer(FramePump *consumer)
     }
 }
 
-#ifdef Q_OS_FLATPAK
 void VideoManager::removeLegacyProfiles()
 {
     static const QRegularExpression isVideoProfile = QRegularExpression("^video([0-9]+)$");
@@ -363,7 +357,6 @@ void VideoManager::removeLegacyProfiles()
         m_settings->remove(group);
     }
 }
-#endif
 
 void VideoManager::updateDevices()
 {
