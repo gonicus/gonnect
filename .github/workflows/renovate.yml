@@ -130,6 +130,7 @@ jobs:
 
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        gh auth setup-git
 
         if [ "$DRY_RUN" = "true" ]; then
           echo "=== DRY-RUN MODE ACTIVE: Nothing will be pushed and no PRs will be created ==="
