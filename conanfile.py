@@ -83,7 +83,7 @@ class GOnnectRecipe(ConanFile):
         self.requires("qtkeychain/0.18.0")
         self.requires("qcoro6/0.13.0")
         self.requires("libusb/1.0.30")
-        self.requires("sqlcipher/4.21.0")
+        self.requires("sqlcipher/4.22.0")
         self.requires("sentry-native/0.16.8")
 
     def build_requirements(self):
