@@ -1,5 +1,10 @@
 # pragma once
 
+#include <QList>
+#include <QMap>
+#include <QObject>
+#include <QString>
+#include <QVariantMap>
 #include <nlohmann/json-schema.hpp>
 
 struct ValidationError

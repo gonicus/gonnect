@@ -120,6 +120,7 @@ target_include_directories(GOnnectVersion PUBLIC
 
 if(BUILD_TOOLS)
     add_subdirectory(emoji)
+    add_subdirectory(validate-config)
 endif()
 
 configure_file(

@@ -2,6 +2,7 @@
 #include <QFile>
 #include <QUrl>
 #include <QLoggingCategory>
+#include <QRegularExpression>
 #include <nlohmann/json-schema.hpp>
 
 using nlohmann::json;

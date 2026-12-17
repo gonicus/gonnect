@@ -4,6 +4,8 @@
 #include <QLoggingCategory>
 #include <QCryptographicHash>
 #include <QMutex>
+#include <algorithm>
+#include <iterator>
 
 #ifdef Q_OS_WINDOWS
 static constexpr const char *NULL_DEVICE_NAME = "nul";
@@ -92,16 +94,21 @@ QString replacePlaceholders(const QString &settingsStringValue, const QVariantMa
     return str;
 }
 
-QStringList scanConfd()
+QStringList defaultConfdDirs()
 {
-    static const QRegularExpression configFileName(R"(\d+-[a-zA-Z0-9_-]+\.conf$)");
-
     QStringList dirs;
     if (qEnvironmentVariable("container") == "flatpak") {
         dirs += QStringLiteral("/app/etc/gonnect");
     }
 
     dirs += QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + "/gonnect";
+
+    return dirs;
+}
+
+QStringList scanConfd(const QStringList &dirs)
+{
+    static const QRegularExpression configFileName(R"(\d+-[a-zA-Z0-9_-]+\.conf$)");
 
     QStringList entries;
 
@@ -120,7 +127,7 @@ QStringList scanConfd()
     return entries;
 }
 
-QVariantMap buildEntries(const QStringList &files)
+QVariantMap mergeFiles(const QStringList &files, QMap<QString, QString> &sourceMap)
 {
 #ifdef Q_OS_LINUX
     const auto groupList = getUserGroups();
@@ -129,7 +136,6 @@ QVariantMap buildEntries(const QStringList &files)
 #endif
 
     QVariantMap resolved;
-    QMap<QString, QString> sourceMap;
 
     auto insert = [&resolved, &sourceMap](const QString key, const QVariant value, const QString file) mutable {
         sourceMap.insert(key, file);
@@ -173,6 +179,14 @@ QVariantMap buildEntries(const QStringList &files)
         }
     }
 
+    return resolved;
+}
+
+QVariantMap buildEntries(const QStringList &files)
+{
+    QMap<QString, QString> sourceMap;
+    const QVariantMap resolved = mergeFiles(files, sourceMap);
+
     if (!ConfigValidator::instance().validateConfig(resolved, sourceMap).isEmpty()) {
         // TODO: do not commit this fatal error, initially we just need to log the error and continue with the default settings
         qCFatal(lcReadOnlySettings) << "Invalid configuration detected, aborting.";
@@ -200,7 +214,7 @@ QVariantMap mergedEntries()
     const QMutexLocker locker(&cache->mutex);
 
     if (!cache->valid) {
-        const auto files = scanConfd();
+        const auto files = scanConfd(defaultConfdDirs());
         cache->entries = buildEntries(files);
         cache->valid = true;
     }
@@ -233,6 +247,19 @@ void ReadOnlyConfdSettings::invalidateCache()
         cache->valid = false;
         cache->entries.clear();
     }
+}
+
+QStringList ReadOnlyConfdSettings::configFiles(const QStringList &dirs)
+{
+    return scanConfd(dirs);
+}
+
+QList<ValidationError> ReadOnlyConfdSettings::validateFiles(const QStringList &files)
+{
+    QMap<QString, QString> sourceMap;
+    const QVariantMap resolved = mergeFiles(files, sourceMap);
+
+    return ConfigValidator::instance().validateConfig(resolved, sourceMap);
 }
 
 QString ReadOnlyConfdSettings::hashForSettingsGroup(const QString &group)
