@@ -152,7 +152,7 @@ void JitsiVideoBridgeTest::sendsReceiverConstraints()
     control.sendTextMessage(TracksMessage);
     QTRY_COMPARE(m_model->rowCount(), 1);
 
-    m_model->source(SourceName)->setRequestedHeight(500);
+    m_model->source(SourceName)->setRequestedHeight(this, 500);
 
     // Constraints of the tile before may arrive first
     const auto lastMaxHeight = [&messages]() {

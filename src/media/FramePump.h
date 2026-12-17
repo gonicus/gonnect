@@ -6,7 +6,7 @@
 #include <QVideoFrame>
 #include <QVideoSink>
 
-// Make sure only the latest frame is kept.
+// Make sure only the latest frame is kept. Sinks from GUI thread only.
 class FramePump : public QObject
 {
     Q_OBJECT
@@ -14,8 +14,10 @@ class FramePump : public QObject
 public:
     explicit FramePump(QObject *parent = nullptr);
 
+    /// Replaces all sinks
     void setSink(QVideoSink *sink);
-    QVideoSink *sink() const { return m_sink; }
+    void addSink(QVideoSink *sink);
+    void removeSink(QVideoSink *sink);
 
     /// Callable from any thread
     void push(QVideoFrame frame);
@@ -29,7 +31,7 @@ public:
 private:
     void deliver();
 
-    QPointer<QVideoSink> m_sink;
+    QList<QPointer<QVideoSink>> m_sinks;
     mutable QMutex m_mutex;
     QVideoFrame m_pending;
     bool m_deliveryScheduled = false;

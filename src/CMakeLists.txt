@@ -789,6 +789,8 @@ qt_add_qml_module(gonnect
 
         conference/ConferenceLinkedRoomsProxyModel.h
         conference/ConferenceLinkedRoomsProxyModel.cpp
+        conference/ConferenceStage.h
+        conference/ConferenceStage.cpp
         conference/ConferenceTileProxyModel.h
         conference/ConferenceTileProxyModel.cpp
         conference/ConferenceUser.h

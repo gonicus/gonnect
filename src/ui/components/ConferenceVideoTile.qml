@@ -54,6 +54,8 @@ Rectangle {
     radius: Theme.d
     color: Theme.backgroundSecondaryColor
 
+    onUserIdChanged: () => internal.updateUser()
+
     Accessible.role: Accessible.Graphic
     Accessible.name: internal.displayName || qsTr("Unnamed user")
     Accessible.description: [

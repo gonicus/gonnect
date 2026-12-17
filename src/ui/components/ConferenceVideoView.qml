@@ -36,9 +36,14 @@ Item {
         }
     }
 
+    ConferenceStage {
+        id: conferenceStage
+        conferenceConnector: control.conferenceConnector
+    }
+
     Loader {
         anchors.fill: parent
-        sourceComponent: control.viewMode === ConferenceVideoView.ViewMode.Stage
+        sourceComponent: (control.viewMode === ConferenceVideoView.ViewMode.Stage || conferenceStage.isScreenShare)
                          ? stageComponent
                          : gridComponent
     }
@@ -92,7 +97,7 @@ Item {
         id: stageComponent
 
         SplitView {
-            id: stage
+            id: stageSplit
             orientation: Qt.Horizontal
 
             handle: Item {
@@ -108,7 +113,39 @@ Item {
             }
 
             Item {
+                id: stageArea
                 SplitView.fillWidth: true
+
+                ConferenceVideoTile {
+                    visible: !conferenceStage.isOwnScreenShare && conferenceStage.user !== null
+                    anchors.fill: parent
+                    userId: conferenceStage.user?.id ?? ""
+                    source: conferenceStage.source
+                    conferenceConnector: control.conferenceConnector
+                }
+
+                Rectangle {
+                    visible: conferenceStage.isOwnScreenShare
+                    anchors.fill: parent
+                    radius: Theme.d
+                    color: Theme.backgroundSecondaryColor
+
+                    Column {
+                        spacing: Theme.d * 2
+                        anchors.centerIn: parent
+
+                        Label {
+                            text: qsTr("You are sharing your screen")
+                            anchors.horizontalCenter: parent.horizontalCenter
+                        }
+
+                        Button {
+                            text: qsTr("Stop sharing")
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            onClicked: () => control.conferenceConnector.setSharingScreen(false)
+                        }
+                    }
+                }
             }
 
             ListView {
@@ -119,7 +156,7 @@ Item {
 
                 SplitView.preferredWidth: Theme.d * 24
                 SplitView.minimumWidth: Theme.d * 12
-                SplitView.maximumWidth: stage.width / 2
+                SplitView.maximumWidth: stageSplit.width / 2
 
                 ScrollBar.vertical: ScrollBar {}
 

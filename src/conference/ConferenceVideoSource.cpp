@@ -1,5 +1,7 @@
 #include "ConferenceVideoSource.h"
 
+#include <algorithm>
+
 ConferenceVideoSource::ConferenceVideoSource(const QString &id, const QString &userId, Type type,
                                              QObject *parent)
     : QObject{ parent },
@@ -23,10 +25,19 @@ void ConferenceVideoSource::setIsMuted(bool value)
     }
 }
 
-void ConferenceVideoSource::setRequestedHeight(int height)
+void ConferenceVideoSource::setRequestedHeight(const QObject *output, int height)
 {
-    if (m_requestedHeight != height) {
-        m_requestedHeight = height;
+    if (height > 0) {
+        m_outputHeights.insert(output, height);
+    } else {
+        m_outputHeights.remove(output);
+    }
+
+    const auto heights = m_outputHeights.values();
+    const int maxHeight = heights.isEmpty() ? 0 : *std::ranges::max_element(heights);
+
+    if (m_requestedHeight != maxHeight) {
+        m_requestedHeight = maxHeight;
         Q_EMIT requestedHeightChanged();
     }
 }

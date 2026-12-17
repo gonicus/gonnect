@@ -353,7 +353,7 @@ Item {
                     if (control.isSharingScreen) {
                         control.setScreenShare(false, false)
                     } else {
-                        if (GlobapopuplInfo.useNewScreenSharingAPI()) {
+                        if (GlobalInfo.useNewScreenSharingAPI()) {
                             screenShareMenu.popup(screenShareButton, 0, screenShareButton.height)
                         } else {
                             control.setScreenShare(true, true)

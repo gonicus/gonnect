@@ -3,6 +3,7 @@
 #include "FramePump.h"
 
 #include <QObject>
+#include <QHash>
 #include <qqmlregistration.h>
 
 #include <memory>
@@ -37,9 +38,10 @@ public:
     bool isMuted() const { return m_isMuted; }
     void setIsMuted(bool value);
 
-    /// Height of displayed video in device pixels; 0 if not visible
+    /// Largest displayed height of all outputs in device pixels; 0 if not visible
     int requestedHeight() const { return m_requestedHeight; }
-    void setRequestedHeight(int height);
+    /// Height ≤ 0 removes the output
+    void setRequestedHeight(const QObject *output, int height);
 
     /// Shared with decoder threads -> pump may outlive this source
     std::shared_ptr<FramePump> framePump() const { return m_framePump; }
@@ -54,5 +56,6 @@ private:
     Type m_type = Type::Camera;
     bool m_isMuted = false;
     int m_requestedHeight = 0;
+    QHash<const QObject *, int> m_outputHeights;
     std::shared_ptr<FramePump> m_framePump;
 };

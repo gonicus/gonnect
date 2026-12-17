@@ -20,10 +20,11 @@ void ConferenceVideoOutput::setSource(ConferenceVideoSource *source)
 void ConferenceVideoOutput::setVideoSink(QVideoSink *sink)
 {
     if (m_videoSink != sink) {
-        m_videoSink = sink;
         if (m_source) {
-            m_source->framePump()->setSink(sink);
+            m_source->framePump()->removeSink(m_videoSink);
+            m_source->framePump()->addSink(sink);
         }
+        m_videoSink = sink;
         Q_EMIT videoSinkChanged();
     }
 }
@@ -32,8 +33,8 @@ void ConferenceVideoOutput::setDisplayedHeight(int height)
 {
     if (m_displayedHeight != height) {
         m_displayedHeight = height;
-        if (isCurrentOutput()) {
-            m_source->setRequestedHeight(height);
+        if (m_source) {
+            m_source->setRequestedHeight(this, height);
         }
         Q_EMIT displayedHeightChanged();
     }
@@ -42,20 +43,15 @@ void ConferenceVideoOutput::setDisplayedHeight(int height)
 void ConferenceVideoOutput::attach()
 {
     if (m_source) {
-        m_source->framePump()->setSink(m_videoSink);
-        m_source->setRequestedHeight(m_displayedHeight);
+        m_source->framePump()->addSink(m_videoSink);
+        m_source->setRequestedHeight(this, m_displayedHeight);
     }
 }
 
 void ConferenceVideoOutput::detach()
 {
-    if (isCurrentOutput()) {
-        m_source->framePump()->setSink(nullptr);
-        m_source->setRequestedHeight(0);
+    if (m_source) {
+        m_source->framePump()->removeSink(m_videoSink);
+        m_source->setRequestedHeight(this, 0);
     }
-}
-
-bool ConferenceVideoOutput::isCurrentOutput() const
-{
-    return m_source && m_source->framePump()->sink() == m_videoSink;
 }

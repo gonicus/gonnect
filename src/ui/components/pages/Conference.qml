@@ -114,6 +114,45 @@ Item {
                 confConn.leaveConference()
             }
         }
+
+        function selectFirstDesktopSource(request, isScreen : bool) {
+            const model = isScreen ? request.screensModel : request.windowsModel
+            let isDone = false
+
+            const finish = () => {
+                isDone = true
+                model.rowsInserted.disconnect(trySelect)
+            }
+
+            const trySelect = () => {
+                if (isDone || model.rowCount() === 0) {
+                    return
+                }
+                finish()
+                if (isScreen) {
+                    request.selectScreen(model.index(0, 0))
+                } else {
+                    request.selectWindow(model.index(0, 0))
+                }
+            }
+
+            model.rowsInserted.connect(trySelect)
+            trySelect()
+
+            internal.desktopSourceTimeout.triggered.connect(function onTimeout() {
+                internal.desktopSourceTimeout.triggered.disconnect(onTimeout)
+                if (!isDone) {
+                    console.warn(category, "No desktop source listed - cancelling screen sharing")
+                    finish()
+                    request.cancel()
+                }
+            })
+            internal.desktopSourceTimeout.restart()
+        }
+
+        readonly property Timer desktopSourceTimeout: Timer {
+            interval: 60 * 1000
+        }
     }
 
     LoggingCategory {
@@ -604,13 +643,8 @@ Item {
                             enabled: GlobalInfo.useNewScreenSharingAPI()
 
                             function onDesktopMediaRequested(request) {
-
                                 if (Qt.platform.os === "linux") {
-                                    if (internal.shareFullScreen) {
-                                        request.selectScreen(request.screensModel.index(0, 0))
-                                    } else {
-                                        request.selectWindow(request.windowsModel.index(0, 0))
-                                    }
+                                    internal.selectFirstDesktopSource(request, internal.shareFullScreen)
                                 } else {
                                     ViewHelper.topDrawer.loader.sourceComponent = desktopMediaSelectionComponent
                                     ViewHelper.topDrawer.loader.item.isScreenSelection = internal.shareFullScreen

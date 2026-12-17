@@ -6,7 +6,22 @@ FramePump::FramePump(QObject *parent) : QObject{ parent } { }
 
 void FramePump::setSink(QVideoSink *sink)
 {
-    m_sink = sink;
+    m_sinks.clear();
+    addSink(sink);
+}
+
+void FramePump::addSink(QVideoSink *sink)
+{
+    if (sink && !m_sinks.contains(sink)) {
+        m_sinks.append(sink);
+    }
+}
+
+void FramePump::removeSink(QVideoSink *sink)
+{
+    m_sinks.removeIf([sink](const QPointer<QVideoSink> &existing) {
+        return existing.isNull() || existing == sink;
+    });
 }
 
 void FramePump::push(QVideoFrame frame)
@@ -36,8 +51,10 @@ void FramePump::clear()
         m_pending = QVideoFrame();
     }
 
-    if (m_sink) {
-        m_sink->setVideoFrame(QVideoFrame());
+    for (const auto &sink : std::as_const(m_sinks)) {
+        if (sink) {
+            sink->setVideoFrame(QVideoFrame());
+        }
     }
 }
 
@@ -56,7 +73,9 @@ void FramePump::deliver()
         m_deliveryScheduled = false;
     }
 
-    if (m_sink) {
-        m_sink->setVideoFrame(frame);
+    for (const auto &sink : std::as_const(m_sinks)) {
+        if (sink) {
+            sink->setVideoFrame(frame);
+        }
     }
 }

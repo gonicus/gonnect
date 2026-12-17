@@ -419,5 +419,7 @@ void JitsiSession::sendIfJoined(const QString &command)
 {
     if (m_isJoined) {
         send(command);
+    } else {
+        qCWarning(lcJitsiSession) << "Jitsi session not joined, dropping command:" << command;
     }
 }
