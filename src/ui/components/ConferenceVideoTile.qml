@@ -133,7 +133,7 @@ Rectangle {
     CameraErrorLabel {
         visible: internal.hasCameraError
         anchors {
-            top: handIndicator.bottom
+            top: indicatorRow.bottom
             left: control.left
             right: control.right
             margins: Theme.d
@@ -190,55 +190,62 @@ Rectangle {
         }
     }
 
-    Rectangle {
-        id: mutedIndicator
-        visible: internal.isAudioMuted
-        width: Theme.d * 3
+    Row {
+        id: indicatorRow
         height: Theme.d * 3
-        radius: mutedIndicator.width / 2
-        color: Theme.backgroundColor
+        spacing: Theme.d / 2
         anchors {
             top: control.top
             right: control.right
             margins: Theme.d
         }
 
-        IconLabel {
-            anchors.centerIn: parent
-            icon {
-                source: Icons.microphoneSensitivityMuted
-                width: Theme.d * 1.5
-                height: Theme.d * 1.5
-                color: Theme.primaryTextColor
+        Rectangle {
+            id: mutedIndicator
+            visible: internal.isAudioMuted
+            width: mutedIndicator.height
+            radius: mutedIndicator.width / 2
+            color: Theme.backgroundColor
+            anchors {
+                top: parent.top
+                bottom: parent.bottom
             }
-        }
 
-        Accessible.ignored: true
-    }
-
-    Rectangle {
-        id: handIndicator
-        visible: internal.isHandRaised
-        width: Theme.d * 3
-        height: Theme.d * 3
-        radius: handIndicator.width / 2
-        color: Theme.backgroundColor
-        anchors {
-            top: control.top
-            left: control.left
-            margins: Theme.d
-        }
-
-        IconLabel {
-            anchors.centerIn: parent
-            icon {
-                source: Icons.transformBrowse
-                width: Theme.d * 2
-                height: Theme.d * 2
-                color: Theme.primaryTextColor
+            IconLabel {
+                anchors.centerIn: parent
+                icon {
+                    source: Icons.microphoneSensitivityMuted
+                    width: Theme.d * 1.5
+                    height: Theme.d * 1.5
+                    color: Theme.primaryTextColor
+                }
             }
+
+            Accessible.ignored: true
         }
 
-        Accessible.ignored: true
+        Rectangle {
+            id: handIndicator
+            visible: internal.isHandRaised
+            width: handIndicator.height
+            radius: handIndicator.width / 2
+            color: Theme.backgroundColor
+            anchors {
+                top: parent.top
+                bottom: parent.bottom
+            }
+
+            IconLabel {
+                anchors.centerIn: parent
+                icon {
+                    source: Icons.transformBrowseFilled
+                    width: Theme.d * 2
+                    height: Theme.d * 2
+                    color: Theme.primaryTextColor
+                }
+            }
+
+            Accessible.ignored: true
+        }
     }
 }
