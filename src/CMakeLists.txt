@@ -565,6 +565,8 @@ qt_add_qml_module(gonnect
         AppSettings.h
         AuthManager.cpp
         AuthManager.h
+        ConfdReader.h
+        ConfdReader.cpp
         ConfigValidator.h
         ConfigValidator.cpp
         ErrorBus.h

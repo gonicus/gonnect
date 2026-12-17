@@ -3,13 +3,11 @@ find_package(nlohmann_json_schema_validator REQUIRED)
 
 qt_add_executable(gonnect-validate-config
     main.cpp
+    ${PROJECT_SOURCE_DIR}/src/ConfdReader.h
+    ${PROJECT_SOURCE_DIR}/src/ConfdReader.cpp
     ${PROJECT_SOURCE_DIR}/src/ConfigValidator.h
     ${PROJECT_SOURCE_DIR}/src/ConfigValidator.cpp
-    ${PROJECT_SOURCE_DIR}/src/ReadOnlyConfdSettings.h
-    ${PROJECT_SOURCE_DIR}/src/ReadOnlyConfdSettings.cpp
 )
-
-set_target_properties(gonnect-validate-config PROPERTIES AUTOMOC ON)
 
 qt_add_resources(gonnect-validate-config "config-schema"
     PREFIX "/"

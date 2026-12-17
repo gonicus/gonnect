@@ -14,6 +14,11 @@ struct ValidationError
     QString key;
     QString value;
     QString message;
+
+    // Formats the error as "<file>: [<group>] <key>=<value>: <message>"
+    QString toString() const;
+
+    bool operator==(const ValidationError &) const = default;
 };
 
 class ConfigValidator : public QObject

@@ -295,19 +295,23 @@ QList<ValidationError> ConfigValidator::validateConfig(const QVariantMap &settin
     });
 
     for (const ValidationError &error : std::as_const(errors)) {
-        QString location = error.file.isEmpty() ? QStringLiteral("<unknown file>") : error.file;
-        if (!error.group.isEmpty()) {
-            location += QStringLiteral(": [%1]").arg(error.group);
-        }
-        if (!error.key.isEmpty()) {
-            location += ' ' + error.key;
-        }
-        if (!error.value.isEmpty()) {
-            location += '=' + error.value;
-        }
-        qCCritical(configValSettings).noquote().nospace() << location << ": " << error.message;
+        qCCritical(configValSettings).noquote() << error.toString();
     }
 
     return errors;
 }
 
+QString ValidationError::toString() const
+{
+    QString location = file.isEmpty() ? QStringLiteral("<unknown file>") : file;
+    if (!group.isEmpty()) {
+        location += QStringLiteral(": [%1]").arg(group);
+    }
+    if (!key.isEmpty()) {
+        location += ' ' + key;
+    }
+    if (!value.isEmpty()) {
+        location += '=' + value;
+    }
+    return location + QStringLiteral(": ") + message;
+}

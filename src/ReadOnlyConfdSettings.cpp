@@ -4,8 +4,6 @@
 #include <QLoggingCategory>
 #include <QCryptographicHash>
 #include <QMutex>
-#include <algorithm>
-#include <iterator>
 
 #ifdef Q_OS_WINDOWS
 static constexpr const char *NULL_DEVICE_NAME = "nul";
@@ -16,15 +14,12 @@ static constexpr const char *NULL_DEVICE_NAME = "/dev/null";
 #endif
 
 #include "ReadOnlyConfdSettings.h"
+#include "ConfdReader.h"
 #include "ConfigValidator.h"
 
 Q_LOGGING_CATEGORY(lcReadOnlySettings, "gonnect.app.settings")
 
-using namespace Qt::StringLiterals;
-
 namespace {
-
-
 
 #ifdef Q_OS_LINUX
 QString gidToName(gid_t gid)
@@ -61,39 +56,6 @@ QStringList getUserGroups()
 };
 #endif
 
-QString replacePlaceholders(const QString &settingsStringValue, const QVariantMap &resolved)
-{
-    static const QRegularExpression envPlaceholder(R"(%ENV\[([a-zA-Z][A-Za-z0-9_]*)\]%)");
-    static const QRegularExpression cfgPlaceholder(R"(%CFG\[([A-Za-z0-9_/.\-]+)\]%)");
-
-    QString str = settingsStringValue;
-
-    // Iterate backwards because replacements would change match positions
-    auto envIt = envPlaceholder.globalMatch(str);
-    QList<QRegularExpressionMatch> envList;
-    while (envIt.hasNext()) {
-        envList.append(envIt.next());
-    }
-    for (qsizetype i = envList.size() - 1; i >= 0; --i) {
-        const auto envMatch = envList.at(i);
-        const auto value = qEnvironmentVariable(qUtf8Printable(envMatch.captured(1)));
-        str.replace(envMatch.capturedStart(0), envMatch.capturedLength(0), value);
-    }
-
-    auto cfgIt = cfgPlaceholder.globalMatch(str);
-    QList<QRegularExpressionMatch> cfgList;
-    while (cfgIt.hasNext()) {
-        cfgList.append(cfgIt.next());
-    }
-    for (qsizetype i = cfgList.size() - 1; i >= 0; --i) {
-        const auto cfgMatch = cfgList.at(i);
-        str.replace(cfgMatch.capturedStart(0), cfgMatch.capturedLength(0),
-                    resolved.value(cfgMatch.captured(1)).toString());
-    }
-
-    return str;
-}
-
 QStringList defaultConfdDirs()
 {
     QStringList dirs;
@@ -106,28 +68,7 @@ QStringList defaultConfdDirs()
     return dirs;
 }
 
-QStringList scanConfd(const QStringList &dirs)
-{
-    static const QRegularExpression configFileName(R"(\d+-[a-zA-Z0-9_-]+\.conf$)");
-
-    QStringList entries;
-
-    for (const auto &dirPath : std::as_const(dirs)) {
-        const QDir dir(dirPath);
-        const auto files = dir.entryList(QDir::Files | QDir::Readable, QDir::Name);
-
-        for (const auto &file : files) {
-            const auto path = dir.absoluteFilePath(file);
-            if (configFileName.match(path).hasMatch()) {
-                entries += path;
-            }
-        }
-    }
-
-    return entries;
-}
-
-QVariantMap mergeFiles(const QStringList &files, QMap<QString, QString> &sourceMap)
+QVariantMap buildEntries(const QStringList &files)
 {
 #ifdef Q_OS_LINUX
     const auto groupList = getUserGroups();
@@ -135,61 +76,12 @@ QVariantMap mergeFiles(const QStringList &files, QMap<QString, QString> &sourceM
     const auto groupList = QStringList();
 #endif
 
-    QVariantMap resolved;
-
-    auto insert = [&resolved, &sourceMap](const QString key, const QVariant value, const QString file) mutable {
-        sourceMap.insert(key, file);
-        resolved.insert(key, value);
-    };
-
-    for (const auto &file : files) {
-        const QSettings tmpSettings(file, QSettings::IniFormat);
-
-        // Check if the configuration snippet is relevant to us
-        const QString onlyForGroup = tmpSettings.value("scope/group").toString();
-        if (!onlyForGroup.isEmpty() && !groupList.contains(onlyForGroup)) {
-            continue;
-        }
-
-        // Copy over all keys, overwriting older values if desired
-        const QStringList keys = tmpSettings.allKeys();
-
-        for (const auto &key : keys) {
-            if (key.startsWith("scope/")) {
-                continue;
-            }            
-
-            const QVariant settingsValue = tmpSettings.value(key);
-
-            if (settingsValue.userType() == QMetaType::QStringList) {
-                QStringList newList;
-                const QStringList strings = settingsValue.toStringList();
-                newList.reserve(strings.length());
-                std::ranges::transform(
-                        strings, std::back_inserter(newList),
-                        [&resolved](const QString &s) { return replacePlaceholders(s, resolved); });
-
-                insert(key, newList, file);
-
-            } else if (settingsValue.userType() == QMetaType::QString) {
-                insert(key, replacePlaceholders(settingsValue.toString(), resolved), file);
-            } else {
-                insert(key, settingsValue, file);
-            }
-        }
-    }
-
-    return resolved;
-}
-
-QVariantMap buildEntries(const QStringList &files)
-{
     QMap<QString, QString> sourceMap;
-    const QVariantMap resolved = mergeFiles(files, sourceMap);
+    const QVariantMap resolved = ConfdReader::mergeFiles(files, groupList, sourceMap);
 
     if (!ConfigValidator::instance().validateConfig(resolved, sourceMap).isEmpty()) {
-        // TODO: do not commit this fatal error, initially we just need to log the error and continue with the default settings
-        qCFatal(lcReadOnlySettings) << "Invalid configuration detected, aborting.";
+        // to keep the old behavior we just log a critical message here, but do not throw an exception or return an error code
+        qCCritical(lcReadOnlySettings) << "Invalid configuration detected, you must fix this. GOnnect will not accept invalid configuration files in the future.";
     }
 
     return resolved;
@@ -214,7 +106,7 @@ QVariantMap mergedEntries()
     const QMutexLocker locker(&cache->mutex);
 
     if (!cache->valid) {
-        const auto files = scanConfd(defaultConfdDirs());
+        const auto files = ConfdReader::configFiles(defaultConfdDirs());
         cache->entries = buildEntries(files);
         cache->valid = true;
     }
@@ -247,19 +139,6 @@ void ReadOnlyConfdSettings::invalidateCache()
         cache->valid = false;
         cache->entries.clear();
     }
-}
-
-QStringList ReadOnlyConfdSettings::configFiles(const QStringList &dirs)
-{
-    return scanConfd(dirs);
-}
-
-QList<ValidationError> ReadOnlyConfdSettings::validateFiles(const QStringList &files)
-{
-    QMap<QString, QString> sourceMap;
-    const QVariantMap resolved = mergeFiles(files, sourceMap);
-
-    return ConfigValidator::instance().validateConfig(resolved, sourceMap);
 }
 
 QString ReadOnlyConfdSettings::hashForSettingsGroup(const QString &group)
