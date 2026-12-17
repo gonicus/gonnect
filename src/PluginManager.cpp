@@ -52,7 +52,6 @@ void PluginManager::init()
 
             const auto keys = settings.childKeys();
             GONNECT_ASSERT_KEY("type")
-            GONNECT_ASSERT_KEY("executable")
             GONNECT_ASSERT_KEY("version")
 
             auto pluginInfo = new PluginInfo;
@@ -61,8 +60,9 @@ void PluginManager::init()
                                             .arg(dirEntry.absolutePath(),
                                                  settings.value("executable", "").toString()));
             pluginInfo->libPath =
-                    QDir::cleanPath(QString("%1/lib")
-                                            .arg(dirEntry.absolutePath()).toString());
+                    QDir::cleanPath(QString("%1/lib/%2")
+                                            .arg(dirEntry.absolutePath(),
+                                                 settings.value("library", "").toString()));
             pluginInfo->version = settings.value("version", "").toString();
             pluginInfo->type = settings.value("type", "").toString();
             pluginInfo->displayName = settings.value("displayName", group).toString();

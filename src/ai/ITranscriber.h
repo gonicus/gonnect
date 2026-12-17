@@ -24,7 +24,7 @@ public:
     virtual void flush() = 0;
 };
 
-// Capability of the AI plugin
+// Transcriber capability
 class ITranscriberFactory
 {
 public:
