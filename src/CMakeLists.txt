@@ -25,6 +25,7 @@ find_package(ICU REQUIRED COMPONENTS uc i18n data)
 find_package(QCoro6 REQUIRED COMPONENTS Core Network)
 find_package(Pj REQUIRED)
 find_package(sentry REQUIRED)
+find_package(nlohmann_json_schema_validator REQUIRED)
 
 if(UNIX)
     include(FindPkgConfig)
@@ -86,7 +87,7 @@ elseif(LINUX)
     pkg_check_modules(LIBPIPEWIRE REQUIRED libpipewire-0.3 IMPORTED_TARGET)
     pkg_check_modules(XCB REQUIRED xcb IMPORTED_TARGET)
     pkg_check_modules(WAYLAND_CLIENT REQUIRED wayland-client IMPORTED_TARGET)
-       
+
     list(APPEND PLATFORM_LIBRARIES
         PkgConfig::LIBPULSE
         PkgConfig::LIBPIPEWIRE
@@ -171,7 +172,7 @@ qt_add_executable(gonnect
 
 set_source_files_properties(platform/linux/LinuxPlatformSession.cpp
     PROPERTIES COMPILE_OPTIONS "-Wno-gnu-statement-expression-from-macro-expansion")
-       
+
 set_target_properties(gonnect PROPERTIES
     QT_QMLCACHEGEN_ARGUMENTS "--only-bytecode"
     WIN32_EXECUTABLE TRUE
@@ -564,6 +565,10 @@ qt_add_qml_module(gonnect
         AppSettings.h
         AuthManager.cpp
         AuthManager.h
+        ConfdReader.h
+        ConfdReader.cpp
+        ConfigValidator.h
+        ConfigValidator.cpp
         ErrorBus.h
         ErrorBus.cpp
         GlobalCallState.h
@@ -1072,6 +1077,7 @@ target_link_libraries(gonnect
         QCoro6::Core
         QCoro6::Network
         sentry::sentry
+        nlohmann_json_schema_validator::validator
         ${AKONADI_CONTACT_FACTORY}
         ${AKONADI_CALENDAR_FACTORY}
         ${CARDDAV_CONTACT_FACTORY}

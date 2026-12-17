@@ -173,7 +173,7 @@ void MSGraphEventFeeder::eventsReceived(QNetworkReply *reply)
                 [this, reply](QNetworkReply::NetworkError code) { errorOccurred(reply, code); });
     } else {
         ReadOnlyConfdSettings settings;
-        m_calendarRefreshTimer.setInterval(settings.value("interval", 900000).toInt());
+        m_calendarRefreshTimer.setInterval(settings.value("msgraphcalendar/interval", 900000).toInt());
         m_calendarRefreshTimer.start();
     }
 }

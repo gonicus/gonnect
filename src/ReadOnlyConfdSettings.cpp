@@ -14,10 +14,13 @@ static constexpr const char *NULL_DEVICE_NAME = "/dev/null";
 #endif
 
 #include "ReadOnlyConfdSettings.h"
+#include "ConfdReader.h"
+#include "ConfigValidator.h"
 
 Q_LOGGING_CATEGORY(lcReadOnlySettings, "gonnect.app.settings")
 
 namespace {
+
 #ifdef Q_OS_LINUX
 QString gidToName(gid_t gid)
 {
@@ -53,43 +56,8 @@ QStringList getUserGroups()
 };
 #endif
 
-QString replacePlaceholders(const QString &settingsStringValue, const QVariantMap &resolved)
+QStringList defaultConfdDirs()
 {
-    static const QRegularExpression envPlaceholder(R"(%ENV\[([a-zA-Z][A-Za-z0-9_]*)\]%)");
-    static const QRegularExpression cfgPlaceholder(R"(%CFG\[([A-Za-z0-9_/.\-]+)\]%)");
-
-    QString str = settingsStringValue;
-
-    // Iterate backwards because replacements would change match positions
-    auto envIt = envPlaceholder.globalMatch(str);
-    QList<QRegularExpressionMatch> envList;
-    while (envIt.hasNext()) {
-        envList.append(envIt.next());
-    }
-    for (qsizetype i = envList.size() - 1; i >= 0; --i) {
-        const auto envMatch = envList.at(i);
-        const auto value = qEnvironmentVariable(qUtf8Printable(envMatch.captured(1)));
-        str.replace(envMatch.capturedStart(0), envMatch.capturedLength(0), value);
-    }
-
-    auto cfgIt = cfgPlaceholder.globalMatch(str);
-    QList<QRegularExpressionMatch> cfgList;
-    while (cfgIt.hasNext()) {
-        cfgList.append(cfgIt.next());
-    }
-    for (qsizetype i = cfgList.size() - 1; i >= 0; --i) {
-        const auto cfgMatch = cfgList.at(i);
-        str.replace(cfgMatch.capturedStart(0), cfgMatch.capturedLength(0),
-                    resolved.value(cfgMatch.captured(1)).toString());
-    }
-
-    return str;
-}
-
-QStringList scanConfd()
-{
-    static const QRegularExpression configFileName(R"(\d+-[a-zA-Z0-9_-]+\.conf$)");
-
     QStringList dirs;
     if (qEnvironmentVariable("container") == "flatpak") {
         dirs += QStringLiteral("/app/etc/gonnect");
@@ -97,21 +65,7 @@ QStringList scanConfd()
 
     dirs += QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + "/gonnect";
 
-    QStringList entries;
-
-    for (const auto &dirPath : std::as_const(dirs)) {
-        const QDir dir(dirPath);
-        const auto files = dir.entryList(QDir::Files | QDir::Readable, QDir::Name);
-
-        for (const auto &file : files) {
-            const auto path = dir.absoluteFilePath(file);
-            if (configFileName.match(path).hasMatch()) {
-                entries += path;
-            }
-        }
-    }
-
-    return entries;
+    return dirs;
 }
 
 QVariantMap buildEntries(const QStringList &files)
@@ -122,41 +76,12 @@ QVariantMap buildEntries(const QStringList &files)
     const auto groupList = QStringList();
 #endif
 
-    QVariantMap resolved;
-    for (const auto &file : files) {
-        const QSettings tmpSettings(file, QSettings::IniFormat);
+    QMap<QString, QString> sourceMap;
+    const QVariantMap resolved = ConfdReader::mergeFiles(files, groupList, sourceMap);
 
-        // Check if the configuration snippet is relevant to us
-        const QString onlyForGroup = tmpSettings.value("scope/group").toString();
-        if (!onlyForGroup.isEmpty() && !groupList.contains(onlyForGroup)) {
-            continue;
-        }
-
-        // Copy over all keys, overwriting older values if desired
-        const QStringList keys = tmpSettings.allKeys();
-        for (const auto &key : keys) {
-            if (key.startsWith("scope/")) {
-                continue;
-            }
-
-            const QVariant settingsValue = tmpSettings.value(key);
-
-            if (settingsValue.userType() == QMetaType::QStringList) {
-                QStringList newList;
-                const QStringList strings = settingsValue.toStringList();
-                newList.reserve(strings.length());
-                std::ranges::transform(
-                        strings, std::back_inserter(newList),
-                        [&resolved](const QString &s) { return replacePlaceholders(s, resolved); });
-
-                resolved.insert(key, newList);
-
-            } else if (settingsValue.userType() == QMetaType::QString) {
-                resolved.insert(key, replacePlaceholders(settingsValue.toString(), resolved));
-            } else {
-                resolved.insert(key, settingsValue);
-            }
-        }
+    if (!ConfigValidator::instance().validateConfig(resolved, sourceMap).isEmpty()) {
+        // to keep the old behavior we just log a critical message here, but do not throw an exception or return an error code
+        qCCritical(lcReadOnlySettings) << "Invalid configuration detected, you must fix this. GOnnect will not accept invalid configuration files in the future.";
     }
 
     return resolved;
@@ -181,7 +106,7 @@ QVariantMap mergedEntries()
     const QMutexLocker locker(&cache->mutex);
 
     if (!cache->valid) {
-        const auto files = scanConfd();
+        const auto files = ConfdReader::configFiles(defaultConfdDirs());
         cache->entries = buildEntries(files);
         cache->valid = true;
     }
