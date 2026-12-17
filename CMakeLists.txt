@@ -5,7 +5,6 @@ include(cmake/CCache.cmake)
 include(cmake/Workarounds.cmake)
 include(cmake/Versioning.cmake)
 include(cmake/Icons.cmake)
-include(cmake/SettingsValidator.cmake)
 useCompilerCache()
 
 set(APPLICATION_NAME       "${PROJECT_NAME}" )

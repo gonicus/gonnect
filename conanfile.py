@@ -65,6 +65,7 @@ class GOnnectRecipe(ConanFile):
         self.requires("cmark/0.31.2")
         self.requires("ksyntaxhighlighting/6.33.0")
         self.requires("icu/78.2")
+        self.requires("json-schema-validator/2.4.1")
 
         if self.settings.os != "Windows":
             self.requires("libuuid/1.0.3")

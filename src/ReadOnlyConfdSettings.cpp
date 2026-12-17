@@ -14,13 +14,16 @@ static constexpr const char *NULL_DEVICE_NAME = "/dev/null";
 #endif
 
 #include "ReadOnlyConfdSettings.h"
-#include "ConfigSections.h"
+#include "ConfigValidator.h"
 
 Q_LOGGING_CATEGORY(lcReadOnlySettings, "gonnect.app.settings")
 
 using namespace Qt::StringLiterals;
 
 namespace {
+
+
+
 #ifdef Q_OS_LINUX
 QString gidToName(gid_t gid)
 {
@@ -126,12 +129,12 @@ QVariantMap buildEntries(const QStringList &files)
 #endif
 
     QVariantMap resolved;
+    QMap<QString, QString> sourceMap;
 
-    static QSet<QString> checkedFiles;
-    static const QRegularExpression numberedGroupRegex(
-            // check for group names with ending HEX or int number
-            QStringLiteral(
-                    R"(^(?<group>[a-zA-Z][\w-]*?[\-_]?)(?:[1-9]\d*|[0-9a-fA-F]{32})\/(?<key>[\w\-]+)$)"));
+    auto insert = [&resolved, &sourceMap](const QString key, const QVariant value, const QString file) mutable {
+        sourceMap.insert(key, file);
+        resolved.insert(key, value);
+    };
 
     for (const auto &file : files) {
         const QSettings tmpSettings(file, QSettings::IniFormat);
@@ -141,31 +144,14 @@ QVariantMap buildEntries(const QStringList &files)
         if (!onlyForGroup.isEmpty() && !groupList.contains(onlyForGroup)) {
             continue;
         }
-        const bool shouldValidate = !checkedFiles.contains(file);
 
         // Copy over all keys, overwriting older values if desired
         const QStringList keys = tmpSettings.allKeys();
-        const auto knownSections = configSections();
 
         for (const auto &key : keys) {
             if (key.startsWith("scope/")) {
                 continue;
-            }
-            if (shouldValidate && !knownSections.contains(key)) {
-                auto match = numberedGroupRegex.match(key);
-                if (match.hasMatch()) {
-                    // check for key with number 0
-                    QString zeroKey =
-                            match.capturedView("group") + u"0/"_s + match.capturedView("key");
-                    if (!knownSections.contains(zeroKey)) {
-                        qCWarning(lcReadOnlySettings)
-                                << "invalid config section:" << key << "read from:" << file;
-                    }
-                } else {
-                    qCWarning(lcReadOnlySettings)
-                            << "invalid config section:" << key << "read from:" << file;
-                }
-            }
+            }            
 
             const QVariant settingsValue = tmpSettings.value(key);
 
@@ -177,15 +163,19 @@ QVariantMap buildEntries(const QStringList &files)
                         strings, std::back_inserter(newList),
                         [&resolved](const QString &s) { return replacePlaceholders(s, resolved); });
 
-                resolved.insert(key, newList);
+                insert(key, newList, file);
 
             } else if (settingsValue.userType() == QMetaType::QString) {
-                resolved.insert(key, replacePlaceholders(settingsValue.toString(), resolved));
+                insert(key, replacePlaceholders(settingsValue.toString(), resolved), file);
             } else {
-                resolved.insert(key, settingsValue);
+                insert(key, settingsValue, file);
             }
         }
-        checkedFiles.insert(file);
+    }
+
+    if (!ConfigValidator::instance().validateConfig(resolved, sourceMap).isEmpty()) {
+        // TODO: do not commit this fatal error, initially we just need to log the error and continue with the default settings
+        qCFatal(lcReadOnlySettings) << "Invalid configuration detected, aborting.";
     }
 
     return resolved;
