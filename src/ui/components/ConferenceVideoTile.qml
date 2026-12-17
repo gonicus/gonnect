@@ -24,6 +24,14 @@ Rectangle {
 
         property ConferenceUser user
 
+        // Sizes shrink interpolated between full and compact width threshold
+        readonly property real compactWidth: Theme.d * 14
+        readonly property real fullWidth: Theme.d * 24
+        readonly property real sizeFactor: Util.clamp((control.width - internal.compactWidth) / (internal.fullWidth - internal.compactWidth),
+                                                      0, 1)
+        readonly property int margin: internal.interpolate(Theme.d / 2, Theme.d)
+        readonly property int avatarGap: internal.interpolate(Theme.d / 4, Theme.d)
+
         readonly property bool isOwn: control.userId === control.conferenceConnector.ownId
         readonly property bool isOwnVideoActive: internal.isOwn
                                                  && control.conferenceConnector.isInConference
@@ -46,6 +54,10 @@ Rectangle {
         readonly property Connections confConnConnections: Connections {
             target: control.conferenceConnector
             function onNumberOfUsersChanged() { internal.updateUser() }
+        }
+
+        function interpolate(minimum : real, maximum : real) : real {
+            return minimum + (maximum - minimum) * internal.sizeFactor
         }
     }
 
@@ -70,10 +82,11 @@ Rectangle {
 
             PropertyChanges {
                 avatarImage.size: Math.round(control.height / 3)
-                avatarImage.anchors.verticalCenterOffset: -(labelContainer.height + Theme.d) / 2
-                labelContainer.anchors.topMargin: Theme.d
+                avatarImage.anchors.verticalCenterOffset: -(labelContainer.height + internal.avatarGap) / 2
+                labelContainer.anchors.topMargin: internal.avatarGap
+                labelContainer.maximumWidth: control.width - 2 * internal.margin
                 labelBackground.visible: false
-                nameLabel.font.pixelSize: 18
+                nameLabel.font.pixelSize: Math.round(internal.interpolate(Theme.fontSizeNormal, Theme.fontSizeMedium))
             }
             AnchorChanges {
                 target: avatarImage
@@ -120,11 +133,11 @@ Rectangle {
         //: Fallback initials for conference user; must not be > 2 chars
         initials: ViewHelper.initials(internal.displayName) || qsTr("?")
         source: internal.contact?.avatarUrl ?? ""
-        size: Theme.d * 3
+        size: internal.interpolate(Theme.d * 2, Theme.d * 3)
         anchors {
             left: control.left
             bottom: control.bottom
-            margins: Theme.d
+            margins: internal.margin
         }
 
         Accessible.ignored: true
@@ -136,21 +149,26 @@ Rectangle {
             top: indicatorRow.bottom
             left: control.left
             right: control.right
-            margins: Theme.d
+            margins: internal.margin
         }
     }
 
     Item {
         id: labelContainer
         implicitHeight: Math.max(verifiedIcon.height, nameLabel.height) + 2 * labelContainer.padding
-        implicitWidth: labelRow.implicitWidth + 2 * labelContainer.padding
+        implicitWidth: verifiedIcon.width + nameLabel.implicitWidth + 2 * labelContainer.padding
+        width: Math.min(labelContainer.implicitWidth, labelContainer.maximumWidth)
         anchors {
             verticalCenter: avatarImage.verticalCenter
             left: avatarImage.right
             leftMargin: Theme.d / 2
         }
 
-        readonly property int padding: 4
+        readonly property real padding: internal.interpolate(2, 4)
+        property real maximumWidth: control.width
+                                    - avatarImage.width
+                                    - labelContainer.anchors.leftMargin
+                                    - 2 * internal.margin
 
         Rectangle {
             id: labelBackground
@@ -166,6 +184,7 @@ Rectangle {
 
             VerifiedIcon {
                 id: verifiedIcon
+                size: internal.interpolate(Theme.d * 1.5, Theme.d * 2)
                 isVerified: internal.user?.isAuthenticated ?? false
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -174,16 +193,14 @@ Rectangle {
                 id: nameLabel
                 text: internal.displayName || qsTr("Unnamed user")
                 elide: Label.ElideRight
+                font.pixelSize: Math.round(internal.interpolate(Theme.fontSizeSmall, Theme.fontSizeNormal))
                 font.weight: Font.Medium
-                topPadding: Theme.d / 4
-                bottomPadding: Theme.d / 4
-                leftPadding: Theme.d / 2
-                rightPadding: Theme.d / 2
+                topPadding: internal.interpolate(1, Theme.d / 4)
+                bottomPadding: internal.interpolate(1, Theme.d / 4)
+                leftPadding: internal.interpolate(1, Theme.d / 2)
+                rightPadding: internal.interpolate(1, Theme.d / 2)
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(nameLabel.implicitWidth,
-                                control.isVideoMuted
-                                ? control.width - 2 * Theme.d
-                                : control.width - avatarImage.width - 3 * Theme.d)
+                width: labelContainer.width - verifiedIcon.width - 2 * labelContainer.padding
 
                 Accessible.ignored: true
             }
@@ -192,12 +209,12 @@ Rectangle {
 
     Row {
         id: indicatorRow
-        height: Theme.d * 3
+        height: internal.interpolate(Theme.d * 2, Theme.d * 3)
         spacing: Theme.d / 2
         anchors {
             top: control.top
             right: control.right
-            margins: Theme.d
+            margins: internal.margin
         }
 
         Rectangle {
@@ -215,8 +232,8 @@ Rectangle {
                 anchors.centerIn: parent
                 icon {
                     source: Icons.microphoneSensitivityMuted
-                    width: Theme.d * 1.5
-                    height: Theme.d * 1.5
+                    width: indicatorRow.height / 2
+                    height: indicatorRow.height / 2
                     color: Theme.primaryTextColor
                 }
             }
@@ -239,8 +256,8 @@ Rectangle {
                 anchors.centerIn: parent
                 icon {
                     source: Icons.transformBrowseFilled
-                    width: Theme.d * 2
-                    height: Theme.d * 2
+                    width: indicatorRow.height * 2 / 3
+                    height: indicatorRow.height * 2 / 3
                     color: Theme.primaryTextColor
                 }
             }
