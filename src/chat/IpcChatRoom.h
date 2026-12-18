@@ -24,12 +24,14 @@ public:
     void setUnreadCount(qsizetype count);
     void setPermissions(IChatRoom::Permissions permissions);
     void setIsFavorite(bool value);
+    void setIsLowPriority(bool value);
 
     virtual QString id() override { return m_id; };
     virtual QString name() override;
     virtual QString avatarPath() override;
     virtual QString invitationText() override { return m_invitationText; }
     virtual bool isFavorite() override { return m_isFavorite; }
+    virtual bool isLowPriority() override { return m_isLowPriority; }
     virtual IChatRoom::JoinRule joinRule() override { return m_joinRule; }
     virtual qsizetype notificationCount() override { return m_mainMessageContainer.unreadCount(); }
     virtual IChatRoom::Permissions permissions() override { return m_permissions; }
@@ -124,6 +126,7 @@ private:
     IChatRoom::UserRoomState m_ownUserJoinState = IChatRoom::UserRoomState::Unjoined;
     IChatRoom::Permissions m_permissions;
     bool m_isFavorite = false;
+    bool m_isLowPriority = false;
     bool m_isDirectChat = true;
     bool m_isInitiallyLoaded = false;
     bool m_isCompletelyLoaded = false;

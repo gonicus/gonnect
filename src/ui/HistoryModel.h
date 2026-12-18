@@ -31,6 +31,7 @@ public:
         RemotePhoneNumber,
         DurationSeconds,
         WasEstablished,
+        IsMissed,
         IsAnonymous,
         IsFavorite,
         IsBlocked,

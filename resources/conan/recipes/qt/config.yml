@@ -1,0 +1,7 @@
+versions:
+  '6.12.1':
+    folder: all
+updater:
+  source: anitya
+  locked: patch 
+  id: 7927

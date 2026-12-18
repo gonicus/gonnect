@@ -290,7 +290,7 @@ cd <to where you've cloned this repository>
 conan config install resources/conan
 conan export-dependencies .
 conan install . --build=missing -s compiler.cppstd=20
-cmake --preset conan-release .
+cmake --preset conan-release
 cmake --build --preset conan-release --parallel $(nproc --all)
 ```
 
@@ -318,7 +318,7 @@ Install build requirements
 Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
 
 # install build requirements
-choco install -y git git-lfs python3 conan nsis cmake strawberryperl aqt
+choco install -y git git-lfs python3 conan cmake strawberryperl aqt
 choco install -y visualstudio2022buildtools --package-parameters "--add Microsoft.VisualStudio.Workload.MSBuildTools;includeRecommended --add Microsoft.VisualStudio.Workload.VCTools;includeRecommended --quiet"
 
 # install qt in users home folder

@@ -6,11 +6,16 @@
 #include "GlobalInfo.h"
 #include "PersonCoinProvider.h"
 #include "WebEngineKeyEventFilter.h"
+#include "SentryController.h"
 
 #ifdef Q_OS_LINUX
 #  include <QDBusConnection>
 #  include <QDBusMetaType>
 #  include <signal.h>
+#  include <unistd.h>
+#  include <linux/close_range.h>
+#  include <cerrno>
+#  include <cstring>
 #endif
 
 using namespace Qt::Literals::StringLiterals;
@@ -40,6 +45,101 @@ static int setup_unix_signal_handlers()
 #endif
 
     return 0;
+}
+
+static int runApplication(int &argc, char *argv[], QString &exePath)
+{
+    Application app(argc, argv);
+
+    exePath = QCoreApplication::applicationFilePath();
+
+    if (!app.isFirstInstance()) {
+        qInfo() << "another instance is running - sending args and exit";
+        app.sendArguments();
+        return 2;
+    }
+
+    qRegisterProtobufTypes();
+
+    SentryController::instance().initSentry(app);
+
+    app.setWindowIcon(QIcon(":/icons/gonnect.svg"));
+
+    app.installEventFilter(&WebEngineKeyEventFilter::instance());
+
+    // Fonts
+    const QStringList fontPaths = { ":/font/NotoColorEmoji-Regular.ttf" };
+
+    for (const QString &fontPath : fontPaths) {
+        QFileInfo fontFileInfo(fontPath);
+        fontFileInfo.makeAbsolute();
+        qInfo().noquote().nospace()
+                << "Trying to load font from file " << fontFileInfo.absoluteFilePath()
+                << " (exists: " << fontFileInfo.exists()
+                << ", readable: " << fontFileInfo.isReadable() << ")";
+
+        const int fontId = QFontDatabase::addApplicationFont(fontPath);
+        if (fontId >= 0) {
+            const auto fontFamily = QFontDatabase::applicationFontFamilies(fontId).at(0);
+            QFontDatabase::addApplicationEmojiFontFamily(fontFamily);
+            qInfo() << "Loaded font" << fontFamily;
+        } else {
+            qWarning() << "Custom font could not be loaded";
+        }
+    }
+
+    QQmlApplicationEngine engine;
+    QObject::connect(
+            &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
+            []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
+
+    engine.addImageProvider(QLatin1String("personcoin"), new PersonCoinProvider);
+    engine.loadFromModule("base", "Main");
+
+    const auto &objs = engine.rootObjects();
+    if (objs.isEmpty()) {
+        qFatal() << "no QML windows registered";
+    }
+
+    const auto &itemObjs = objs.first();
+
+    QQuickWindow *mainWindow = itemObjs->findChild<QQuickWindow *>("gonnectWindow");
+    if (mainWindow) {
+        app.setRootWindow(mainWindow);
+    }
+
+    // Take care for running "initialize" after exec() is called
+    QTimer::singleShot(0, &app, &Application::initialize);
+
+    return app.exec();
+}
+
+static bool restartApplication(const QString &exePath)
+{
+#ifdef Q_OS_LINUX
+    // Replace the process image instead of spawning a child process. This keeps the PID that
+    // bwrap watches alive, so the Flatpak sandbox is not torn down together with the old process.
+    QByteArray argv0 = QFile::encodeName(exePath);
+    char *execArguments[] = { const_cast<char *>(argv0.data()), nullptr };
+
+    // File descriptors opened without O_CLOEXEC must not leak into the new process image
+    ::close_range(3, ~0U, CLOSE_RANGE_CLOEXEC);
+
+    ::execv("/proc/self/exe", execArguments);
+    qCritical() << "Restart failed:" << std::strerror(errno);
+    return false;
+#else
+    QProcess process;
+    process.setProgram(exePath);
+
+    qint64 pid = 0;
+    bool ok = process.startDetached(&pid);
+    if (!ok) {
+        qWarning() << "Restart failed:" << process.error() << process.errorString();
+    }
+
+    return ok;
+#endif
 }
 
 int main(int argc, char *argv[])
@@ -93,76 +193,25 @@ int main(int argc, char *argv[])
         }
 #endif
 
+        if (GlobalInfo::instance().isWorkaroundActive(GlobalInfo::WorkaroundId::GOW_006)) {
+            qputenv("QTWEBENGINE_FORCE_USE_GBM", "0");
+        }
+
         if (chromiumFlags.size() > 0) {
-            qputenv("QTWEBENGINE_CHROMIUM_FLAGS", chromiumFlags.join(" ").toStdString().c_str());
+            qputenv("QTWEBENGINE_CHROMIUM_FLAGS", qUtf8Printable(chromiumFlags.join(" ")));
         }
     } else {
         qputenv("QTWEBENGINE_CHROMIUM_FLAGS", webenginePresetEnv);
     }
 
-    int exitCode = 0;
+    QString exePath;
+    int exitCode = runApplication(argc, argv, exePath);
 
-    Application app(argc, argv);
-    if (!app.isFirstInstance()) {
-        qInfo() << "another instance is running - sending args and exit";
-        app.sendArguments();
-        return 2;
-    }
+    SentryController::instance().closeSentry();
+    qInstallMessageHandler(nullptr);
 
-    qRegisterProtobufTypes();
-
-    app.setWindowIcon(QIcon(":/icons/gonnect.svg"));
-
-    app.installEventFilter(&WebEngineKeyEventFilter::instance());
-
-    // Fonts
-    const QStringList fontPaths = { ":/font/NotoColorEmoji-Regular.ttf" };
-
-    for (const QString &fontPath : fontPaths) {
-
-        QFileInfo fontFileInfo(fontPath);
-        fontFileInfo.makeAbsolute();
-        qInfo().noquote().nospace()
-                << "Trying to load font from file " << fontFileInfo.absoluteFilePath()
-                << " (exists: " << fontFileInfo.exists()
-                << ", readable: " << fontFileInfo.isReadable() << ")";
-
-        const int fontId = QFontDatabase::addApplicationFont(fontPath);
-        if (fontId >= 0) {
-            const auto fontFamily = QFontDatabase::applicationFontFamilies(fontId).at(0);
-            QFontDatabase::addApplicationEmojiFontFamily(fontFamily);
-            qInfo() << "Loaded font" << fontFamily;
-        } else {
-            qWarning() << "Custom font could not be loaded";
-        }
-    }
-
-    QQmlApplicationEngine engine;
-    QObject::connect(
-            &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
-            []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
-
-    engine.addImageProvider(QLatin1String("personcoin"), new PersonCoinProvider);
-    engine.loadFromModule("base", "Main");
-
-    const auto &objs = engine.rootObjects();
-    if (objs.isEmpty()) {
-        qFatal() << "no QML windows registered";
-    }
-
-    const auto &itemObjs = objs.first();
-
-    QQuickWindow *mainWindow = itemObjs->findChild<QQuickWindow *>("gonnectWindow");
-    if (mainWindow) {
-        app.setRootWindow(mainWindow);
-    }
-
-    // Take care for running "initialize" after exec() is called
-    QTimer::singleShot(0, &app, &Application::initialize);
-
-    exitCode = app.exec();
-    if (exitCode == RESTART_CODE) {
-        QProcess::startDetached(argv[0]);
+    if (exitCode == RESTART_CODE && !restartApplication(exePath)) {
+        return -1;
     }
 
     return exitCode;

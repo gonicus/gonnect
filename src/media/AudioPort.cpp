@@ -335,8 +335,24 @@ void AudioPort::setSourceAudioLevel(qreal level)
 
 void AudioPort::setAudioDevice(QAudioDevice device)
 {
+    const QMutexLocker locker(&m_ioMutex);
+
+    // Unchanged - re-initialize only if there were errors
+    if (m_device == device) {
+        const bool failed = isCapture()
+                ? !m_source.isNull() && m_source->error() != QtAudio::NoError
+                : !m_sink.isNull() && m_sink->error() != QtAudio::NoError;
+        if (failed) {
+            const QString direction = isCapture() ? "capture" : "playback";
+            const auto error = isCapture() ? m_source->error() : m_sink->error();
+            qCWarning(lcAudioPort) << "re-initializing" << direction << "audio - error:" << error;
+        } else {
+            return;
+        }
+    }
+
     m_device = device;
-    stopIO();
+    stopIONoLock();
 }
 
 void AudioPort::requestStartIO()

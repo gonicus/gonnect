@@ -19,7 +19,7 @@ class ChatUser : public QObject
     Q_PROPERTY(ChatUser::PresenceState presenceState READ presenceState NOTIFY presenceStateChanged)
 
 public:
-    enum class PresenceState { Unknown, Offline, Away, Online };
+    enum class PresenceState { Unknown, Offline, Away, Online, OnCall };
     Q_ENUM(PresenceState)
 
     explicit ChatUser(const QString &id, const QString &displayName, bool hasPresenceState,

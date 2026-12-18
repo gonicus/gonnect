@@ -272,6 +272,10 @@ Item {
 
         ChatRoomContextMenu {
             id: chatRoomContextMenu
+
+            isLowPriority: control.chatRoom?.isLowPriority ?? false
+
+            onLowPriorityToggled: () => control.chatProvider?.requestToggleRoomLowPriority(control.chatRoom)
             onEditRoomTriggered: () => ViewHelper.showEditRoomDialog(control.chatProvider, control.chatRoom.id)
             onInviteUsersTriggered: () => ViewHelper.showInviteUserToRoomDialog(control.chatProvider, control.chatRoom.id)
             onLeaveRoomTriggered: () => {

@@ -51,7 +51,7 @@ Item {
             required property int index
             required property string eventId
             required property QtObject content
-            readonly property int padding: 2 * Theme.d
+            readonly property int padding: Theme.d
 
             Rectangle {
                 anchors.fill: parent
@@ -75,14 +75,14 @@ Item {
                 id: pinIcon
                 anchors {
                     left: parent.left
-                    leftMargin: Theme.d * 2
+                    leftMargin: Theme.d
                     verticalCenter: parent.verticalCenter
                 }
 
                 icon {
                     source: Icons.windowPin
-                    width: Theme.d * 2
-                    height: Theme.d * 2
+                    width: Theme.d * 1.5
+                    height: Theme.d * 1.5
                 }
             }
 

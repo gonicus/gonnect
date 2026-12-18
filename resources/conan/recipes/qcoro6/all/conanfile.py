@@ -31,6 +31,9 @@ class QCoro(ConanFile):
         if self.settings.os == "Windows":
             del self.options.fPIC
 
+    def requirements(self):
+        self.requires("qt/6.12.1")
+
     def layout(self):
         cmake_layout(self)
 
@@ -69,12 +72,13 @@ class QCoro(ConanFile):
         self.cpp_info.components["core"].includedirs.append(os.path.join("include", "qcoro6"))
         self.cpp_info.components["core"].includedirs.append(os.path.join("include", "qcoro6", "qcoro"))
         self.cpp_info.components["core"].includedirs.append(os.path.join("include", "qcoro6", "QCoro"))
+        self.cpp_info.components["core"].requires = ["qt::qtCore"]
 
         self.cpp_info.components["network"].set_property("cmake_target_name", "QCoro6::Network")
         self.cpp_info.components["network"].libs = ["QCoro6Network"]
-        self.cpp_info.components["network"].requires = ["core"]
+        self.cpp_info.components["network"].requires = ["core", "qt::qtNetwork"]
 
         if self.settings.os == "Linux":
             self.cpp_info.components["dbus"].set_property("cmake_target_name", "QCoro6::DBus")
             self.cpp_info.components["dbus"].libs = ["QCoro6DBus"]
-            self.cpp_info.components["dbus"].requires = ["core"]
+            self.cpp_info.components["dbus"].requires = ["core", "qt::qtDBus"]

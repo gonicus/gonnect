@@ -1,3 +1,5 @@
+set(QT_QML_GENERATE_AOTSTATS OFF)
+
 find_package(Qt6 REQUIRED COMPONENTS
     Core
     CorePrivate
@@ -21,16 +23,16 @@ find_package(cmark REQUIRED)
 find_package(KF6SyntaxHighlighting REQUIRED)
 find_package(ICU REQUIRED COMPONENTS uc i18n data)
 find_package(QCoro6 REQUIRED COMPONENTS Core Network)
+find_package(Pj REQUIRED)
+find_package(sentry REQUIRED)
 
 if(UNIX)
     include(FindPkgConfig)
     find_package(PkgConfig REQUIRED)
-    pkg_check_modules(PJSIP REQUIRED libpjproject)
     pkg_check_modules(LIBUUID REQUIRED uuid IMPORTED_TARGET)
     pkg_check_modules(LIBUSB1 REQUIRED libusb-1.0 IMPORTED_TARGET)
     pkg_check_modules(LIBHIDAPI REQUIRED hidapi-hidraw IMPORTED_TARGET)
     list(APPEND PLATFORM_LIBRARIES
-        ${PJSIP_STATIC_LIBRARIES}
         PkgConfig::LIBUUID
         PkgConfig::LIBUSB1
         PkgConfig::LIBHIDAPI)
@@ -46,14 +48,9 @@ if(UNIX)
             sqlcipher::sqlcipher
             SnowballStem::libstemmer)
     endif()
-
-    add_definitions(${PJSIP_STATIC_CFLAGS})
-    include_directories(${PJSIP_STATIC_INCLUDE_DIRS})
-    link_directories(${PJSIP_STATIC_LIBRARY_DIRS})
 else()
     find_package(SnowballStem REQUIRED)
     find_package(sqlcipher REQUIRED)
-    find_package(pjproject REQUIRED)
     find_package(hidapi REQUIRED)
     find_package(libusb REQUIRED)
     find_package(wintoast REQUIRED)
@@ -62,15 +59,13 @@ else()
     list(APPEND PLATFORM_LIBRARIES
         SnowballStem::libstemmer
         sqlcipher::sqlcipher
-        pjproject::pjproject
         hidapi::hidapi
         libusb::libusb
         wintoast::wintoast
         QHotkey
-        runtimeobject)
+        runtimeobject
+        cfgmgr32)
 endif()
-
-add_definitions(-DPJMEDIA_HAS_RTCP_XR=1 -DPJMEDIA_STREAM_ENABLE_XR=1)
 
 set(APP_SOURCES main.cpp)
 set(APP_OUTPUT_NAME gonnect)
@@ -427,6 +422,11 @@ qt_add_qml_module(gonnect
         ui/components/controls/VoiceMailField.qml
         ui/components/controls/VolumeSlider.qml
 
+        ui/components/crash/CrashMessages.qml
+        ui/components/crash/CrashReportWindow.qml
+        ui/components/crash/CrashSystemInformation.qml
+        ui/components/crash/CrashTechnicalData.qml
+
         ui/components/dialogs/CredentialsDialog.qml
         ui/components/dialogs/BaseDialog.qml
         ui/components/dialogs/ConfirmDialog.qml
@@ -456,6 +456,7 @@ qt_add_qml_module(gonnect
         ui/components/popups/ChatUserSearch.qml
         ui/components/popups/ConferenceMoreMenu.qml
         ui/components/popups/CreateChatRoom.qml
+        ui/components/popups/DesktopMediaSelection.qml
         ui/components/popups/DialInInfo.qml
         ui/components/popups/EditChatRoom.qml
         ui/components/popups/EditChatMessage.qml
@@ -479,6 +480,7 @@ qt_add_qml_module(gonnect
         ui/components/popups/Popup.qml
         ui/components/popups/PopupBackgroundOverlay.qml
         ui/components/popups/SearchResultPopup.qml
+        ui/components/popups/TextEditContextMenu.qml
         ui/components/popups/UrlCopyDialog.qml
         ui/components/popups/UserSelect.qml
         ui/components/popups/VideoDeviceMenu.qml
@@ -591,6 +593,15 @@ qt_add_qml_module(gonnect
         MSOAuthManager.cpp
         MSOAuthManager.h
         WaiterHelper.h
+
+        sentry/CrashReportContextModel.h
+        sentry/CrashReportContextModel.cpp
+        sentry/CrashReportBreadcrumbsModel.cpp
+        sentry/CrashReportBreadcrumbsModel.h
+        sentry/SentryController.h
+        sentry/SentryController.cpp
+        sentry/SentryEnvelope.h
+        sentry/SentryEnvelope.cpp
 
         sip/CallHistory.h
         sip/CallHistory.cpp
@@ -1003,6 +1014,7 @@ qt_add_qml_module(gonnect
 )
 
 set_source_files_properties(webdav/WebDavClient.cpp PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:GNU>:-Wno-subobject-linkage>")
+set_source_files_properties(AuthManager.cpp PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:GNU>:-Wno-subobject-linkage>")
 
 qt_add_protobuf(gonnect
     PROTO_FILES
@@ -1048,6 +1060,7 @@ target_link_libraries(gonnect
         Qt6::WebEngineQuick
         GOnnectVersion
         ${PLATFORM_LIBRARIES}
+        Pj::pjsua2
         qt6keychain
         hid-rp
         #hunspell::hunspell
@@ -1058,6 +1071,7 @@ target_link_libraries(gonnect
         ICU::data
         QCoro6::Core
         QCoro6::Network
+        sentry::sentry
         ${AKONADI_CONTACT_FACTORY}
         ${AKONADI_CALENDAR_FACTORY}
         ${CARDDAV_CONTACT_FACTORY}
@@ -1088,6 +1102,7 @@ target_include_directories(gonnect
     dbus
     dbus/portal
     helper
+    sentry
     sip
     calendar
     contacts

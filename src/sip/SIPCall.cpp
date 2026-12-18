@@ -117,9 +117,7 @@ SIPCall::~SIPCall()
         ringToneFactory.ringingTone()->stop();
     }
 
-    if (m_historyItem && m_wasEstablished) {
-        m_historyItem->endCall();
-    }
+    endHistoryItem();
 
     qDeleteAll(m_metadata);
     m_metadata.clear();
@@ -272,6 +270,10 @@ void SIPCall::onCallState(pj::OnCallStateParam &prm)
             m_isEstablished = true;
             m_wasEstablished = true;
             m_establishedTime = QDateTime::currentDateTime();
+
+            if (m_historyItem) {
+                m_historyItem->addFlags(CallHistoryItem::Type::Established);
+            }
 
             if (isEmergencyCall()) {
                 Q_EMIT ViewHelper::instance().hideEmergency();
@@ -760,9 +762,7 @@ void SIPCall::setContactInfo(const QString &sipUrl, bool isIncoming)
     if (m_sipUrl != sipUrl) {
         m_sipUrl = sipUrl;
 
-        if (m_historyItem && m_wasEstablished) {
-            m_historyItem->endCall();
-        }
+        endHistoryItem();
 
         m_contactInfo = PhoneNumberUtil::instance().contactInfoBySipUrl(sipUrl);
         m_isEmergencyCall = PhoneNumberUtil::isEmergencyCallUrl(sipUrl);
@@ -781,6 +781,10 @@ void SIPCall::setContactInfo(const QString &sipUrl, bool isIncoming)
             historyType |= Type::IncomingBlocked;
         } else if (!isIncoming) {
             historyType |= Type::Outgoing;
+        }
+
+        if (m_isEstablished) {
+            historyType |= Type::Established;
         }
 
         m_historyItem = CallHistory::instance().addHistoryItem(
@@ -860,8 +864,12 @@ bool SIPCall::hasCapability(const QString &capability) const
 
 bool SIPCall::triggerCapability(const QString &capability)
 {
-    if (m_account && m_account->isInstantMessagingAllowed()) {
-        if (capability.startsWith("jitsi")) {
+    const bool isJitsiCapability = capability.startsWith("jitsi");
+    const bool isNonNegotiatedUpgrade =
+            isJitsiCapability && m_imHandler->nonNegotiatedUpgradeEnabled();
+
+    if (m_account && (m_account->isInstantMessagingAllowed() || isNonNegotiatedUpgrade)) {
+        if (isJitsiCapability) {
             addCallState(ICallState::State::Migrating);
         }
         return m_imHandler->triggerCapability(capability, m_historyItem);
@@ -1092,6 +1100,19 @@ void SIPCall::updateRtcpStats()
     }
 }
 
+void SIPCall::endHistoryItem()
+{
+    if (!m_historyItem) {
+        return;
+    }
+
+    if (m_wasEstablished) {
+        m_historyItem->endCall();
+    } else {
+        m_historyItem->endUnansweredCall();
+    }
+}
+
 float SIPCall::calculateMos(const pj::RtcpStreamStat &stat, int rttLast, double &jitter,
                             double &effectiveDelay, quint32 &lastPkt, quint32 &lastLoss)
 {
@@ -1101,7 +1122,7 @@ float SIPCall::calculateMos(const pj::RtcpStreamStat &stat, int rttLast, double 
         loss = 100.0 * (double)(stat.loss - lastLoss) / (double)(stat.pkt - lastPkt);
     }
 
-    jitter = stat.jitterUsec.mean / 1000.0;
+    jitter = stat.jitterUsec.last / 1000.0;
     double rtt = rttLast / 1000.0;
 
     lastLoss = stat.loss;

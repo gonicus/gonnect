@@ -62,27 +62,16 @@ void DateEventFeederManager::reloadCalendar()
 QCoro::Task<SecretResponse> DateEventFeederManager::acquireSecret(bool forcePrompt,
                                                                   const QString &configId)
 {
-
     ReadOnlyConfdSettings settings;
 
     const auto configIdHash = settings.hashForSettingsGroup(configId);
     const auto secretKey = QString("%1_%2").arg(configId, configIdHash);
+    const auto credentials = co_await Credentials::instance().getAsync(secretKey + "/secret");
 
-    // Read from credentials store
-    auto credentialsWaiter = std::make_unique<CredentialsWaiter>();
-    Credentials::instance().get(secretKey + "/secret",
-                                [configId, secretKey, raw = credentialsWaiter.get()](
-                                        QKeychain::Error error, const QString &secret,
-                                        const QString &) { Q_EMIT raw->received(error, secret); });
-
-    const auto result = co_await qCoro(credentialsWaiter.get(), &CredentialsWaiter::received);
-    const auto error = std::get<0>(result);
-    const auto secret = std::get<1>(result);
-
-    if (error == QKeychain::NoError && !forcePrompt) {
-        co_return SecretResponse{ secret };
+    if (credentials.error == QKeychain::NoError && !forcePrompt) {
+        co_return SecretResponse{ credentials.secret };
     }
-    if (error != QKeychain::EntryNotFound && !forcePrompt) {
+    if (credentials.error != QKeychain::EntryNotFound && !forcePrompt) {
         co_return SecretResponse{ QString(), true };
     }
 

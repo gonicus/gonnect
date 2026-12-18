@@ -246,12 +246,18 @@ Item {
             BarButton {
                 id: muteButton
                 visible: control.iConferenceConnector.hasCapability(IConferenceConnector.Capability.AudioMute)
-                enabled: !control.isOnHold
+                enabled: !control.isOnHold && !muteButton.micMuteLocked
                 toggled: !control.isMuted
                 toggleColorMode: BarButton.ToggleColorMode.Warn
                 text: qsTr("Microphone")
                 iconPath: Icons.audioInputMicrophone
+                tooltipText: muteButton.micMuteLocked
+                    ? qsTr("Microphone mute locked by headset")
+                    : ""
+
                 onClicked: () =>  control.setAudioMuted(!control.isMuted)
+
+                readonly property bool micMuteLocked: ViewHelper.headsetDeviceProxy().muteLocked
 
                 Accessible.name: control.isMuted ? qsTr("Unmute microphone") : qsTr("Mute microphone")
             }

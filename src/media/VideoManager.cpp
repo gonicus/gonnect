@@ -24,6 +24,8 @@ VideoManager::VideoManager(QObject *parent) : QObject{ parent }
 #ifdef Q_OS_FLATPAK
     connect(&m_pipewireCameras, &PipeWireCameraDevices::devicesChanged, this,
             [this]() { m_debounceUpdateTimer.start(); });
+
+    removeLegacyProfiles();
 #endif
 
     connect(this, &VideoManager::selectedDeviceIdChanged, this, [this]() {
@@ -159,6 +161,44 @@ void VideoManager::setCameraAccessState(CameraAccessState value)
     }
 }
 
+#ifdef Q_OS_FLATPAK
+void VideoManager::removeLegacyProfiles()
+{
+    static const QRegularExpression isVideoProfile = QRegularExpression("^video([0-9]+)$");
+    const QStringList groups = m_settings->childGroups();
+    QList<std::pair<int, QString>> profiles;
+
+    QStringList profileGroups;
+    bool hasLegacyProfiles = false;
+
+    for (const auto &group : groups) {
+        const auto match = isVideoProfile.match(group);
+        if (match.hasMatch()) {
+            profileGroups.append(group);
+
+            const auto camera = m_settings->value(QString("%1/camera").arg(group)).toString();
+            if (camera.startsWith("/dev/video")) {
+                hasLegacyProfiles = true;
+            } else {
+                profiles.append({ match.captured(1).toInt(), camera });
+            }
+        }
+    }
+
+    if (!hasLegacyProfiles) {
+        return;
+    }
+
+    std::sort(profiles.begin(), profiles.end(),
+              [](const auto &a, const auto &b) { return a.first < b.first; });
+
+    for (const auto &group : std::as_const(profileGroups)) {
+        qCInfo(lcVideoManager) << "removing legacy video profile" << group;
+        m_settings->remove(group);
+    }
+}
+#endif
+
 void VideoManager::updateDevices()
 {
     m_devices.clear();
@@ -195,22 +235,31 @@ void VideoManager::updateProfile()
 {
     m_currentProfile = 0;
 
-    static QRegularExpression isVideoProfile = QRegularExpression("^video[0-9]+$");
+    static const QRegularExpression isVideoProfile = QRegularExpression("^video([0-9]+)$");
     const QStringList groups = m_settings->childGroups();
-    QString videoId;
+    QList<unsigned> profileNumbers;
 
     for (const auto &group : groups) {
-        if (isVideoProfile.match(group).hasMatch()) {
-            videoId = m_settings->value(QString("%1/camera").arg(group)).toString();
-
-            if (isDeviceAvailable(videoId)) {
-                setProperty("selectedDeviceId", videoId);
-                return;
-            }
-
-            ++m_currentProfile;
+        const auto match = isVideoProfile.match(group);
+        if (match.hasMatch()) {
+            profileNumbers.append(match.captured(1).toUInt());
         }
     }
+
+    std::sort(profileNumbers.begin(), profileNumbers.end());
+
+    for (const auto number : std::as_const(profileNumbers)) {
+        const auto videoId = m_settings->value(QString("video%1/camera").arg(number)).toString();
+
+        if (isDeviceAvailable(videoId)) {
+            m_currentProfile = number;
+            setProperty("selectedDeviceId", videoId);
+            return;
+        }
+    }
+
+    // No profile found - next number
+    m_currentProfile = profileNumbers.isEmpty() ? 0 : profileNumbers.last() + 1;
 
     // Select default device as fallback
     for (const auto &device : std::as_const(m_devices)) {

@@ -20,6 +20,7 @@ public:
     ~Application();
 
     bool isFirstInstance() const;
+    bool isInitialzied() const { return m_initialized; }
     void sendArguments() const;
 
     void setRootWindow(QQuickWindow *win);
@@ -32,6 +33,7 @@ public:
 #endif
 
     bool isDebugRun() const { return m_isDebugRun; }
+    uint logLevel() const;
 
     static QString logFilePath();
     static QString logFileName();

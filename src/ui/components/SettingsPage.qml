@@ -61,6 +61,15 @@ Item {
         property alias preferExternalRinger: externalRingerCheckbox.checked
     }
 
+    Settings {
+        id: crashReportingSettings
+        location: ViewHelper.userConfigPath
+        category: "crashReporting"
+
+        property alias enabled: crashReportingCheckBox.checked
+        property alias autoSend: crashReportingAutoSendCheckBox.checked
+    }
+
     Flickable {
         id: flickable
         anchors.fill: parent
@@ -1147,6 +1156,35 @@ Item {
                         right: parent?.right
                         margins: 20
                     }
+
+
+                    Button {
+                        visible: ViewHelper.showCrashButton
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: 'Crash with segfault'
+                        onClicked: () => ViewHelper.crashApp()
+                    }
+
+                    CheckBox {
+                        id: crashReportingCheckBox
+                        text: qsTr('Offer to send crash reports (restart required)')
+                        checked: true
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                        }
+                    }
+
+                    CheckBox {
+                        id: crashReportingAutoSendCheckBox
+                        text: qsTr('Send crash reports automatically without review')
+                        enabled: crashReportingCheckBox.checked
+                        anchors {
+                            left: parent.left
+                            right: parent.right
+                        }
+                    }
+
 
                     Label {
                         id: debugRunLabel

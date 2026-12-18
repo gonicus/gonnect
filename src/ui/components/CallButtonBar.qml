@@ -553,7 +553,7 @@ Item {
         BarButton {
             id: muteButton
             toggled: !AudioManager.isAudioCaptureMuted
-            enabled: control.isEstablished && !control.isFinished && !control.isHolding
+            enabled: control.isEstablished && !control.isFinished && !control.isHolding && !muteButton.micMuteLocked
             toggleColorMode: BarButton.ToggleColorMode.Warn
             text: qsTr("Microphone")
             iconPath: Icons.audioInputMicrophone

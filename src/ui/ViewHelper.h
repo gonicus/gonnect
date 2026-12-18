@@ -38,6 +38,7 @@ class ViewHelper : public QObject
     Q_PROPERTY(bool unsupportedPlatform READ isUnsupportedPlatform CONSTANT FINAL)
     Q_PROPERTY(bool canSyncSystemMute READ canSyncSystemMute CONSTANT FINAL)
     Q_PROPERTY(QString culturalSphereExtension READ culturalSphereExtension CONSTANT FINAL)
+    Q_PROPERTY(bool showCrashButton READ showCrashButton CONSTANT FINAL)
 
 public:
     static ViewHelper &instance()
@@ -154,6 +155,9 @@ public:
     Q_INVOKABLE QString leadingEmoji(const QString &str) const;
 
     QString culturalSphereExtension() const;
+
+    bool showCrashButton() const;
+    Q_INVOKABLE void crashApp();
 
 public Q_SLOTS:
     Q_INVOKABLE void quitApplicationNoConfirm() const;

@@ -4,7 +4,9 @@
 #include <stdio.h>
 #include <ws2tcpip.h>
 #include <windows.h>
+#include <vector>
 #include <QLoggingCategory>
+#include <QHostAddress>
 
 Q_DECLARE_LOGGING_CATEGORY(lcNetwork)
 
@@ -23,64 +25,61 @@ QStringList WindowsNetworkHelper::nameservers() const
 {
     // start with 64k
     ULONG bufferSize = 65536;
+    std::vector<char> buffer;
     IP_ADAPTER_ADDRESSES *addresses = nullptr;
 
-    // Try GetAdapterAddresses up to 3 times (the size of memory needed can change during calls)
-    for (int i = 0; i < 3; i++) {
-        addresses = reinterpret_cast<IP_ADAPTER_ADDRESSES *>(malloc(bufferSize));
-        if (!addresses) {
-            qCCritical(lcNetwork) << "Failed to allocate memory for GetAdaptersAddresses";
-            return {};
-        }
+    ULONG result = ERROR_BUFFER_OVERFLOW;
+    for (int i = 0; i < 3 && result == ERROR_BUFFER_OVERFLOW; i++) {
+        buffer.resize(bufferSize);
+        addresses = reinterpret_cast<IP_ADAPTER_ADDRESSES *>(buffer.data());
 
-        const auto result = GetAdaptersAddresses(AF_UNSPEC,
-                                                 GAA_FLAG_SKIP_UNICAST | GAA_FLAG_SKIP_ANYCAST
-                                                         | GAA_FLAG_SKIP_MULTICAST
-                                                         | GAA_FLAG_SKIP_FRIENDLY_NAME,
-                                                 0, // reserved
-                                                 addresses, &bufferSize);
+        result = GetAdaptersAddresses(AF_UNSPEC,
+                                      GAA_FLAG_SKIP_UNICAST | GAA_FLAG_SKIP_ANYCAST
+                                              | GAA_FLAG_SKIP_MULTICAST
+                                              | GAA_FLAG_SKIP_FRIENDLY_NAME,
+                                      nullptr, addresses, &bufferSize);
+    }
 
-        if (result == NO_ERROR) {
-            break;
-        }
-
-        if (result == ERROR_BUFFER_OVERFLOW) {
-            // retry using the bufferSize returned by GetAdapterAddresses
-            free(addresses);
-            continue;
-        }
-
-        qCritical(lcNetwork) << "GetAdaptersAddresses failed with code" << result;
+    if (result != NO_ERROR) {
+        qCCritical(lcNetwork) << "GetAdaptersAddresses failed with code" << result;
         return {};
     }
 
-    QStringList servers;
+    // Deprecated site-local addresses to be ignored
+    static const QList<QHostAddress> placeholderServers = {
+        QHostAddress(QStringLiteral("fec0:0:0:ffff::1")),
+        QHostAddress(QStringLiteral("fec0:0:0:ffff::2")),
+        QHostAddress(QStringLiteral("fec0:0:0:ffff::3")),
+    };
 
-    auto *curAddress = addresses;
-    while (curAddress) {
+    QStringList ipv4Servers;
+    QStringList ipv6Servers;
 
-        auto *dnsServer = curAddress->FirstDnsServerAddress;
-        while (dnsServer) {
-            char buf[128];
-            if (dnsServer->Address.lpSockaddr->sa_family == AF_INET) {
-                const auto *address =
-                        reinterpret_cast<const sockaddr_in *>(dnsServer->Address.lpSockaddr);
-                inet_ntop(AF_INET, &address->sin_addr, buf, sizeof(buf));
-                servers << buf;
-            } else if (dnsServer->Address.lpSockaddr->sa_family == AF_INET6) {
-                const auto *address =
-                        reinterpret_cast<const sockaddr_in6 *>(dnsServer->Address.lpSockaddr);
-                inet_ntop(AF_INET6, &address->sin6_addr, buf, sizeof(buf));
-                servers << buf;
-            }
-
-            dnsServer = dnsServer->Next;
+    for (auto *adapter = addresses; adapter; adapter = adapter->Next) {
+        if (adapter->OperStatus != IfOperStatusUp || adapter->IfType == IF_TYPE_SOFTWARE_LOOPBACK) {
+            continue;
         }
 
-        curAddress = curAddress->Next;
+        for (auto *dnsServer = adapter->FirstDnsServerAddress; dnsServer;
+             dnsServer = dnsServer->Next) {
+            QHostAddress address(dnsServer->Address.lpSockaddr);
+            address.setScopeId({});
+
+            if (address.isNull() || placeholderServers.contains(address)) {
+                continue;
+            }
+
+            if (address.protocol() == QAbstractSocket::IPv4Protocol) {
+                ipv4Servers.push_back(address.toString());
+            } else if (!address.isLinkLocal()) {
+                ipv6Servers.push_back(address.toString());
+            }
+        }
     }
 
-    free(addresses);
+    // Prefer IPv4 DNS over IPv6
+    QStringList servers = ipv4Servers + ipv6Servers;
+    servers.removeDuplicates();
 
     return servers;
 }

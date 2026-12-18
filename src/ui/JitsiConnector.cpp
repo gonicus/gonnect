@@ -117,6 +117,7 @@ void JitsiConnector::checkMeetingEstablished()
 
 void JitsiConnector::setJitsiId(QString id)
 {
+    qCInfo(lcJitsiConnector) << "Jitsi Meet reports conference" << m_roomName << "joined";
     if (m_jitsiId != id) {
         if (!m_jitsiId.isEmpty()) {
             removeUser(m_jitsiId);
@@ -221,7 +222,7 @@ QString JitsiConnector::jitsiHtmlInternal()
 <html>
 <head>
   <script type="text/javascript">%1</script>
-  <script src="%2/external_api.js"></script>
+  <script src="%2/external_api.js" onerror="console.error('Failed to load external_api.js from' + this.src)"></script>
   <style type="text/css">
     html, body {
       height: 100%;
@@ -375,11 +376,20 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
     })
 
     jitsiConn.executeSetAudioInputDeviceCommand.connect((deviceId) => {
-        api.setAudioInputDevice(undefined, deviceId)
+        api.getCurrentDevices().then(devices => {
+            if (devices?.audioInput?.deviceId !== deviceId) {
+                api.setAudioInputDevice(undefined, deviceId)
+            }
+        })
     })
 
     jitsiConn.executeSetAudioOutputDeviceCommand.connect((deviceId) => {
-        api.setAudioOutputDevice(undefined, deviceId)
+        api.getCurrentDevices().then(devices => {
+            if (devices?.audioOutput?.deviceId !== deviceId) {
+                api.setAudioOutputDevice(undefined, deviceId)
+            }
+        })
+
     })
 
     jitsiConn.executeSetVideoInputDeviceCommand.connect((deviceId) => {
@@ -408,6 +418,10 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
 
     jitsiConn.executeMuteAllCommand.connect(id => {
         api.executeCommand("muteEveryone", "audio")
+    })
+
+    jitsiConn.executeSetLobbyEnabledCommand.connect(enabled => {
+        api.executeCommand("toggleLobby", enabled)
     })
 
     jitsiConn.executeSetVideoQualityCommand.connect(value => {
@@ -444,6 +458,12 @@ api.addListener("videoConferenceJoined", data => {
     })
 
     jitsiConn.setVideoQualityInternal(api.getVideoQuality())
+
+    if (typeof api.isLobbyEnabled === "function") {
+        api.isLobbyEnabled().then(enabled => {
+            jitsiConn.setIsLobbyEnabledInternal(!!enabled)
+        })
+    }
 })
 
 api.addListener("videoConferenceLeft", () => {
@@ -514,6 +534,10 @@ api.addListener("raiseHandUpdated", data => {
     if (data.id === myUserId) {
         jitsiConn.setIsHandRaisedInternal(!!data.handRaised)
     }
+})
+
+api.addListener("lobbyModeChanged", data => {
+    jitsiConn.setIsLobbyEnabledInternal(!!data.enabled)
 })
 
 api.addListener("transcribingStatusChanged", data => {
@@ -856,6 +880,14 @@ void JitsiConnector::setIsHandRaisedInternal(bool value)
     }
 }
 
+void JitsiConnector::setIsLobbyEnabledInternal(bool value)
+{
+    if (m_isLobbyEnabled != value) {
+        m_isLobbyEnabled = value;
+        Q_EMIT isLobbyEnabledChanged();
+    }
+}
+
 void JitsiConnector::onPasswordRequired()
 {
     // First password request - check for persisted password
@@ -1044,6 +1076,18 @@ void JitsiConnector::muteAll()
         return;
     }
     Q_EMIT executeMuteAllCommand();
+}
+
+void JitsiConnector::setLobbyEnabled(bool enabled)
+{
+    if (ownRole() != ConferenceUser::Role::Moderator) {
+        qCWarning(lcJitsiConnector) << "Only moderators can change lobby mode";
+        return;
+    }
+
+    if (m_isLobbyEnabled != enabled) {
+        Q_EMIT executeSetLobbyEnabledCommand(enabled);
+    }
 }
 
 void JitsiConnector::setJitsiDevices(const QVariantMap availableDevices)
@@ -1356,13 +1400,13 @@ QUrl JitsiConnector::baseUrl() const
 bool JitsiConnector::hasCapability(const Capability capabilityToCheck) const
 {
     const static QSet<Capability> m_capabilites = {
-        Capability::AudioMute,    Capability::ChatInCall,   Capability::Holdable,
-        Capability::RaiseHand,    Capability::ScreenShare,  Capability::Sharable,
-        Capability::Subtitles,    Capability::MuteAll,      Capability::NoiseSuppression,
-        Capability::UserRoles,    Capability::UserKickable, Capability::RoomPassword,
-        Capability::ShareUrl,     Capability::Textpad,      Capability::TileView,
-        Capability::Whiteboard,   Capability::VideoMute,    Capability::VideoQualityAdjustable,
-        Capability::Transcription
+        Capability::AudioMute,     Capability::ChatInCall,   Capability::Holdable,
+        Capability::RaiseHand,     Capability::ScreenShare,  Capability::Sharable,
+        Capability::Subtitles,     Capability::MuteAll,      Capability::NoiseSuppression,
+        Capability::UserRoles,     Capability::UserKickable, Capability::RoomPassword,
+        Capability::ShareUrl,      Capability::Textpad,      Capability::TileView,
+        Capability::Whiteboard,    Capability::VideoMute,    Capability::VideoQualityAdjustable,
+        Capability::Transcription, Capability::Lobby
     };
     return m_capabilites.contains(capabilityToCheck);
 }
@@ -1469,8 +1513,8 @@ void JitsiConnector::joinConference(const QString &conferenceId, const QString &
 
     setConferenceName(conferenceId);
     setDisplayName(displayName);
-    setIsInConference(true);
     setVideoMuted(!m_startWithVideo);
+    setIsInConference(true);
 
     if ((startFlags & IConferenceConnector::StartFlag::ScreenShareActive)
         || (startFlags & IConferenceConnector::StartFlag::WindowShareActive)) {
@@ -1556,8 +1600,10 @@ void JitsiConnector::resetConferenceState()
     m_chatRoom->clear();
 
     // Reset per-conference toggle state so it doesn't leak into the next conference
+    setIsInConference(false);
     setIsSharingScreenInternal(false);
     setVideoMutedInternal(false);
+    setIsLobbyEnabledInternal(false);
     if (m_isAudioMuted) {
         m_isAudioMuted = false;
         Q_EMIT isAudioMutedChanged();
@@ -1565,7 +1611,6 @@ void JitsiConnector::resetConferenceState()
 
     setConferenceName("");
     setDisplayName("");
-    setIsInConference(false);
     Q_EMIT GlobalCallState::instance().callEnded(true);
     GlobalCallState::instance().unholdOtherCall();
 }

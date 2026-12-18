@@ -7,7 +7,9 @@ import base
 
 Window {
     id: control
-    flags: control.useOwnDecoration ? (Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint) : Qt.Window
+    flags: control.useOwnDecoration
+               ? (Qt.Window | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint | Qt.WindowMinimizeButtonHint)
+               : Qt.Window
     color: control.useOwnDecoration ? 'transparent' : Theme.backgroundColor
 
     Material.accent: Theme.accentColor

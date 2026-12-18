@@ -51,6 +51,31 @@
             Enabled="false"
             DisplayName="GOnnect" />
         </uap5:Extension>
+        <uap3:Extension Category="windows.protocol">
+          <uap3:Protocol Name="sip" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>GOnnect</uap:DisplayName>
+          </uap3:Protocol>
+        </uap3:Extension>
+        <uap3:Extension Category="windows.protocol">
+          <uap3:Protocol Name="sips" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>GOnnect</uap:DisplayName>
+          </uap3:Protocol>
+        </uap3:Extension>
+        <uap3:Extension Category="windows.protocol">
+          <uap3:Protocol Name="tel" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>GOnnect</uap:DisplayName>
+          </uap3:Protocol>
+        </uap3:Extension>
+        <uap3:Extension Category="windows.protocol">
+          <uap3:Protocol Name="callto" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>GOnnect</uap:DisplayName>
+          </uap3:Protocol>
+        </uap3:Extension>
+        <uap3:Extension Category="windows.protocol">
+          <uap3:Protocol Name="go" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>GOnnect</uap:DisplayName>
+          </uap3:Protocol>
+        </uap3:Extension>
       </Extensions>
     </Application>
   </Applications>

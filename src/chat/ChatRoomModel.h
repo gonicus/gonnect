@@ -22,6 +22,7 @@ public:
         AvatarPath,
         UnreadCount,
         IsFavorite,
+        IsLowPriority,
         HasPresenceState,
         PresenceState,
         JoinRule,

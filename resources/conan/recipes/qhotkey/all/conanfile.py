@@ -20,6 +20,9 @@ class QHotkey(ConanFile):
         "fPIC": True,
     }
 
+    def requirements(self):
+        self.requires("qt/6.12.1")
+
     def export_sources(self):
         export_conandata_patches(self)
 
@@ -51,4 +54,5 @@ class QHotkey(ConanFile):
         self.cpp_info.set_property("cmake_file_name", "QHotkey")
         self.cpp_info.set_property("cmake_target_name", "QHotkey")
         self.cpp_info.libs = ["QHotkey"]
+        self.cpp_info.requires = ["qt::qtCore", "qt::qtGui"]
         self.cpp_info.includedirs.append(os.path.join("include"))
