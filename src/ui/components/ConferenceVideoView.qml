@@ -19,13 +19,22 @@ Item {
     required property int viewMode
     required property int sortStrategy
 
+    property bool isStageForced: false
+    readonly property int effectiveViewMode: control.isStageForced ? ConferenceVideoView.ViewMode.Stage : control.viewMode
+
     readonly property int tileSpacing: Theme.d
     readonly property int minimumTileWidth: Theme.d * 16
+
+    QtObject {
+        id: internal
+
+        property ConferenceVideoSource remoteScreenShare: null
+    }
 
     component Tile: ConferenceVideoTile {
         id: tile
         userId: tile.model?.id ?? ""
-        source: tile.model?.cameraSource ?? null
+        source: tile.model?.isScreenShare ? tile.model.screenShareSource : (tile.model?.cameraSource ?? null)
 
         required property var model
 
@@ -55,14 +64,26 @@ Item {
         ownId: control.conferenceConnector.ownId
         sortStrategy: control.sortStrategy
 
-        UsersModel {
+        ConferenceTileModel {
             conferenceConnector: control.conferenceConnector
+            isScreenShareIncluded: control.effectiveViewMode === ConferenceVideoView.ViewMode.Grid
         }
     }
 
     ConferenceStage {
         id: conferenceStage
         conferenceConnector: control.conferenceConnector
+
+        onElectionChanged: () => {
+                               const remoteScreenShare = (conferenceStage.isScreenShare && !conferenceStage.isOwnScreenShare)
+                                                         ? conferenceStage.source
+                                                         : null
+
+                               if (remoteScreenShare !== internal.remoteScreenShare) {
+                                   internal.remoteScreenShare = remoteScreenShare
+                                   control.isStageForced = remoteScreenShare !== null
+                               }
+                           }
     }
 
     Settings {
@@ -75,7 +96,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: (control.viewMode === ConferenceVideoView.ViewMode.Stage || conferenceStage.isScreenShare)
+        sourceComponent: control.effectiveViewMode === ConferenceVideoView.ViewMode.Stage
                          ? stageComponent
                          : gridComponent
     }

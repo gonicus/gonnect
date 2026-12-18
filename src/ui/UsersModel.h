@@ -31,10 +31,15 @@ public:
         CameraSource,
         ScreenShareSource,
         JoinedDateTime,
-        LatestActivityDateTime
+        LatestActivityDateTime,
+
+        // Dummy element such that the enum can be extended in ConferenceTileModel
+        LastRole
     };
 
     explicit UsersModel(QObject *parent = nullptr);
+
+    IConferenceConnector *conferenceConnector() const { return m_conferenceConnector; }
 
     QHash<int, QByteArray> roleNames() const override;
     int rowCount(const QModelIndex &parent) const override;

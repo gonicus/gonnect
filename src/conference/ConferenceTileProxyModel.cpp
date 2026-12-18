@@ -1,5 +1,5 @@
 #include "ConferenceTileProxyModel.h"
-#include "UsersModel.h"
+#include "ConferenceTileModel.h"
 
 namespace {
 
@@ -29,6 +29,16 @@ bool ConferenceTileProxyModel::lessThan(const QModelIndex &sourceLeft,
     const bool isRightOwn = roleData(sourceRight, Roles::Id).toString() == m_ownId;
     if (isLeftOwn != isRightOwn) {
         return isLeftOwn;
+    }
+
+    const auto isScreenShareRole = static_cast<int>(ConferenceTileModel::TileRoles::IsScreenShare);
+    const bool isLeftScreenShare = sourceLeft.data(isScreenShareRole).toBool();
+    const bool isRightScreenShare = sourceRight.data(isScreenShareRole).toBool();
+    if (isLeftScreenShare != isRightScreenShare) {
+        return isLeftScreenShare;
+    }
+    if (isLeftScreenShare) {
+        return sourceLeft.row() < sourceRight.row();
     }
 
     switch (m_sortStrategy) {

@@ -494,7 +494,7 @@ Item {
                     isSharingScreen: confConn.isSharingScreen
                     isTileView: confConn.isTileView
                     isNativeVideoView: confConn.isNativeVideoEnabled
-                    viewMode: viewSettings.viewMode
+                    viewMode: (nativeVideoLoader.item as ConferenceVideoView)?.effectiveViewMode ?? viewSettings.viewMode
                     tileSortStrategy: viewSettings.tileSortStrategy
                     isHandRaised: confConn.isHandRaised
                     iConferenceConnector: confConn
@@ -512,7 +512,14 @@ Item {
                         confConn.setSharingScreen(value)
                     }
                     onSetTileView: (value) => confConn.setTileView(value)
-                    onSetViewMode: mode => viewSettings.viewMode = mode
+                    onSetViewMode: mode => {
+                                       viewSettings.viewMode = mode
+
+                                       const videoView = nativeVideoLoader.item as ConferenceVideoView
+                                       if (videoView) {
+                                           videoView.isStageForced = false
+                                       }
+                                   }
                     onSetTileSortStrategy: strategy => viewSettings.tileSortStrategy = strategy
                     onSetRaiseHand: (value) => confConn.setHandRaised(value)
 
