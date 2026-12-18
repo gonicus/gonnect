@@ -250,6 +250,24 @@ QString EnumTranslation::chatRoomSortStrategy(const ChatRoomProxyModel::SortStra
     return tr("Unknown");
 }
 
+QString EnumTranslation::conferenceTileSortStrategy(
+        const ConferenceTileProxyModel::SortStrategy strategy) const
+{
+    switch (strategy) {
+
+    case ConferenceTileProxyModel::SortStrategy::Alphabetical:
+        return tr("Alphabetical");
+    case ConferenceTileProxyModel::SortStrategy::LatestActivity:
+        return tr("Latest activity");
+    case ConferenceTileProxyModel::SortStrategy::JoinTime:
+        return tr("Join time");
+    }
+
+    qCWarning(lcEnumTranslation) << "Unknown enum value for conference tiles SortStrategy:"
+                                 << strategy;
+    return tr("Unknown");
+}
+
 QString EnumTranslation::userStateChange(const ChatMessageContentUserStateChange::State state,
                                          const QString &name) const
 {

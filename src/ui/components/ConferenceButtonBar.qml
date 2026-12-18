@@ -14,16 +14,26 @@ Item {
     property bool isVideoMuted: false
     property bool isSharingScreen: false
     property bool isTileView: false
+    property bool isNativeVideoView: false
+    property int viewMode: ConferenceVideoView.ViewMode.Grid
+    property int tileSortStrategy: ConferenceTileProxyModel.SortStrategy.Alphabetical
     property bool isHandRaised: false
+    property int phase: ConferencePhase.Idle
     property IConferenceConnector iConferenceConnector
 
     readonly property bool isVideoAvailable: control.iConferenceConnector?.isVideoAvailable ?? false
+    readonly property bool isPreparing: control.phase === ConferencePhase.Preparing
+    readonly property bool isInConference: [ ConferencePhase.WaitingInLobby,
+                                             ConferencePhase.InConference
+                                           ].includes(control.phase)
 
     signal setOnHold(value : bool)
     signal setAudioMuted(value : bool)
     signal setVideoMuted(value : bool)
     signal setScreenShare(value : bool, screen: bool)
+    signal setViewMode(mode : int)
     signal setTileView(value : bool)
+    signal setTileSortStrategy(strategy : int)
     signal setRaiseHand(value : bool)
     signal showVirtualBackgroundDialog
     signal openSetPasswordDialog
@@ -63,7 +73,7 @@ Item {
         Component.onCompleted: () => internal.updateElapsedTime()
 
         readonly property Timer elapsedTimeTimer: Timer {
-            running: control.iConferenceConnector?.isInConference ?? false
+            running: control.isInConference
             repeat: true
             interval: 100
             onTriggered: () => internal.updateElapsedTime()
@@ -169,6 +179,7 @@ Item {
 
     Flickable {
         id: rowFlickable
+        enabled: control.isInConference && !control.isPreparing
         implicitWidth: Math.min(dummyFlickableWidthCalculator.width, buttonRow.implicitWidth)
         contentWidth: buttonRow.implicitWidth
         clip: true
@@ -221,11 +232,40 @@ Item {
 
             BarButton {
                 id: tileViewButton
-                visible: control.iConferenceConnector.hasCapability(IConferenceConnector.Capability.TileView)
+                visible: control.isNativeVideoView
+                         || control.iConferenceConnector.hasCapability(IConferenceConnector.Capability.TileView)
                 enabled: !control.isOnHold
                 text: qsTr("View")
-                iconPath: control.isTileView ? Icons.viewLeftNew : Icons.viewGrid
-                onClicked: () => control.setTileView(!control.isTileView)
+                iconPath: {
+                    if (control.isNativeVideoView) {
+                        return control.viewMode === ConferenceVideoView.ViewMode.Stage
+                                ? Icons.viewLeftNew
+                                : Icons.viewGrid
+                    }
+
+                    return control.isTileView ? Icons.viewLeftNew : Icons.viewGrid
+                }
+                showDropdownButton: control.isNativeVideoView
+
+                onDropDownClicked: () => viewMenu.open()
+                onClicked: () => {
+                               if (control.isNativeVideoView) {
+                                   viewMenu.open()
+                               } else {
+                                   control.setTileView(!control.isTileView)
+                               }
+                           }
+
+                ConferenceViewMenu {
+                    id: viewMenu
+                    x: tileViewButton.width / 2 - viewMenu.width / 2
+                    y: tileViewButton.height
+                    viewMode: control.viewMode
+                    sortStrategy: control.tileSortStrategy
+
+                    onViewModeSelected: mode => control.setViewMode(mode)
+                    onSortStrategySelected: strategy => control.setTileSortStrategy(strategy)
+                }
             }
 
             ButtonBarSeparator {}
@@ -271,9 +311,21 @@ Item {
                 toggleColorMode: BarButton.ToggleColorMode.Warn
                 text: qsTr("Camera")
                 iconPath: Icons.cameraVideo
+                showDropdownButton: true
+
                 onClicked: () => control.setVideoMuted(!control.isVideoMuted)
+                onDropDownClicked: () => previewSelector.open()
 
                 Accessible.name: control.isVideoMuted ? qsTr("Enable camera") : qsTr("Disable camera")
+
+                CameraPreviewSelector {
+                    id: previewSelector
+                    isVideoMuted: control.isVideoMuted
+                    x: cameraMuteButton.width / 2 - previewSelector.width / 2
+                    y: cameraMuteButton.height
+
+                    onToggleMute: () => control.setVideoMuted(!control.isVideoMuted)
+                }
             }
 
             BarButton {
@@ -364,7 +416,8 @@ Item {
 
         BarButton {
             id: hangupButton
-            text: qsTr("Leave")
+            enabled: control.isInConference || control.isPreparing
+            text: control.isPreparing ? qsTr("Cancel") : qsTr("Leave")
             iconPath: Icons.callStop
             toggled: true
             toggledColor: Theme.redColor
@@ -375,7 +428,6 @@ Item {
                 if (conn.ownRole === ConferenceUser.Role.Moderator && conn.numberOfUsers > 1) {
                     leaveMenu.popup(hangupButton, -leaveMenu.width + hangupButton.width, hangupButton.height)
                 } else {
-                    hangupButton.enabled = false
                     control.hangup()
                 }
             }
@@ -385,18 +437,12 @@ Item {
 
                 MenuItem {
                     text: qsTr("Leave conference")
-                    onClicked: () => {
-                        hangupButton.enabled = false
-                        control.hangup()
-                    }
+                    onClicked: () => control.hangup()
                 }
 
                 MenuItem {
                     text: qsTr("End conference for all")
-                    onClicked: () => {
-                        hangupButton.enabled = false
-                        control.finishForAll()
-                    }
+                    onClicked: () => control.finishForAll()
                 }
             }
         }

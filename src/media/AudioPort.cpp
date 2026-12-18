@@ -6,6 +6,7 @@
 #include <mutex>
 #include "AudioPort.h"
 #include "AudioProcessor.h"
+#include "AudioLevel.h"
 
 #ifdef Q_OS_LINUX
 #  include <QDBusConnection>
@@ -304,25 +305,6 @@ bool AudioPort::initFmt()
     m_audioFormat = format;
 
     return true;
-}
-
-void AudioPort::updateAudioLevel(const char *data, qint64 size)
-{
-    qreal max = 0.0;
-    const qint64 numSamples = size / sizeof(qint16);
-
-    static constexpr qreal positiveRange = std::numeric_limits<qint16>::max();
-
-    for (int i = 0; i < numSamples; ++i) { // i is index of sample
-        const qint16 sample = qFromLittleEndian<qint16>(data);
-        const qreal level = qAbs(static_cast<qreal>(sample)) / positiveRange;
-
-        max = std::max(max, level);
-        data += sizeof(qint16);
-    }
-
-    max = QtAudio::convertVolume(max, QtAudio::LinearVolumeScale, QtAudio::LogarithmicVolumeScale);
-    setSourceAudioLevel(max);
 }
 
 void AudioPort::setSourceAudioLevel(qreal level)
@@ -635,7 +617,8 @@ void AudioPort::onFrameRequested(pj::MediaFrame &frame)
             m_audioProcessor->capture(frame.buf.data(), static_cast<unsigned>(frame.buf.size()));
         }
 
-        updateAudioLevel(reinterpret_cast<const char *>(frame.buf.data()), frame.buf.size());
+        setSourceAudioLevel(AudioLevel::peakLevel(
+                QByteArrayView(frame.buf.data(), static_cast<qsizetype>(frame.buf.size()))));
     } else {
         setSourceAudioLevel(0);
     }

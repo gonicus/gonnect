@@ -25,6 +25,9 @@ Item {
         if (personCountButton.visible) {
             w += personCountButton.width + Theme.d
         }
+        if (raisedHandsButton.visible) {
+            w += raisedHandsButton.width + Theme.d
+        }
         if (additionalInfoButton.visible) {
             w += additionalInfoButton.width + Theme.d
         }
@@ -86,7 +89,8 @@ Item {
         Caller,
         Chat,
         AdditionalInfo,
-        Users
+        Users,
+        RaisedHands
     }
 
     readonly property alias selectedCallItem: callList.selectedItem
@@ -105,6 +109,10 @@ Item {
         }
 
         function updateAutoExtendCollapse() {
+            if (control.conferenceMode) {
+                return
+            }
+
             const count = callList.count
 
             if (count > 1 && !control.extended) {
@@ -145,6 +153,13 @@ Item {
                 PropertyChanges {
                     userList.visible: true
                     personCountButton.highlighted: true
+                }
+            },
+            State {
+                when: control.selectedSideBarMode === CallSideBar.RaisedHands
+                PropertyChanges {
+                    raisedHandsList.visible: true
+                    raisedHandsButton.highlighted: true
                 }
             }
         ]
@@ -191,6 +206,9 @@ Item {
             if (personCountButton.visible) {
                 items.push(personCountButton)
             }
+            if (raisedHandsButton.visible) {
+                items.push(raisedHandsButton)
+            }
             if (additionalInfoButton.visible) {
                 items.push(additionalInfoButton)
             }
@@ -222,6 +240,7 @@ Item {
             let t = control.extended ? 1 : 0
             t = t * 2 + (chatButton.visible ? 1 : 0)
             t = t * 2 + (personCountButton.visible ? 1 : 0)
+            t = t * 2 + (raisedHandsButton.visible ? 1 : 0)
             t = t * 2 + (additionalInfoButton.visible ? 1 : 0)
             t = t * 1000 + roomsRepeater.count
             return t
@@ -324,6 +343,23 @@ Item {
         }
 
         BarButton {
+            id: raisedHandsButton
+            iconPath: Icons.transformBrowse
+            iconText: raisedHandsList.count
+            showIndicatorBadge: true
+            visible: raisedHandsList.count > 0 || control.selectedSideBarMode === CallSideBar.RaisedHands
+            text: qsTr("Hand(s)", "", raisedHandsList.count)
+            labelElide: control.extended ? Text.ElideNone : Text.ElideRight
+            onClicked: () => {
+                           if (control.selectedSideBarMode === CallSideBar.RaisedHands) {
+                               control.selectedSideBarMode = CallSideBar.None
+                           } else {
+                               control.selectedSideBarMode = CallSideBar.RaisedHands
+                           }
+                       }
+        }
+
+        BarButton {
             id: additionalInfoButton
             iconPath: Icons.helpAbout
             visible: control.selectedCallItem?.hasMetadata ?? false
@@ -366,6 +402,19 @@ Item {
 
     UsersList {
         id: userList
+        conferenceConnector: control.conferenceConnector
+        clip: true
+        visible: false
+        anchors {
+            top: headerBar.bottom
+            bottom: parent.bottom
+            left: parent.left
+            right: parent.right
+        }
+    }
+
+    RaisedHandsList {
+        id: raisedHandsList
         conferenceConnector: control.conferenceConnector
         clip: true
         visible: false

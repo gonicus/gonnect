@@ -76,7 +76,7 @@ void AddressBook::indexEmail(Contact *contact)
         return;
     }
 
-    const auto mail = contact->mail();
+    const auto mail = contact->mail().toLower().trimmed();
     if (mail.isEmpty()) {
         return;
     }
@@ -94,7 +94,7 @@ void AddressBook::unindexEmail(Contact *contact)
         return;
     }
 
-    const auto mail = contact->mail();
+    const auto mail = contact->mail().toLower().trimmed();
     if (mail.isEmpty()) {
         return;
     }
@@ -445,7 +445,7 @@ Contact *AddressBook::lookupByNumber(const QString &number) const
 
 Contact *AddressBook::lookupByEmail(const QString &emailAddr) const
 {
-    const auto contactsWithMail = m_contactsByEmail.value(emailAddr);
+    const auto contactsWithMail = m_contactsByEmail.value(emailAddr.toLower().trimmed());
     return contactsWithMail.isEmpty() ? nullptr : contactsWithMail.first();
 }
 

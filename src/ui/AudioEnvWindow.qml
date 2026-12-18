@@ -5,16 +5,19 @@ import base
 BaseWindow {
     id: control
     objectName: "configureAudioEnvWindow"
-    width: 710
-    height: 604
+    width: control.fixedWidth
+    height: control.fixedHeight
     visible: true
     title: qsTr("Unknown audio environment")
     resizable: false
 
-    minimumWidth: control.width
-    minimumHeight: control.height
-    maximumWidth: control.width
-    maximumHeight: control.height
+    minimumWidth: control.fixedWidth
+    minimumHeight: control.fixedHeight
+    maximumWidth: control.fixedWidth
+    maximumHeight: control.fixedHeight
+
+    readonly property int fixedWidth: 710
+    readonly property int fixedHeight: 604
 
     Item {
         anchors.fill: parent
@@ -175,7 +178,7 @@ BaseWindow {
                         font.weight: outputAudioSelector.font.weight
                         font.pixelSize: outputAudioSelector.font.pixelSize
 
-                        Accessible.id: "audio.env.output." + item
+                        Accessible.id: "audio.env.output." + index
                         Accessible.name: outputAudioSelectorDelg.name
                         Accessible.description: qsTr("Currently selected output device")
 
@@ -282,7 +285,7 @@ BaseWindow {
                         AudioManager.ringDeviceId = outputRingToneAudioSelector.currentValue
                     }
 
-                    onActivated: () => outputRingToneAudioSelectorDelg.setSelectedAudioDevice()
+                    onActivated: () => outputRingToneAudioSelector.setSelectedAudioDevice()
 
                     Component.onCompleted: () => outputRingToneAudioSelector.updateSelectedAudioDeviceFromModel()
 
