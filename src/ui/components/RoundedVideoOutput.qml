@@ -12,6 +12,7 @@ Item {
     property real radius: 0
     property color surroundingColor: Theme.backgroundColor
     readonly property alias videoSink: videoOutput.videoSink
+    readonly property alias sourceRect: videoOutput.sourceRect
 
     component Corner: Shape {
         id: corner

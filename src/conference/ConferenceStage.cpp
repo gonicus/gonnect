@@ -59,8 +59,11 @@ ConferenceStage::Election ConferenceStage::elect() const
         auto *source = *it;
         if (source->type() == ConferenceVideoSource::Type::ScreenShare && !source->isMuted()
             && source->userId() != ownId) {
+            auto *const camera =
+                    videoModel->sourceOfUser(source->userId(), ConferenceVideoSource::Type::Camera);
             return { .user = m_conferenceConnector->userById(source->userId()),
                      .source = source,
+                     .presenterCameraSource = (camera && !camera->isMuted()) ? camera : nullptr,
                      .isScreenShare = true };
         }
     }

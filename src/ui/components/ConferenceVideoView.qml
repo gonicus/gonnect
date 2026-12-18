@@ -99,7 +99,6 @@ Item {
         SplitView {
             id: stageSplit
             orientation: Qt.Horizontal
-
             handle: Item {
                 id: splitHandle
                 implicitWidth: Theme.d
@@ -116,12 +115,62 @@ Item {
                 id: stageArea
                 SplitView.fillWidth: true
 
+                readonly property ConferenceVideoSource presenterSource: conferenceStage.presenterCameraSource
+                readonly property real shareAspectRatio: stageTile.videoSourceRect.height > 0
+                                                         ? (stageTile.videoSourceRect.width / stageTile.videoSourceRect.height)
+                                                         : (16 / 9)
+                readonly property real shareImageWidth: Math.min(stageArea.width,
+                                                                 stageArea.height * stageArea.shareAspectRatio)
+                readonly property real shareImageHeight: Math.min(stageArea.height,
+                                                                  stageArea.width / stageArea.shareAspectRatio)
+                readonly property real spaceBelow: stageArea.height - stageArea.shareImageHeight - control.tileSpacing
+                readonly property bool isPresenterBelow: stageArea.presenterSource !== null && stageArea.spaceBelow >= Theme.d * 9
+
                 ConferenceVideoTile {
+                    id: stageTile
                     visible: !conferenceStage.isOwnScreenShare && conferenceStage.user !== null
-                    anchors.fill: parent
+                    isUserLabelVisible: stageArea.presenterSource === null
+                    height: stageArea.isPresenterBelow ? stageArea.shareImageHeight : stageArea.height
                     userId: conferenceStage.user?.id ?? ""
                     source: conferenceStage.source
                     conferenceConnector: control.conferenceConnector
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        top: parent.top
+                    }
+                }
+
+                Rectangle {
+                    id: presenterFrame
+                    visible: stageArea.presenterSource !== null
+                    color: Theme.backgroundColor
+                    radius: Theme.d + presenterFrame.framePadding
+                    width: Math.round(presenterFrame.tileHeight * 16 / 9) + 2 * presenterFrame.framePadding
+                    height: presenterFrame.tileHeight + 2 * presenterFrame.framePadding
+                    x: stageArea.isPresenterBelow
+                       ? 0
+                       : (stageArea.width - stageArea.shareImageWidth) / 2 + Theme.d
+                    y: stageArea.isPresenterBelow
+                       ? (stageArea.height - presenterFrame.height)
+                       : (stageArea.height + stageArea.shareImageHeight) / 2 - Theme.d - presenterFrame.height
+
+                    readonly property int framePadding: stageArea.isPresenterBelow ? 0 : (Theme.d / 2)
+                    readonly property int tileHeight: stageArea.isPresenterBelow
+                                                      ? Math.floor(Math.min(stageArea.spaceBelow,
+                                                                            stageArea.width * 9 / 16))
+                                                      : Math.round(Math.max(Theme.d * 12,
+                                                                            stageArea.shareImageWidth / 4) * 9 / 16)
+
+                    ConferenceVideoTile {
+                        userId: conferenceStage.user?.id ?? ""
+                        source: stageArea.presenterSource
+                        conferenceConnector: control.conferenceConnector
+                        anchors {
+                            fill: parent
+                            margins: presenterFrame.framePadding
+                        }
+                    }
                 }
 
                 Rectangle {

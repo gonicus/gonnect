@@ -15,6 +15,8 @@ class ConferenceStage : public QObject
                        setConferenceConnector NOTIFY conferenceConnectorChanged FINAL)
     Q_PROPERTY(ConferenceUser *user READ user NOTIFY electionChanged FINAL)
     Q_PROPERTY(ConferenceVideoSource *source READ source NOTIFY electionChanged FINAL)
+    Q_PROPERTY(ConferenceVideoSource *presenterCameraSource READ presenterCameraSource NOTIFY
+                       electionChanged FINAL)
     Q_PROPERTY(bool isScreenShare READ isScreenShare NOTIFY electionChanged FINAL)
     Q_PROPERTY(bool isOwnScreenShare READ isOwnScreenShare NOTIFY electionChanged FINAL)
 
@@ -26,6 +28,10 @@ public:
 
     ConferenceUser *user() const { return m_election.user; }
     ConferenceVideoSource *source() const { return m_election.source; }
+    ConferenceVideoSource *presenterCameraSource() const
+    {
+        return m_election.presenterCameraSource;
+    }
     bool isScreenShare() const { return m_election.isScreenShare; }
     bool isOwnScreenShare() const { return m_election.isOwnScreenShare; }
 
@@ -38,6 +44,7 @@ private:
     {
         ConferenceUser *user = nullptr;
         ConferenceVideoSource *source = nullptr;
+        ConferenceVideoSource *presenterCameraSource = nullptr;
         bool isScreenShare = false;
         bool isOwnScreenShare = false;
 

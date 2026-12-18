@@ -15,6 +15,10 @@ Rectangle {
     // Color of the area the tile is placed on
     property color surroundingColor: Theme.backgroundColor
 
+    // Whether to show avatar, name and verified icon
+    property bool isUserLabelVisible: true
+
+    readonly property alias videoSourceRect: videoOutput.sourceRect
     readonly property bool isVideoMuted: internal.isOwn
                                          ? (!internal.isOwnVideoActive || internal.hasCameraError)
                                          : (control.source?.isMuted ?? true)
@@ -85,7 +89,6 @@ Rectangle {
                 avatarImage.anchors.verticalCenterOffset: -(labelContainer.height + internal.avatarGap) / 2
                 labelContainer.anchors.topMargin: internal.avatarGap
                 labelContainer.maximumWidth: control.width - 2 * internal.margin
-                labelBackground.visible: false
                 nameLabel.font.pixelSize: Math.round(internal.interpolate(Theme.fontSizeNormal, Theme.fontSizeMedium))
             }
             AnchorChanges {
@@ -130,6 +133,7 @@ Rectangle {
 
     AvatarImage {
         id: avatarImage
+        visible: control.isUserLabelVisible
         //: Fallback initials for conference user; must not be > 2 chars
         initials: ViewHelper.initials(internal.displayName) || qsTr("?")
         source: internal.contact?.avatarUrl ?? ""
@@ -155,6 +159,7 @@ Rectangle {
 
     Item {
         id: labelContainer
+        visible: control.isUserLabelVisible
         implicitHeight: Math.max(verifiedIcon.height, nameLabel.height) + 2 * labelContainer.padding
         implicitWidth: verifiedIcon.width + nameLabel.implicitWidth + 2 * labelContainer.padding
         width: Math.min(labelContainer.implicitWidth, labelContainer.maximumWidth)
@@ -172,6 +177,7 @@ Rectangle {
 
         Rectangle {
             id: labelBackground
+            visible: !control.isVideoMuted
             color: Theme.backgroundColor
             opacity: 0.7
             radius: Theme.d / 2
