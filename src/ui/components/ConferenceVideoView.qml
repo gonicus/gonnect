@@ -17,11 +17,12 @@ Item {
     required property int sortStrategy
 
     readonly property int tileSpacing: Theme.d
+    readonly property int minimumTileWidth: Theme.d * 16
 
     component Tile: ConferenceVideoTile {
         id: tile
-        userId: tile.model.id
-        source: tile.model.cameraSource
+        userId: tile.model?.id ?? ""
+        source: tile.model?.cameraSource ?? null
 
         required property var model
     }
@@ -54,38 +55,64 @@ Item {
         Item {
             id: grid
 
-            readonly property var tileLayout: grid.largestTileLayout(grid.width, grid.height, tileRepeater.count)
+            readonly property var tileLayout: grid.computeTileLayout(grid.width, grid.height, tileGrid.count)
 
-            // Largest 16:9 tile that lets all tiles fit into given area
-            function largestTileLayout(availableWidth : real, availableHeight : real, count : int) : var {
-                let best = { columns : 1, width : 0, height : 0 }
+            // Largest 16:9 tile that lets all tiles fit into given area.
+            // Below minimum width, tiles fill width and grid scrolls.
+            function computeTileLayout(availableWidth : real, availableHeight : real, count : int) : var {
+                let best = { columns : 1, width : 0 }
 
                 for (let columns = 1; columns <= count; ++columns) {
                     const rows = Math.ceil(count / columns)
-                    const widthByColumns = (availableWidth - (columns - 1) * control.tileSpacing) / columns
-                    const widthByRows = (availableHeight - (rows - 1) * control.tileSpacing) / rows * 16 / 9
+                    const widthByColumns = availableWidth / columns - control.tileSpacing
+                    const widthByRows = (availableHeight / rows - control.tileSpacing) * 16 / 9
                     const width = Math.floor(Math.min(widthByColumns, widthByRows))
 
                     if (width > best.width) {
-                        best = { columns, width, height: Math.floor(width * 9 / 16) }
+                        best = { columns, width }
                     }
                 }
 
-                return best
+                if (best.width < control.minimumTileWidth) {
+                    const columns = Math.max(1, Math.floor(availableWidth / (control.minimumTileWidth + control.tileSpacing)))
+                    best = {
+                        columns,
+                        width: Math.floor(availableWidth / columns - control.tileSpacing)
+                    }
+                }
+
+                return {
+                    columns: best.columns,
+                    width: best.width,
+                    height: Math.floor(best.width * 9 / 16)
+                }
             }
 
-            Flow {
-                spacing: control.tileSpacing
-                width: grid.tileLayout.columns * grid.tileLayout.width
-                       + (grid.tileLayout.columns - 1) * control.tileSpacing
+            GridView {
+                id: tileGrid
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: tileModel
+                cellWidth: grid.tileLayout.width + control.tileSpacing
+                cellHeight: grid.tileLayout.height + control.tileSpacing
+                width: grid.tileLayout.columns * tileGrid.cellWidth
+                height: Math.min(grid.height, tileGrid.contentHeight)
                 anchors.centerIn: parent
 
-                Repeater {
-                    id: tileRepeater
-                    model: tileModel
-                    delegate: Tile {
+                ScrollBar.vertical: ScrollBar {}
+
+                delegate: Item {
+                    id: cell
+                    width: tileGrid.cellWidth
+                    height: tileGrid.cellHeight
+
+                    required property var model
+
+                    Tile {
                         width: grid.tileLayout.width
                         height: grid.tileLayout.height
+                        anchors.centerIn: parent
+                        model: cell.model
                         conferenceConnector: control.conferenceConnector
                     }
                 }
