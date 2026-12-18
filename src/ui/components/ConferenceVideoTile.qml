@@ -48,6 +48,8 @@ Rectangle {
                                            ? ContactHelper.lookupByEmail(internal.user.email)
                                            : null
         readonly property bool isAudioMuted: internal.user?.isAudioMuted ?? false
+        readonly property bool isPinned: internal.user !== null
+                                         && control.conferenceConnector.largeVideoUser === internal.user
 
         function updateUser() {
             internal.user = control.conferenceConnector.userById(control.userId)
@@ -76,7 +78,8 @@ Rectangle {
     Accessible.name: internal.displayName || qsTr("Unnamed user")
     Accessible.description: [
         internal.isAudioMuted ? qsTr("Muted") : "",
-        internal.isHandRaised ? qsTr("Hand raised") : ""
+        internal.isHandRaised ? qsTr("Hand raised") : "",
+        internal.isPinned ? qsTr("Pinned") : ""
     ].filter(s => s !== "").join(", ")
 
     states: [
@@ -270,6 +273,30 @@ Rectangle {
                     source: Icons.transformBrowseFilled
                     width: indicatorRow.height * 2 / 3
                     height: indicatorRow.height * 2 / 3
+                    color: Theme.primaryTextColor
+                }
+            }
+
+            Accessible.ignored: true
+        }
+
+        Rectangle {
+            id: pinIndicator
+            visible: internal.isPinned
+            width: pinIndicator.height
+            radius: pinIndicator.width / 2
+            color: Theme.backgroundColor
+            anchors {
+                top: parent.top
+                bottom: parent.bottom
+            }
+
+            IconLabel {
+                anchors.centerIn: parent
+                icon {
+                    source: Icons.windowPin
+                    width: indicatorRow.height / 2
+                    height: indicatorRow.height / 2
                     color: Theme.primaryTextColor
                 }
             }

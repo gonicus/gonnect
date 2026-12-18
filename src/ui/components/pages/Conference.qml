@@ -683,6 +683,7 @@ Item {
                         conferenceConnector: confConn
                         viewMode: viewSettings.viewMode
                         sortStrategy: viewSettings.tileSortStrategy
+                        onSetViewMode: mode => viewSettings.viewMode = mode
                     }
                 }
 

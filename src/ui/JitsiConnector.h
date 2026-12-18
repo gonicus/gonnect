@@ -82,7 +82,7 @@ public:
     void setUserVideoMuted(const QString &id, bool isMuted);
     void setUserHandRaisedDateTime(const QString &id, const QDateTime &dateTime);
     void setDominantSpeakerById(const QString &id);
-    Q_INVOKABLE void setLargeVideoUserById(const QString &id);
+    void setLargeVideoUserById(const QString &id) override;
 
     bool isTranscriptionActive() const override { return m_isTranscriptionActive; }
     Q_INVOKABLE void setTranscriptionActive(bool value);

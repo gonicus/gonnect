@@ -196,6 +196,7 @@ public:
     virtual void grantUserRole(ConferenceUser *user, ConferenceUser::Role newRole) = 0;
     virtual ConferenceUser *largeVideoUser() const = 0;
     virtual void setLargeVideoUser(ConferenceUser *user) = 0;
+    Q_INVOKABLE virtual void setLargeVideoUserById(const QString &id) = 0;
 
     virtual ConferenceVideoModel *videoModel() const = 0;
 

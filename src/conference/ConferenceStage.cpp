@@ -24,6 +24,8 @@ void ConferenceStage::setConferenceConnector(IConferenceConnector *connector)
         connect(connector, &IConferenceConnector::ownIdChanged, m_connectorContext, reelect);
         connect(connector, &IConferenceConnector::isSharingScreenChanged, m_connectorContext,
                 reelect);
+        connect(connector, &IConferenceConnector::largeVideoUserChanged, m_connectorContext,
+                reelect);
 
         if (const auto videoModel = connector->videoModel()) {
             connect(videoModel, &QAbstractItemModel::rowsInserted, m_connectorContext, reelect);
@@ -44,8 +46,9 @@ ConferenceStage::Election ConferenceStage::elect() const
     }
 
     const QString ownId = m_conferenceConnector->ownId();
+    auto *pinnedUser = m_conferenceConnector->largeVideoUser();
 
-    if (m_conferenceConnector->isSharingScreen()) {
+    if (m_conferenceConnector->isSharingScreen() && !pinnedUser) {
         return { .user = m_conferenceConnector->userById(ownId),
                  .isScreenShare = true,
                  .isOwnScreenShare = true };
@@ -58,7 +61,7 @@ ConferenceStage::Election ConferenceStage::elect() const
     for (auto it = sources.crbegin(); it != sources.crend(); ++it) {
         auto *source = *it;
         if (source->type() == ConferenceVideoSource::Type::ScreenShare && !source->isMuted()
-            && source->userId() != ownId) {
+            && source->userId() != ownId && (!pinnedUser || source->userId() == pinnedUser->id())) {
             auto *const camera =
                     videoModel->sourceOfUser(source->userId(), ConferenceVideoSource::Type::Camera);
             return { .user = m_conferenceConnector->userById(source->userId()),
@@ -68,12 +71,15 @@ ConferenceStage::Election ConferenceStage::elect() const
         }
     }
 
-    ConferenceUser *elected = nullptr;
-    const auto users = m_conferenceConnector->users();
-    for (auto *user : users) {
-        if (user->id() != ownId
-            && (!elected || user->latestActivityDateTime() > elected->latestActivityDateTime())) {
-            elected = user;
+    ConferenceUser *elected = pinnedUser;
+    if (!elected) {
+        const auto users = m_conferenceConnector->users();
+        for (auto *user : users) {
+            if (user->id() != ownId
+                && (!elected
+                    || user->latestActivityDateTime() > elected->latestActivityDateTime())) {
+                elected = user;
+            }
         }
     }
 

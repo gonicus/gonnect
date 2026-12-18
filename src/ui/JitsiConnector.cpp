@@ -885,6 +885,7 @@ void JitsiConnector::setIsInConference(bool value)
             qDeleteAll(m_chatNotifications);
             m_chatNotifications.clear();
 
+            setLargeVideoUser(nullptr);
             m_users.clear();
             Q_EMIT usersCleared();
         }
@@ -1171,6 +1172,10 @@ void JitsiConnector::removeUser(const QString &id)
                     << "Removing user " << displayName << " (" << id << ")";
 
             m_users.removeAt(i);
+            if (m_largeVideoUser == user) {
+                setLargeVideoUser(nullptr);
+            }
+
             addRoomMessage(tr("%1 has left the conference").arg(displayName));
 
             if (m_knockedIds.remove(id)) {

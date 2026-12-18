@@ -13,6 +13,8 @@ Item {
         Stage
     }
 
+    signal setViewMode(mode : int)
+
     required property IConferenceConnector conferenceConnector
     required property int viewMode
     required property int sortStrategy
@@ -26,6 +28,26 @@ Item {
         source: tile.model?.cameraSource ?? null
 
         required property var model
+
+        function togglePinned() {
+            const isPinned = tile.conferenceConnector.largeVideoUser?.id === tile.userId
+            tile.conferenceConnector.setLargeVideoUserById(isPinned ? "" : tile.userId)
+        }
+
+        TapHandler {
+            onTapped: () => tile.togglePinned()
+        }
+
+        Accessible.onPressAction: () => tile.togglePinned()
+    }
+
+    Connections {
+        target: control.conferenceConnector
+        function onLargeVideoUserChanged() {
+            if (control.conferenceConnector.largeVideoUser) {
+                control.setViewMode(ConferenceVideoView.ViewMode.Stage)
+            }
+        }
     }
 
     ConferenceTileProxyModel {
@@ -181,6 +203,8 @@ Item {
                         right: parent.right
                         top: parent.top
                     }
+
+                    Accessible.onPressAction: () => control.conferenceConnector.setLargeVideoUserById("")
                 }
 
                 Rectangle {
@@ -236,6 +260,11 @@ Item {
                             onClicked: () => control.conferenceConnector.setSharingScreen(false)
                         }
                     }
+                }
+
+                TapHandler {
+                    enabled: control.conferenceConnector.largeVideoUser !== null
+                    onTapped: () => control.conferenceConnector.setLargeVideoUserById("")
                 }
             }
 
