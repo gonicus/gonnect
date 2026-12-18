@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import QtCore
 import QtQuick
 import QtQuick.Controls.Material
 import base
@@ -40,6 +41,14 @@ Item {
     ConferenceStage {
         id: conferenceStage
         conferenceConnector: control.conferenceConnector
+    }
+
+    Settings {
+        id: stageSettings
+        location: ViewHelper.userConfigPath
+        category: "conference"
+
+        property int stripWidth: Theme.d * 24
     }
 
     Loader {
@@ -138,6 +147,12 @@ Item {
                 }
             }
 
+            onResizingChanged: () => {
+                                   if (!stageSplit.resizing) {
+                                       stageSettings.stripWidth = Math.round(strip.width)
+                                   }
+                               }
+
             Item {
                 id: stageArea
                 SplitView.fillWidth: true
@@ -230,7 +245,7 @@ Item {
                 spacing: control.tileSpacing
                 model: tileModel
 
-                SplitView.preferredWidth: Theme.d * 24
+                SplitView.preferredWidth: stageSettings.stripWidth
                 SplitView.minimumWidth: Theme.d * 12
                 SplitView.maximumWidth: stageSplit.width / 2
 
