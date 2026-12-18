@@ -12,7 +12,7 @@ Item {
     property bool isVideoActive
     property bool isAudioActive
 
-    signal joinRequested(isVideoActive : bool)
+    signal joinRequested(isVideoActive : bool, isAudioActive : bool)
 
     Item {
         id: videoContainer
@@ -153,7 +153,7 @@ Item {
                 highlighted: true
                 anchors.verticalCenter: parent.verticalCenter
 
-                onClicked: () => control.joinRequested(control.isVideoActive)
+                onClicked: () => control.joinRequested(control.isVideoActive, control.isAudioActive)
 
                 Accessible.id: "conference.prejoin.join"
                 Accessible.description: qsTr("Join the conference with the selected devices")

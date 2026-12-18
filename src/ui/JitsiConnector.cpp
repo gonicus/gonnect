@@ -1733,6 +1733,9 @@ void JitsiConnector::joinConference(const QString &conferenceId, const QString &
     setVideoMuted(!m_startWithVideo);
     setIsInConference(true);
 
+    GlobalMuteState::instance().setMuted(
+            !(startFlags & IConferenceConnector::StartFlag::AudioActive));
+
     if ((startFlags & IConferenceConnector::StartFlag::ScreenShareActive)
         || (startFlags & IConferenceConnector::StartFlag::WindowShareActive)) {
 

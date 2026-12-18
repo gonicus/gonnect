@@ -91,10 +91,12 @@ Item {
             }
         }
 
-        function joinPending(isVideoActive : bool) {
+        function joinPending(isVideoActive : bool, isAudioActive : bool) {
             const pending = internal.pendingStart
+            const mediaFlags = IConferenceConnector.StartFlag.VideoActive | IConferenceConnector.StartFlag.AudioActive
             const videoFlag = isVideoActive ? IConferenceConnector.StartFlag.VideoActive : 0
-            const startFlags = (pending.startFlags & ~IConferenceConnector.StartFlag.VideoActive) | videoFlag
+            const audioFlag = isAudioActive ? IConferenceConnector.StartFlag.AudioActive : 0
+            const startFlags = (pending.startFlags & ~mediaFlags) | videoFlag | audioFlag
 
             joinSettings.isVideoActiveOnJoin = isVideoActive
 
@@ -329,7 +331,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     onClicked: () => {
                         authButton.enabled = false
-                        control.startConference(roomTextField.text.trim())
+                        control.startConference(roomTextField.text.trim(), "", IConferenceConnector.StartFlag.AudioActive)
                     }
 
                     Component.onCompleted: () => {
@@ -392,7 +394,7 @@ Item {
                     text: 'Join Room'
                     anchors.horizontalCenter: parent.horizontalCenter
 
-                    onClicked: () => control.startConference(roomTextField2.text.trim())
+                    onClicked: () => control.startConference(roomTextField2.text.trim(), "", IConferenceConnector.StartFlag.AudioActive)
 
                     Accessible.id: "conference.room.join"
                 }
@@ -701,7 +703,7 @@ Item {
                                        && (internal.pendingStart.startFlags & IConferenceConnector.StartFlag.VideoActive) !== 0
                         isAudioActive: internal.isPreparing
                                        && (internal.pendingStart.startFlags & IConferenceConnector.StartFlag.AudioActive) !== 0
-                        onJoinRequested: isVideoActive => internal.joinPending(isVideoActive)
+                        onJoinRequested: (isVideoActive, isAudioActive) => internal.joinPending(isVideoActive, isAudioActive)
                     }
                 }
 
