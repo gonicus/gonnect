@@ -161,8 +161,7 @@ Rectangle {
         id: labelContainer
         visible: control.isUserLabelVisible
         implicitHeight: Math.max(verifiedIcon.height, nameLabel.height) + 2 * labelContainer.padding
-        implicitWidth: verifiedIcon.width + nameLabel.implicitWidth + 2 * labelContainer.padding
-        width: Math.min(labelContainer.implicitWidth, labelContainer.maximumWidth)
+        implicitWidth: labelRow.implicitWidth + 2 * labelContainer.padding
         anchors {
             verticalCenter: avatarImage.verticalCenter
             left: avatarImage.right
@@ -206,9 +205,16 @@ Rectangle {
                 leftPadding: internal.interpolate(1, Theme.d / 2)
                 rightPadding: internal.interpolate(1, Theme.d / 2)
                 anchors.verticalCenter: parent.verticalCenter
-                width: labelContainer.width - verifiedIcon.width - 2 * labelContainer.padding
+                width: Math.min(Math.ceil(nameMetrics.advanceWidth) + nameLabel.leftPadding + nameLabel.rightPadding,
+                                labelContainer.maximumWidth - verifiedIcon.width - 2 * labelContainer.padding)
 
                 Accessible.ignored: true
+
+                TextMetrics {
+                    id: nameMetrics
+                    font: nameLabel.font
+                    text: nameLabel.text
+                }
             }
         }
     }

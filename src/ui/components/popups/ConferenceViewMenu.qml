@@ -49,7 +49,10 @@ Popup {
 
                     ButtonGroup.group: viewModeButtonGroup
 
-                    onToggled: () => control.viewModeSelected(viewModeDelg.modelData.mode)
+                    onToggled: () => {
+                                   control.viewModeSelected(viewModeDelg.modelData.mode)
+                                   control.close()
+                               }
                 }
             }
         }
@@ -79,7 +82,10 @@ Popup {
 
                     ButtonGroup.group: sortButtonGroup
 
-                    onToggled: () => control.sortStrategySelected(sortDelg.modelData)
+                    onToggled: () => {
+                                   control.sortStrategySelected(sortDelg.modelData)
+                                   control.close()
+                               }
                 }
             }
         }
