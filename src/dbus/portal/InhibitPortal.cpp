@@ -80,6 +80,10 @@ void InhibitPortal::sessionStateReceived(const QDBusObjectPath &, const QVariant
 
 void InhibitPortal::queryEndResponse()
 {
+    if (!m_session) {
+        return;
+    }
+
     QDBusMessage message = QDBusMessage::createMethodCall(
             FREEDESKTOP_DBUS_PORTAL_SERVICE, FREEDESKTOP_DBUS_PORTAL_PATH, INHIBIT_PORTAL_INTERFACE,
             "QueryEndResponse");
