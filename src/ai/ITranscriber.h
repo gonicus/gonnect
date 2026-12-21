@@ -14,6 +14,7 @@ public:
     static constexpr int SampleRate = 16000;
 
     using FinalResultCallback = std::function<void(const QString &text, double start, double end)>;
+    using PartialResultCallback = std::function<void(const QString &text)>;
 
     virtual ~ITranscriber() = default;
 
@@ -32,7 +33,8 @@ public:
 
     // Loads the model
     virtual std::unique_ptr<ITranscriber>
-    createTranscriber(ITranscriber::FinalResultCallback onFinalResult, QString *description,
+    createTranscriber(ITranscriber::FinalResultCallback onFinalResult,
+                      ITranscriber::PartialResultCallback onPartialResult, QString *description,
                       QString *error) const = 0;
 };
 

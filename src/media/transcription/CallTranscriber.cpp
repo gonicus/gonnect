@@ -69,6 +69,10 @@ CallTranscriber::CallTranscriber(const ITranscriberFactory *factory, QObject *pa
                         << QStringLiteral("[%1] %2").arg(formatTime(start), text);
             });
 
+    connect(m_worker, &TranscriptionWorker::partialResult, this, [](const QString &text) {
+        qCInfo(lcTranscriber).noquote() << QStringLiteral("[partial] %1").arg(text);
+    });
+
     connect(m_worker, &TranscriptionWorker::ended, this,
             [](double audioSeconds, double realtimeFactor) {
                 qCInfo(lcTranscriber) << "transcription ended after" << audioSeconds

@@ -22,7 +22,7 @@ void TranscriptionWorker::load()
             [this](const QString &text, double start, double end) {
                 Q_EMIT finalResult(text, start - m_sectionStart, end - m_sectionStart);
             },
-            &description, &error);
+            [this](const QString &text) { Q_EMIT partialResult(text); }, &description, &error);
 
     Q_EMIT loaded(m_engine != nullptr, description, error, timer.elapsed() / 1000.0);
 }

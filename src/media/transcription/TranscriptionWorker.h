@@ -26,6 +26,7 @@ public:
 Q_SIGNALS:
     void loaded(bool ok, const QString &description, const QString &error, double seconds);
     void finalResult(const QString &test, double start, double end);
+    void partialResult(const QString &test);
     void ended(double duration, double realtimeFactor);
 
 private:
