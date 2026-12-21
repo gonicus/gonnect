@@ -20,9 +20,9 @@ public:
 
     bool inhibitActive() const override { return m_inhibitActive; }
 
-private:
-    void queryEndResponse();
+    void queryEndResponse() override;
 
+private:
     InhibitPortal *m_portal = nullptr;
     OrgFreedesktopScreenSaverInterface *m_screenSaverInterface = nullptr;
 

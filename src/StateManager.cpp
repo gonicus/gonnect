@@ -207,8 +207,8 @@ void StateManager::sessionStateChanged(bool, InhibitHelper::InhibitState state)
 
         // If there are active calls, inhibit session changes that would interrupt
         // the call. That allows (at least for ~60s) for a reaction of the user.
-        unsigned activeCalls = SIPCallManager::instance().activeCalls();
-        if (activeCalls) {
+        const unsigned activeCalls = SIPCallManager::instance().activeCalls();
+        if (activeCalls && !m_inhibitHelper->inhibitActive()) {
             qCDebug(lcStateHandling)
                     << "trying to inhibit session due to" << activeCalls << "active calls";
             m_inhibitHelper->inhibit(
@@ -216,9 +216,12 @@ void StateManager::sessionStateChanged(bool, InhibitHelper::InhibitState state)
                             | InhibitHelper::InhibitFlag::SUSPEND
                             | InhibitHelper::InhibitFlag::USER_SWITCH,
                     QObject::tr("There are %n active call(s).", "calls", activeCalls));
-        } else if (state == InhibitHelper::InhibitState::ENDING) {
-            SIPManager::instance().suspend();
+        } else {
+            m_inhibitHelper->queryEndResponse();
         }
+
+    } else if (state == InhibitHelper::InhibitState::ENDING) {
+        SIPManager::instance().suspend();
     }
 }
 

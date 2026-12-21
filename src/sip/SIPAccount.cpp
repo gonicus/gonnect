@@ -82,7 +82,7 @@ void SIPAccount::initialize()
     } else if (net == "ipv6") {
         m_transportNet = TRANSPORT_NET::IPv6;
     } else {
-        qCCritical(lcSIPAccount) << "invalid network [auto, ipv4, ipv6]:" << net;
+        qCCritical(lcSIPAccount) << "invalid transport [auto, ipv4, ipv6]:" << net;
         Q_EMIT initialized(false);
         return;
     }
