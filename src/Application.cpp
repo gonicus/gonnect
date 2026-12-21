@@ -12,6 +12,7 @@
 #include "AppSettings.h"
 #include "DateEventFeederManager.h"
 #include "BackgroundManager.h"
+#include "SentryController.h"
 #include <QLoggingCategory>
 #include <QTranslator>
 #include <QLibraryInfo>
@@ -169,12 +170,16 @@ void Application::sendArguments() const
 #ifdef Q_OS_LINUX
 void Application::hupSignalHandler(int)
 {
+    SentryController::markSessionEnding();
+
     char a = 1;
     (void)!::write(s_sighupFd[0], &a, sizeof(a));
 }
 
 void Application::termSignalHandler(int)
 {
+    SentryController::markSessionEnding();
+
     char a = 1;
     (void)!::write(s_sigtermFd[0], &a, sizeof(a));
 }
@@ -224,6 +229,8 @@ Application::~Application()
 
 void Application::shutdown()
 {
+    SentryController::markSessionEnding();
+
     NotificationManager::instance().shutdown();
     USBDevices::instance().shutdown();
 

@@ -10,7 +10,12 @@
 #include <QRegularExpression>
 #include <QStandardPaths>
 
+#include <atomic>
 #include <sentry.h>
+
+// Set from the SIGTERM/SIGHUP handlers, so this needs to be always lock free
+static std::atomic<bool> s_sessionEnding = false;
+static_assert(std::atomic<bool>::is_always_lock_free);
 
 using namespace Qt::StringLiterals;
 
@@ -125,6 +130,20 @@ static sentry_level_t sentryLogLevel(const uint logLevel)
     }
     return SENTRY_LEVEL_FATAL;
 }
+
+static sentry_value_t onCrash(const sentry_ucontext_t *uctx, sentry_value_t event, void *)
+{
+#ifdef Q_OS_LINUX
+    if (s_sessionEnding.load(std::memory_order_relaxed) && uctx && uctx->signum == SIGTRAP) {
+        sentry_value_decref(event);
+        return sentry_value_new_null();
+    }
+#else
+    Q_UNUSED(uctx)
+#endif
+    return event;
+}
+
 } // namespace
 
 SentryController::SentryController(QObject *parent) : QObject{ parent } { }
@@ -244,6 +263,7 @@ void SentryController::initSentry(const Application &app)
     sentry_options_set_require_user_consent(options, true);
     sentry_options_set_http_retry(options, 1);
     sentry_options_set_logger_enabled_when_crashed(options, false);
+    sentry_options_set_on_crash(options, onCrash, nullptr);
 
     const ReadOnlyConfdSettings settings;
     const QString dsn = settings.value(CrashReportDSNKey, "").toString();
@@ -279,6 +299,11 @@ void SentryController::closeSentry()
     qInstallMessageHandler(s_previousMessageHandler);
     sentry_close();
     m_isInitialized = false;
+}
+
+void SentryController::markSessionEnding() noexcept
+{
+    s_sessionEnding.store(true, std::memory_order_relaxed);
 }
 
 bool SentryController::hasPendingCrashReport() const
