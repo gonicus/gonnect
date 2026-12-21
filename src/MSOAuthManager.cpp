@@ -127,7 +127,7 @@ void MSOAuthManager::initAuthCodeFlow()
                                           "authorize"))
                     .toString();
     const QString tokenUrl =
-            settings.value("authorizationUrl",
+            settings.value("tokenUrl",
                            QStringLiteral(
                                    "https://login.microsoftonline.com/common/oauth2/v2.0/token"))
                     .toString();
