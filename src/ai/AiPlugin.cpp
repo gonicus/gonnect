@@ -24,8 +24,6 @@ QObject *AiPlugin::pluginObject()
 
 void AiPlugin::load()
 {
-    m_isLoaded = true;
-
     QString path = qEnvironmentVariable("GONNECT_AI_PLUGIN");
     if (path.isEmpty()) {
         if (const auto *info = PluginManager::instance().pluginByType("ai")) {
@@ -38,8 +36,6 @@ void AiPlugin::load()
         return;
     }
 
-    path = QDir(path).filePath("gonnect-ai");
-
     m_loader = new QPluginLoader(path, this);
     QObject *plugin = m_loader->instance();
     if (!plugin) {
@@ -49,10 +45,13 @@ void AiPlugin::load()
 
     const auto *root = qobject_cast<IAiPlugin *>(plugin);
     if (!root) {
-        qCWarning(lcAiPlugin) << m_loader->fileName() << "does not implement" << IAiPlugin_iid << "- ignoring";
+        qCWarning(lcAiPlugin) << m_loader->fileName() << "does not implement" << IAiPlugin_iid
+                              << "- ignoring";
         return;
     }
 
+    m_isLoaded = true;
     m_plugin = plugin;
-    qCInfo(lcAiPlugin).noquote().nospace() << "loaded AI plugin " << m_loader->fileName() << ", version " << root->version();
+    qCInfo(lcAiPlugin).noquote().nospace()
+            << "loaded AI plugin " << m_loader->fileName() << ", version " << root->version();
 }

@@ -32,8 +32,8 @@ public:
 
     // Loads the model
     virtual std::unique_ptr<ITranscriber>
-        createTranscriber(ITranscriber::FinalResultCallback onFinalResult,
-                                  QString *description, QString *error) const = 0;
+    createTranscriber(ITranscriber::FinalResultCallback onFinalResult, QString *description,
+                      QString *error) const = 0;
 };
 
 Q_DECLARE_INTERFACE(ITranscriberFactory, ITranscriberFactory_iid)

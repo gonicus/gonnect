@@ -10,7 +10,7 @@
 class IAiPlugin
 {
 public:
-    virtual  ~IAiPlugin() = default;
+    virtual ~IAiPlugin() = default;
 
     virtual QString version() const = 0;
 };

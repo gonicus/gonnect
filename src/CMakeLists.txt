@@ -842,6 +842,10 @@ qt_add_qml_module(gonnect
         media/VideoDevice.h
         media/VideoManager.h
         media/VideoManager.cpp
+        media/transcription/TranscriptionWorker.h
+        media/transcription/TranscriptionWorker.cpp
+        media/transcription/CallTranscriber.h
+        media/transcription/CallTranscriber.cpp
 
         platform/Credentials.h
         platform/Credentials.cpp
@@ -1119,6 +1123,7 @@ target_include_directories(gonnect
     usb
     usb/busylight
     media
+    media/transcription
     platform
     rtt
     webdav
