@@ -1,4 +1,5 @@
 samples/callhistory.db
+.qtcreator
 .agent-jail/
 node_modules/
 

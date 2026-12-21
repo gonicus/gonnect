@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.26)
 project(GOnnect VERSION 2.6.0 LANGUAGES CXX)
-
 include(cmake/CCache.cmake)
 include(cmake/Workarounds.cmake)
 include(cmake/Versioning.cmake)
@@ -120,7 +119,6 @@ target_include_directories(GOnnectVersion PUBLIC
 
 if(BUILD_TOOLS)
     add_subdirectory(emoji)
-    add_subdirectory(validate-config)
 endif()
 
 configure_file(
