@@ -27,6 +27,8 @@ public:
 
     virtual bool inhibitActive() const = 0;
 
+    virtual void queryEndResponse() { }
+
 Q_SIGNALS:
     void stateChanged(bool screensaverActive, InhibitHelper::InhibitState state);
 };
