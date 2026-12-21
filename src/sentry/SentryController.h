@@ -31,6 +31,8 @@ public:
     void initSentry(const Application &app);
     void closeSentry();
 
+    static void markSessionEnding() noexcept;
+
     bool hasPendingCrashReport() const;
     qsizetype pendingCrashModuleCount() const;
 
