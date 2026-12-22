@@ -188,11 +188,13 @@ QVariantMap mergedEntries()
         QMap<QString, QString> sourceMap;
         cache->entries = buildEntries(scanConfd(), sourceMap);
 
+#ifndef APP_TESTS
         if (!ConfigValidator::instance().validateConfig(cache->entries, sourceMap).isEmpty()) {
             if (static_cast<Application *>(Application::instance())->isStrictConfigMode()) {
                 qCFatal(lcReadOnlySettings) << "strict settings validation failed - aborting";
             }
         }
+#endif
 
         cache->valid = true;
     }

@@ -4,6 +4,7 @@ set(CMAKE_AUTORCC ON)
 include(FindPkgConfig)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Quick Test Concurrent)
+find_package(nlohmann_json_schema_validator REQUIRED)
 
 add_definitions(-DAPP_TESTS)
 enable_testing(true)
@@ -44,6 +45,7 @@ target_link_libraries(contactsTest
         Qt6::Quick
         Qt6::Test
         Qt6::Concurrent
+        nlohmann_json_schema_validator::validator
 )
 
 qt_add_executable(callRoutingTest
