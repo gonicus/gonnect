@@ -3,7 +3,7 @@ set(CMAKE_AUTORCC ON)
 
 include(FindPkgConfig)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Quick Test Concurrent)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick Test Concurrent Widgets)
 find_package(nlohmann_json_schema_validator REQUIRED)
 
 add_definitions(-DAPP_TESTS)
@@ -43,6 +43,7 @@ target_link_libraries(contactsTest
     PRIVATE
         Qt6::Core
         Qt6::Quick
+        Qt6::Widgets
         Qt6::Test
         Qt6::Concurrent
         nlohmann_json_schema_validator::validator
