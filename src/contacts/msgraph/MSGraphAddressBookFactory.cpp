@@ -15,7 +15,7 @@ QStringList MSGraphAddressBookFactory::configurations() const
                 settings.value(msOAuthGroup + QStringLiteral("/clientIdentifier"),
                                MS_APPLICATION_IDENTIFIER)
                         .toString();
-        const bool enabled = settings.value(group + QStringLiteral("enabled"), true).toBool();
+        const bool enabled = settings.value(group + QStringLiteral("/enabled"), true).toBool();
 
         if (enabled && !clientIdentifier.isEmpty()) {
             res.push_back(group);
