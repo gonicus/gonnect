@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QPluginLoader>
+#include "IAiPlugin.h"
 
 class AiPlugin : public QObject
 {
@@ -28,6 +29,15 @@ public:
         return qobject_cast<T *>(pluginObject());
     }
 
+    QString modelPath();
+    QHash<QString, QList<ModelEntry>> requiredModels();
+
+    template <typename T>
+    QList<ModelEntry> requiredModels()
+    {
+        return requiredModels().value(QString::fromLatin1(qobject_interface_iid<T *>()));
+    }
+
 private:
     explicit AiPlugin(QObject *parent = nullptr);
 
@@ -37,4 +47,6 @@ private:
     bool m_isLoaded = false;
     QPluginLoader *m_loader = nullptr;
     QPointer<QObject> m_plugin;
+
+    IAiPlugin *m_root = nullptr;
 };

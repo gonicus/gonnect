@@ -22,6 +22,16 @@ QObject *AiPlugin::pluginObject()
     return m_plugin;
 }
 
+QString AiPlugin::modelPath()
+{
+    return pluginObject() ? m_root->modelPath() : QString();
+}
+
+QHash<QString, QList<ModelEntry>> AiPlugin::requiredModels()
+{
+    return pluginObject() ? m_root->requiredModels() : QHash<QString, QList<ModelEntry>>();
+}
+
 void AiPlugin::load()
 {
     QString path = qEnvironmentVariable("GONNECT_AI_PLUGIN");
@@ -52,6 +62,7 @@ void AiPlugin::load()
 
     m_isLoaded = true;
     m_plugin = plugin;
+    m_root = qobject_cast<IAiPlugin *>(plugin);
     qCInfo(lcAiPlugin).noquote().nospace()
             << "loaded AI plugin " << m_loader->fileName() << ", version " << root->version();
 }
