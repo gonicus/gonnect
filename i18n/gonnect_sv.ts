@@ -11,7 +11,7 @@
     <message>
         <location filename="../src/ui/AboutWindow.qml" line="36"/>
         <source>GOnnect headline</source>
-        <translation>GOnnect headline</translation>
+        <translation>GOnnect-rubrik</translation>
     </message>
     <message>
         <location filename="../src/ui/AboutWindow.qml" line="74"/>
@@ -21,7 +21,7 @@
     <message>
         <location filename="../src/ui/AboutWindow.qml" line="79"/>
         <source>Version: v%1</source>
-        <translation>Översättning: v%1</translation>
+        <translation>Version: v%1</translation>
     </message>
     <message>
         <location filename="../src/ui/AboutWindow.qml" line="95"/>
@@ -99,12 +99,12 @@
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="83"/>
         <source>Header for the currently selected day: %1</source>
-        <translation>Rubrik för den dag som för närvarande är markerad:%1</translation>
+        <translation>Rubrik för den dag som för närvarande är markerad: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="130"/>
         <source>Me</source>
-        <translation>Jag...</translation>
+        <translation>Jag</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="149"/>
@@ -114,12 +114,12 @@
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="157"/>
         <source>%1, %2</source>
-        <translation>%1,%2</translation>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="265"/>
         <source>, via %1</source>
-        <translation>, via%1</translation>
+        <translation>, via %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="388"/>
@@ -219,7 +219,7 @@
     <message>
         <location filename="../src/ui/components/AdditionalInfo.qml" line="42"/>
         <source>Additional caller related information</source>
-        <translation>Ytterligare information om samtalsmottagaren</translation>
+        <translation>Ytterligare information om den som ringer</translation>
     </message>
     <message>
         <location filename="../src/ui/components/AdditionalInfo.qml" line="43"/>
@@ -232,7 +232,7 @@
     <message>
         <location filename="../src/contacts/AddressBookManager.cpp" line="228"/>
         <source>Failed to persist address book credentials: %1</source>
-        <translation>Misslyckades upprätthålla adressboksbehörigheter:%1</translation>
+        <translation>Kunde inte spara inloggningsuppgifterna för adressboken: %1</translation>
     </message>
 </context>
 <context>
@@ -444,12 +444,12 @@
     <message>
         <location filename="../src/AuthManager.cpp" line="169"/>
         <source>Failed to persist jitsi refresh token: %1</source>
-        <translation>Misslyckades upprätthålla jitsi uppdateringstecken:%1</translation>
+        <translation>Kunde inte spara uppdateringstoken för Jitsi: %1</translation>
     </message>
     <message>
         <location filename="../src/AuthManager.cpp" line="236"/>
         <source>Jitsi Meet login failed: %1</source>
-        <translation>Jitsi Meet- inloggning misslyckades:%1</translation>
+        <translation>Inloggning i Jitsi Meet misslyckades: %1</translation>
     </message>
 </context>
 <context>
@@ -552,12 +552,12 @@
     <message>
         <location filename="../src/calendar/caldav/CalDAVEventFeeder.cpp" line="88"/>
         <source>Authentication error for %1</source>
-        <translation>Behörighetskontrollfel för%1</translation>
+        <translation>Behörighetskontrollfel för %1</translation>
     </message>
     <message>
         <location filename="../src/calendar/caldav/CalDAVEventFeeder.cpp" line="114"/>
         <source>CalDAV source %1 repeatedly failed to sync - giving up</source>
-        <translation>CalDAV- källan%1 misslyckades upprepade gånger med att synka - att ge upp</translation>
+        <translation>Synkroniseringen av CalDAV-källan %1 misslyckades upprepade gånger - ger upp</translation>
     </message>
 </context>
 <context>
@@ -583,17 +583,17 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="109"/>
         <source>Security level of the ongoing call</source>
-        <translation>Säkerhetsnivån för den pågående utlysningen</translation>
+        <translation>Säkerhetsnivå för det pågående samtalet</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="123"/>
         <source>Call security details</source>
-        <translation>Ring säkerhetsdetaljer</translation>
+        <translation>Säkerhetsdetaljer för samtalet</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="124"/>
         <source>Detailed call security status: %1 / %2</source>
-        <translation>Detaljerad samtalssäkerhetsstatus:%1 /%2</translation>
+        <translation>Detaljerad samtalssäkerhetsstatus: %1 / %2</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="127"/>
@@ -623,7 +623,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="200"/>
         <source>Quality of the ongoing call</source>
-        <translation>Kvaliteten på den pågående utlysningen</translation>
+        <translation>Kvalitet på det pågående samtalet</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="221"/>
@@ -656,7 +656,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="253"/>
         <source>Numerical metric assessing transmission-side voice call quality: %1</source>
-        <translation>Numerisk metriska bedömning av röstsamtalskvalitet på överföringssidan:%1</translation>
+        <translation>Numeriskt mätvärde för röstkvaliteten på sändarsidan: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="259"/>
@@ -673,12 +673,12 @@
         <location filename="../src/ui/components/CallButtonBar.qml" line="280"/>
         <location filename="../src/ui/components/CallButtonBar.qml" line="390"/>
         <source>Jitter</source>
-        <translation>Jättare</translation>
+        <translation>Jitter</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="295"/>
         <source>Amount of transmission side jitter: %1</source>
-        <translation>Mängd överföringssidan jitter:%1</translation>
+        <translation>Jitter på sändarsidan: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="301"/>
@@ -689,7 +689,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="316"/>
         <source>Effective transmission side call delay: %1</source>
-        <translation>Effektiv fördröjning av överföringssidans anrop:%1</translation>
+        <translation>Effektiv samtalsfördröjning på sändarsidan: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="331"/>
@@ -704,27 +704,27 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="363"/>
         <source>Numerical metric assessing receiver-side voice/video call quality: %1</source>
-        <translation>Numerisk metriska bedömning av röst-/videosamtalskvalitet vid mottagarens sida:%1</translation>
+        <translation>Numeriskt mätvärde för röst-/videokvaliteten på mottagarsidan: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="384"/>
         <source>%1% of packets lost in receival</source>
-        <translation>%1% paket förlorade i retur</translation>
+        <translation>%1% av paketen förlorades vid mottagning</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="405"/>
         <source>Amount of receiver side jitter: %1</source>
-        <translation>Mängd mottagare sidojitter:%1</translation>
+        <translation>Jitter på mottagarsidan: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="426"/>
         <source>Effective receiver side call delay: %1</source>
-        <translation>Effektiv fördröjning av mottagarens sidoanrop:%1</translation>
+        <translation>Effektiv samtalsfördröjning på mottagarsidan: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="446"/>
         <source>Codec</source>
-        <translation>Kodc</translation>
+        <translation>Kodek</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="452"/>
@@ -734,12 +734,12 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="460"/>
         <source>Audio codec</source>
-        <translation>Ljudkodc</translation>
+        <translation>Ljudkodek</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="461"/>
         <source>The currently used audio codec and frequency: %1</source>
-        <translation>Ljudkod och ljudfrekvens som för närvarande används:%1</translation>
+        <translation>Ljudkodek och frekvens som används: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="508"/>
@@ -749,7 +749,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="509"/>
         <source>The duration in seconds the call has been active for: %1</source>
-        <translation>Längden i sekunder anropet har varit aktivt för:%1</translation>
+        <translation>Samtalets längd i sekunder: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="525"/>
@@ -759,7 +759,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="541"/>
         <source>Hold</source>
-        <translation>Vänta</translation>
+        <translation>Parkera</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="549"/>
@@ -769,12 +769,12 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="549"/>
         <source>Hold call</source>
-        <translation>Vänta med anrop</translation>
+        <translation>Parkera samtal</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="550"/>
         <source>Update the call hold state</source>
-        <translation>Uppdatera callhold-tillståndet</translation>
+        <translation>Uppdatera samtalets parkeringsläge</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="558"/>
@@ -789,7 +789,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="568"/>
         <source>Unmute microphone</source>
-        <translation>Omvänd mikrofon</translation>
+        <translation>Slå på mikrofonen</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="568"/>
@@ -859,7 +859,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="638"/>
         <source>More call options</source>
-        <translation>Fler köpoptioner</translation>
+        <translation>Fler samtalsalternativ</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="639"/>
@@ -894,7 +894,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="670"/>
         <source>Hangup call</source>
-        <translation>Upphängningssamtal</translation>
+        <translation>Lägg på samtalet</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="671"/>
@@ -912,7 +912,7 @@
     <message>
         <location filename="../src/ui/components/CallDetails.qml" line="122"/>
         <source>The current status code of the call: %1</source>
-        <translation>Anropets nuvarande statuskod:%1</translation>
+        <translation>Anropets nuvarande statuskod: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallDetails.qml" line="183"/>
@@ -927,17 +927,17 @@
     <message>
         <location filename="../src/ui/components/CallDetails.qml" line="202"/>
         <source>Unhold</source>
-        <translation>Ta bort</translation>
+        <translation>Återuppta</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallDetails.qml" line="202"/>
         <source>Hold</source>
-        <translation>Vänta</translation>
+        <translation>Parkera</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallDetails.qml" line="219"/>
         <source>Toggle the hold state to %1</source>
-        <translation>Växla lasttillståndet till%1</translation>
+        <translation>Växla parkeringsläget till %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallDetails.qml" line="238"/>
@@ -947,7 +947,7 @@
     <message>
         <location filename="../src/ui/components/CallDetails.qml" line="261"/>
         <source>Hangup call</source>
-        <translation>Upphängningssamtal</translation>
+        <translation>Lägg på samtalet</translation>
     </message>
 </context>
 <context>
@@ -955,17 +955,17 @@
     <message>
         <location filename="../src/sip/CallHistory.cpp" line="32"/>
         <source>Failed to create directory %1 to store the call history database.</source>
-        <translation>Misslyckades skapa katalog%1 för att lagra databasen med samtalshistorik.</translation>
+        <translation>Misslyckades skapa katalog %1 för att lagra databasen med samtalshistorik.</translation>
     </message>
     <message>
         <location filename="../src/sip/CallHistory.cpp" line="82"/>
         <source>Failed to open call history database: %1</source>
-        <translation>Misslyckades öppna anropshistorikdatabas:%1</translation>
+        <translation>Misslyckades öppna anropshistorikdatabas: %1</translation>
     </message>
     <message>
         <location filename="../src/sip/CallHistory.cpp" line="107"/>
         <source>Call history database is inconsistent. Please remove %1 and restart the App to re-initialize the database.</source>
-        <translation>Anropshistorikdatabasen är inkonsekvent. Ta bort%1 och starta om appen för att starta om databasen.</translation>
+        <translation>Databasen med samtalshistorik är inkonsekvent. Ta bort %1 och starta om appen för att initiera databasen på nytt.</translation>
     </message>
     <message>
         <location filename="../src/sip/CallHistory.cpp" line="409"/>
@@ -978,12 +978,12 @@
     <message>
         <location filename="../src/ui/components/CallItem.qml" line="64"/>
         <source>%1, %2</source>
-        <translation>%1,%2</translation>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallItem.qml" line="65"/>
         <source>Call %1 - company %2, location %3/%4</source>
-        <translation>Anrop%1 - företag%2, plats%3 /%4</translation>
+        <translation>Anrop %1 - företag %2, plats %3/%4</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallItem.qml" line="179"/>
@@ -1040,7 +1040,7 @@
         <source>Person(s)</source>
         <translation>
             <numerusform>Person</numerusform>
-            <numerusform>Persons</numerusform>
+            <numerusform>Personer</numerusform>
         </translation>
     </message>
     <message>
@@ -1059,7 +1059,7 @@
     <message>
         <location filename="../src/ui/components/CallerBigAvatar.qml" line="66"/>
         <source>is calling...</source>
-        <translation>Jag ringer...</translation>
+        <translation>ringer...</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallerBigAvatar.qml" line="81"/>
@@ -1069,7 +1069,7 @@
     <message>
         <location filename="../src/ui/components/CallerBigAvatar.qml" line="81"/>
         <source>Calling...</source>
-        <translation>Jag ringer...</translation>
+        <translation>Ringer upp...</translation>
     </message>
 </context>
 <context>
@@ -1077,7 +1077,7 @@
     <message>
         <location filename="../src/ui/CallsModel.cpp" line="416"/>
         <source>unknown number</source>
-        <translation>okänt antal</translation>
+        <translation>okänt nummer</translation>
     </message>
 </context>
 <context>
@@ -1085,12 +1085,12 @@
     <message>
         <location filename="../src/contacts/carddav/CardDAVAddressBookFeeder.cpp" line="109"/>
         <source>Authentication error for %1</source>
-        <translation>Behörighetskontrollfel för%1</translation>
+        <translation>Behörighetskontrollfel för %1</translation>
     </message>
     <message>
         <location filename="../src/contacts/carddav/CardDAVAddressBookFeeder.cpp" line="136"/>
         <source>CardDAV source %1 repeatedly failed to sync - giving up</source>
-        <translation>CardDAV- källkoden%1 misslyckades upprepade gånger med att synkronisera - att ge upp</translation>
+        <translation>Synkroniseringen av CardDAV-källan %1 misslyckades upprepade gånger - ger upp</translation>
     </message>
 </context>
 <context>
@@ -1127,12 +1127,12 @@
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="80"/>
         <source>Direct conversation with %1</source>
-        <translation>Direkt konversation med%1</translation>
+        <translation>Direkt konversation med %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="81"/>
         <source>Chat room %1</source>
-        <translation>Chattrum%1</translation>
+        <translation>Chattrum %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="122"/>
@@ -1162,7 +1162,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="176"/>
         <source>Leave</source>
-        <translation>Ledighet</translation>
+        <translation>Lämna</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="184"/>
@@ -1173,7 +1173,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="207"/>
         <source>End conference for all</source>
-        <translation>Slutkonferens för alla</translation>
+        <translation>Avsluta konferensen för alla</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="217"/>
@@ -1208,7 +1208,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="328"/>
         <source>Call %1</source>
-        <translation>Anropa%1</translation>
+        <translation>Anropa %1</translation>
     </message>
 </context>
 <context>
@@ -1216,29 +1216,29 @@
     <message>
         <location filename="../src/chat/ChatConnectorManager.cpp" line="49"/>
         <source>Failed to persist chat recovery code: %1</source>
-        <translation>Misslyckades upprätthålla chattåterställningskod:%1</translation>
+        <translation>Kunde inte spara chattens återställningskod: %1</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatConnectorManager.cpp" line="161"/>
         <location filename="../src/chat/ChatConnectorManager.cpp" line="242"/>
         <location filename="../src/chat/ChatConnectorManager.cpp" line="292"/>
         <source>Failed to receive secret for %1: %2</source>
-        <translation>Misslyckades ta emot hemlighet för%1:%2</translation>
+        <translation>Misslyckades ta emot hemlighet för %1: %2</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatConnectorManager.cpp" line="199"/>
         <source>Failed to save login secret for %1: %2</source>
-        <translation>Misslyckades spara inloggningshemlighet för%1:%2</translation>
+        <translation>Misslyckades spara inloggningshemlighet för %1: %2</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatConnectorManager.cpp" line="262"/>
         <source>Failed to save secret for %1: %2</source>
-        <translation>Misslyckades spara hemlighet för%1:%2</translation>
+        <translation>Misslyckades spara hemlighet för %1: %2</translation>
     </message>
     <message>
         <location filename="../src/chat/ChatConnectorManager.cpp" line="314"/>
         <source>Failed to store persistent storage secret for %1: %2</source>
-        <translation>Misslyckades lagra ihållande lagringshemlighet för%1:%2</translation>
+        <translation>Misslyckades lagra ihållande lagringshemlighet för %1: %2</translation>
     </message>
 </context>
 <context>
@@ -1284,7 +1284,7 @@
         <location filename="../src/ui/components/chat/ChatMessageBox.qml" line="716"/>
         <location filename="../src/ui/components/chat/ChatMessageBox.qml" line="833"/>
         <source>Strikethrough</source>
-        <translation>Genombrott</translation>
+        <translation>Genomstruken</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatMessageBox.qml" line="723"/>
@@ -1342,7 +1342,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatMessageBox.qml" line="861"/>
         <source>Type message</source>
-        <translation>Typmeddelande</translation>
+        <translation>Skriv meddelande</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatMessageBox.qml" line="862"/>
@@ -1378,7 +1378,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItem.qml" line="126"/>
         <source>%1, %2: %3</source>
-        <translation>%1,%2:%3</translation>
+        <translation>%1, %2: %3</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItem.qml" line="200"/>
@@ -1466,7 +1466,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItemContent.qml" line="50"/>
         <source>Message has been removed. Reason: %1</source>
-        <translation>Meddelandet har tagits bort. Orsak:%1</translation>
+        <translation>Meddelandet har tagits bort. Orsak: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItemContent.qml" line="52"/>
@@ -1484,12 +1484,12 @@
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItemRelatedContent.qml" line="47"/>
         <source>Start a new thread with message from %1</source>
-        <translation>Starta en ny tråd med brev från%1</translation>
+        <translation>Starta en ny tråd med meddelandet från %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItemRelatedContent.qml" line="48"/>
         <source>Answer to message from %1</source>
-        <translation>Svar på brev från%1</translation>
+        <translation>Svar på meddelande från %1</translation>
     </message>
 </context>
 <context>
@@ -1532,7 +1532,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="86"/>
         <source>Leave room...</source>
-        <translation>Lämna plats...</translation>
+        <translation>Lämna rummet...</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatRoomContextMenu.qml" line="92"/>
@@ -1643,7 +1643,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatUnjoinedPage.qml" line="134"/>
         <source>Decline</source>
-        <translation>Minska</translation>
+        <translation>Avböj</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatUnjoinedPage.qml" line="158"/>
@@ -1689,7 +1689,7 @@
     <message>
         <location filename="../src/ui/components/ChatWidget.qml" line="118"/>
         <source>Displays the current status of the widget: %1</source>
-        <translation>Visar aktuell status för komponenten:%1</translation>
+        <translation>Visar aktuell status för komponenten: %1</translation>
     </message>
 </context>
 <context>
@@ -1765,7 +1765,7 @@
     <message>
         <location filename="../src/ui/components/controls/ClipboardButton.qml" line="18"/>
         <source>Copy to clipboard: %1</source>
-        <translation>Kopiera till klippbordet:%1</translation>
+        <translation>Kopiera till klippbordet: %1</translation>
     </message>
 </context>
 <context>
@@ -1940,7 +1940,7 @@
     <message>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="219"/>
         <source>Lower hand</source>
-        <translation>Nedre handen</translation>
+        <translation>Ta ner handen</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="219"/>
@@ -1956,7 +1956,7 @@
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="238"/>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="242"/>
         <source>Hold</source>
-        <translation>Vänta</translation>
+        <translation>Parkera</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="242"/>
@@ -1966,7 +1966,7 @@
     <message>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="243"/>
         <source>Update the conference hold state</source>
-        <translation>Uppdatera konferenshålltillståndet</translation>
+        <translation>Uppdatera konferensens parkeringsläge</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="252"/>
@@ -1981,7 +1981,7 @@
     <message>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="262"/>
         <source>Unmute microphone</source>
-        <translation>Omvänd mikrofon</translation>
+        <translation>Slå på mikrofonen</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="262"/>
@@ -2043,7 +2043,7 @@
     <message>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="367"/>
         <source>Leave</source>
-        <translation>Ledighet</translation>
+        <translation>Lämna</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="387"/>
@@ -2053,7 +2053,7 @@
     <message>
         <location filename="../src/ui/components/ConferenceButtonBar.qml" line="395"/>
         <source>End conference for all</source>
-        <translation>Slutkonferens för alla</translation>
+        <translation>Avsluta konferensen för alla</translation>
     </message>
 </context>
 <context>
@@ -2165,7 +2165,7 @@
     <message>
         <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="26"/>
         <source>GOnnect terminated unexpectedly during its last run. Below you see exactly what information would be sent when submitting the report. Log messages have already been redacted automatically - feel free to edit or remove information.</source>
-        <translation>GOnnect terminated unexpectedly during its last run. Below you see exactly what information would be sent when submitting the report. Log messages have already been redacted automatically - feel free to edit or remove information.</translation>
+        <translation>GOnnect avslutades oväntat under den senaste körningen. Nedan ser du exakt vilken information som skickas med rapporten. Loggmeddelanden har redan rensats automatiskt på känsliga uppgifter - du kan fritt redigera eller ta bort information.</translation>
     </message>
     <message>
         <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="34"/>
@@ -2190,7 +2190,7 @@
     <message>
         <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="69"/>
         <source>Dismiss</source>
-        <translation>Utgå</translation>
+        <translation>Avfärda</translation>
     </message>
     <message>
         <location filename="../src/ui/components/crash/CrashReportWindow.qml" line="77"/>
@@ -2204,8 +2204,8 @@
         <location filename="../src/ui/components/crash/CrashTechnicalData.qml" line="20"/>
         <source>The report lists %n loaded librarie(s). They are required to assign the crash location to the source code.</source>
         <translation>
-            <numerusform>Rapporten listar%n laddade librarie. De är skyldiga att tilldela kraschplatsen till källkoden.</numerusform>
-            <numerusform>The report lists %n loaded libraries. They are required to assign the crash location to the source code.</numerusform>
+            <numerusform>Rapporten listar %n inläst bibliotek. Det behövs för att koppla kraschplatsen till källkoden.</numerusform>
+            <numerusform>Rapporten listar %n inlästa bibliotek. De behövs för att koppla kraschplatsen till källkoden.</numerusform>
         </translation>
     </message>
 </context>
@@ -2229,7 +2229,7 @@
     <message>
         <location filename="../src/ui/components/popups/CreateChatRoom.qml" line="144"/>
         <source>Join rule:</source>
-        <translation>Gå med i regel:</translation>
+        <translation>Regel för att gå med:</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/CreateChatRoom.qml" line="165"/>
@@ -2252,12 +2252,12 @@
     <message>
         <location filename="../src/platform/Credentials.cpp" line="119"/>
         <source>Storing credentials for %1 failed: %2</source>
-        <translation>Misslyckades lagra referenser för%1:%2</translation>
+        <translation>Kunde inte spara inloggningsuppgifterna för %1: %2</translation>
     </message>
     <message>
         <location filename="../src/platform/Credentials.cpp" line="201"/>
         <source>reading credentials for %1 failed: %2</source>
-        <translation>Misslyckades läsa referenser för%1:%2</translation>
+        <translation>Kunde inte läsa inloggningsuppgifterna för %1: %2</translation>
     </message>
 </context>
 <context>
@@ -2293,7 +2293,7 @@
     <message>
         <location filename="../src/ui/components/CustomWindowHeader.qml" line="33"/>
         <source>GOnnect window header</source>
-        <translation>GOnnect window header</translation>
+        <translation>GOnnect-fönsterrubrik</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CustomWindowHeader.qml" line="116"/>
@@ -2303,7 +2303,7 @@
     <message>
         <location filename="../src/ui/components/CustomWindowHeader.qml" line="170"/>
         <source>Close GOnnect window</source>
-        <translation>Stäng fönstret förgonnect</translation>
+        <translation>Stäng GOnnect-fönstret</translation>
     </message>
 </context>
 <context>
@@ -2311,7 +2311,7 @@
     <message>
         <location filename="../src/calendar/DateEventFeederManager.cpp" line="106"/>
         <source>Failed to persist calendar credentials: %1</source>
-        <translation>Misslyckades med att behålla kalenderreferenser:%1</translation>
+        <translation>Kunde inte spara inloggningsuppgifterna för kalendern: %1</translation>
     </message>
 </context>
 <context>
@@ -2357,12 +2357,12 @@
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="34"/>
         <source>Header for %1</source>
-        <translation>Header för%1</translation>
+        <translation>Rubrik för %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="41"/>
         <source>Today - %1</source>
-        <translation>Idag -%1</translation>
+        <translation>Idag - %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="41"/>
@@ -2373,7 +2373,7 @@
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="44"/>
         <source>Tomorrow - %1</source>
-        <translation>Imorgon -%1</translation>
+        <translation>Imorgon - %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="46"/>
@@ -2383,12 +2383,12 @@
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="112"/>
         <source>%1, %2</source>
-        <translation>%1,%2</translation>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="113"/>
         <source>Remaining time %1</source>
-        <translation>Återstående tid%1</translation>
+        <translation>Återstående tid %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="164"/>
@@ -2404,12 +2404,12 @@
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="177"/>
         <source>till %1</source>
-        <translation>till%1</translation>
+        <translation>till %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="178"/>
         <source>in %1</source>
-        <translation>i%1</translation>
+        <translation>om %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="216"/>
@@ -2457,7 +2457,7 @@
     <message>
         <location filename="../src/ui/components/DateEventsWidget.qml" line="64"/>
         <source>Displays the current status of the widget: %1</source>
-        <translation>Visar aktuell status för komponenten:%1</translation>
+        <translation>Visar aktuell status för komponenten: %1</translation>
     </message>
 </context>
 <context>
@@ -2490,7 +2490,7 @@
     <message>
         <location filename="../src/ui/components/popups/DesktopMediaSelection.qml" line="128"/>
         <source>Share</source>
-        <translation>Andel</translation>
+        <translation>Dela</translation>
     </message>
 </context>
 <context>
@@ -2509,7 +2509,7 @@
         <location filename="../src/ui/components/chat/DeviceVerification.qml" line="163"/>
         <location filename="../src/ui/components/chat/DeviceVerification.qml" line="248"/>
         <source>Recovery key</source>
-        <translation>Återvinningsnyckel</translation>
+        <translation>Återställningsnyckel</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/DeviceVerification.qml" line="171"/>
@@ -2593,7 +2593,7 @@
     <message>
         <location filename="../src/ui/components/controls/DtmfDialer.qml" line="26"/>
         <source>Character %1</source>
-        <translation>Tecken%1</translation>
+        <translation>Tecken %1</translation>
     </message>
 </context>
 <context>
@@ -2624,7 +2624,7 @@
     <message>
         <location filename="../src/ui/components/popups/EditChatRoom.qml" line="114"/>
         <source>Join rule:</source>
-        <translation>Gå med i regel:</translation>
+        <translation>Regel för att gå med:</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/EditChatRoom.qml" line="133"/>
@@ -2817,7 +2817,7 @@
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="58"/>
         <source>Proxy authentication required</source>
-        <translation>Krav på proxyautentisering</translation>
+        <translation>Proxyautentisering krävs</translation>
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="60"/>
@@ -2837,7 +2837,7 @@
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="124"/>
         <source>Busy here</source>
-        <translation>Jag är upptagen här.</translation>
+        <translation>Upptaget här</translation>
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="126"/>
@@ -2862,7 +2862,7 @@
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="144"/>
         <source>Bad gateway</source>
-        <translation>Dålig port</translation>
+        <translation>Felaktig gateway</translation>
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="146"/>
@@ -2882,7 +2882,7 @@
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="160"/>
         <source>Decline</source>
-        <translation>Minska</translation>
+        <translation>Avböjt</translation>
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="162"/>
@@ -2954,7 +2954,7 @@
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="215"/>
         <source>Established</source>
-        <translation>Inrättad</translation>
+        <translation>Upprättat</translation>
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="217"/>
@@ -2985,7 +2985,7 @@
         <location filename="../src/ui/EnumTranslation.cpp" line="259"/>
         <location filename="../src/ui/EnumTranslation.cpp" line="277"/>
         <source>Unknown state for %1</source>
-        <translation>Okänt tillstånd för%1</translation>
+        <translation>Okänt tillstånd för %1</translation>
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="261"/>
@@ -3010,12 +3010,12 @@
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="269"/>
         <source>%1 has been banned</source>
-        <translation>%1 har förbjudits</translation>
+        <translation>%1 har blivit bannlyst</translation>
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="271"/>
         <source>%1 has been unbanned</source>
-        <translation>%1 har inte förbjudits</translation>
+        <translation>%1 är inte längre bannlyst</translation>
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="273"/>
@@ -3025,7 +3025,7 @@
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="287"/>
         <source>Offline</source>
-        <translation>Avstängning</translation>
+        <translation>Offline</translation>
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="289"/>
@@ -3048,7 +3048,7 @@
     <message>
         <location filename="../src/ui/components/controls/FavIcon.qml" line="18"/>
         <source>Unset favorite</source>
-        <translation>Avinstallera favorit</translation>
+        <translation>Ta bort favoritmarkering</translation>
     </message>
     <message>
         <location filename="../src/ui/components/controls/FavIcon.qml" line="18"/>
@@ -3173,7 +3173,7 @@
         <source>Shall the following file(s) be sent? (%1)</source>
         <translation>
             <numerusform>Ska följande fil skickas? (%1)</numerusform>
-            <numerusform>Shall the following files be sent? (%1)</numerusform>
+            <numerusform>Ska följande filer skickas? (%1)</numerusform>
         </translation>
     </message>
     <message>
@@ -3213,7 +3213,7 @@
     <message>
         <location filename="../src/usb/HeadsetDeviceProxy.cpp" line="81"/>
         <source>Call active</source>
-        <translation>Ring aktivt</translation>
+        <translation>Samtal aktivt</translation>
     </message>
     <message>
         <location filename="../src/usb/HeadsetDeviceProxy.cpp" line="118"/>
@@ -3237,7 +3237,7 @@
         <location filename="../src/usb/HeadsetDeviceProxy.cpp" line="150"/>
         <location filename="../src/usb/HeadsetDeviceProxy.cpp" line="194"/>
         <source>On Hold</source>
-        <translation>Vänta</translation>
+        <translation>Parkerat</translation>
     </message>
     <message>
         <location filename="../src/usb/HeadsetDeviceProxy.cpp" line="228"/>
@@ -3256,7 +3256,7 @@
     <message>
         <location filename="../src/ui/components/HistoryList.qml" line="37"/>
         <source>History</source>
-        <translation>Bakgrund</translation>
+        <translation>Historik</translation>
     </message>
     <message>
         <location filename="../src/ui/components/HistoryList.qml" line="38"/>
@@ -3271,22 +3271,22 @@
     <message>
         <location filename="../src/ui/components/HistoryList.qml" line="78"/>
         <source>Header for the currently selected day: %1</source>
-        <translation>Rubrik för den dag som för närvarande är markerad:%1</translation>
+        <translation>Rubrik för den dag som för närvarande är markerad: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/HistoryList.qml" line="133"/>
         <source>%1, %2, %3</source>
-        <translation>%1,%2,%3</translation>
+        <translation>%1, %2, %3</translation>
     </message>
     <message>
         <location filename="../src/ui/components/HistoryList.qml" line="134"/>
         <source>Company %1, location %2, duration %3</source>
-        <translation>Företag%1, plats%2, varaktighet%3</translation>
+        <translation>Företag %1, plats %2, varaktighet %3</translation>
     </message>
     <message>
         <location filename="../src/ui/components/HistoryList.qml" line="250"/>
         <source>, via %1</source>
-        <translation>, via%1</translation>
+        <translation>, via %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/HistoryList.qml" line="370"/>
@@ -3352,7 +3352,7 @@
     <message>
         <location filename="../src/ui/components/HistoryWidget.qml" line="26"/>
         <source>History</source>
-        <translation>Bakgrund</translation>
+        <translation>Historik</translation>
     </message>
     <message>
         <location filename="../src/ui/components/HistoryWidget.qml" line="89"/>
@@ -3528,7 +3528,7 @@
     <message>
         <location filename="../src/ui/components/popups/InvitedToChatRoom.qml" line="98"/>
         <source>Decline</source>
-        <translation>Minska</translation>
+        <translation>Avböj</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/InvitedToChatRoom.qml" line="110"/>
@@ -3541,7 +3541,7 @@
     <message>
         <location filename="../src/chat/IpcChatRoom.cpp" line="231"/>
         <source>The file %1 cannot be uploaded because its size of %2 exceeds the allowed maximum of %3.</source>
-        <translation>Filen%1 kan inte laddas upp eftersom dess storlek%2 överskrider det tillåtna maximumet%3.</translation>
+        <translation>Filen %1 kan inte laddas upp eftersom dess storlek %2 överskrider det tillåtna maximumet %3.</translation>
     </message>
 </context>
 <context>
@@ -3549,12 +3549,12 @@
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="486"/>
         <source>The file %1 exceeds the file size limit of %2 and cannot be sent.</source>
-        <translation>Filen%1 överskrider filstorleksgränsen%2 och kan inte skickas.</translation>
+        <translation>Filen %1 överskrider filstorleksgränsen %2 och kan inte skickas.</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="983"/>
         <source>The IPC client of %1 repeatedly reported network errors.</source>
-        <translation>IPC- klienten%1 rapporterade upprepade gånger nätverksfel.</translation>
+        <translation>IPC-klienten %1 rapporterade upprepade gånger nätverksfel.</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="998"/>
@@ -3576,52 +3576,52 @@
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2354"/>
         <source>Image sent by %1</source>
-        <translation>Bild skickad av%1</translation>
+        <translation>Bild skickad av %1</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2356"/>
         <source>[%1] Image sent by %2</source>
-        <translation>[%1] Bild skickad av%2</translation>
+        <translation>[%1] Bild skickad av %2</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2362"/>
         <source>Audio file sent by %1</source>
-        <translation>Ljudfil skickad av%1</translation>
+        <translation>Ljudfil skickad av %1</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2364"/>
         <source>[%1] Audio file sent by %2</source>
-        <translation>[%1] Ljudfil skickad av%2</translation>
+        <translation>[%1] Ljudfil skickad av %2</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2371"/>
         <source>Video file sent by %1</source>
-        <translation>Videofil skickad av%1</translation>
+        <translation>Videofil skickad av %1</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2373"/>
         <source>[%1] Video file sent by %2</source>
-        <translation>[%1] Videofil skickad av%2</translation>
+        <translation>[%1] Videofil skickad av %2</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2380"/>
         <source>File sent by %1</source>
-        <translation>Fil skickad av%1</translation>
+        <translation>Fil skickad av %1</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2382"/>
         <source>[%1] File sent by %2</source>
-        <translation>[%1] Fil skickad av%2</translation>
+        <translation>[%1] Fil skickad av %2</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2389"/>
         <source>Message from %1</source>
-        <translation>Brev från%1</translation>
+        <translation>Meddelande från %1</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2391"/>
         <source>[%1] Message from %2</source>
-        <translation>[%1] Meddelande från%2</translation>
+        <translation>[%1] Meddelande från %2</translation>
     </message>
 </context>
 <context>
@@ -3629,7 +3629,7 @@
     <message>
         <location filename="../src/ui/JitsiConnector.cpp" line="198"/>
         <source>[%1] Message from %2</source>
-        <translation>[%1] Meddelande från%2</translation>
+        <translation>[%1] Meddelande från %2</translation>
     </message>
     <message>
         <location filename="../src/ui/JitsiConnector.cpp" line="250"/>
@@ -3645,7 +3645,7 @@
         <location filename="../src/ui/JitsiConnector.cpp" line="798"/>
         <location filename="../src/ui/JitsiConnector.cpp" line="1580"/>
         <source>Failed to persist room password: %1</source>
-        <translation>Misslyckades behålla rumslösenord:%1</translation>
+        <translation>Kunde inte spara rummets lösenord: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/JitsiConnector.cpp" line="1004"/>
@@ -3742,12 +3742,12 @@
     <message>
         <location filename="../src/ui/components/popups/KnockedParticipant.qml" line="58"/>
         <source>No</source>
-        <translation>Ej tillämpligt</translation>
+        <translation>Nej</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/KnockedParticipant.qml" line="69"/>
         <source>Yes</source>
-        <translation>Ja, det är jag.</translation>
+        <translation>Ja</translation>
     </message>
 </context>
 <context>
@@ -3755,19 +3755,19 @@
     <message>
         <location filename="../src/contacts/ldap/LDAPAddressBookFeeder.cpp" line="133"/>
         <source>Authentication error for %1</source>
-        <translation>Behörighetskontrollfel för%1</translation>
+        <translation>Behörighetskontrollfel för %1</translation>
     </message>
     <message>
         <location filename="../src/contacts/ldap/LDAPAddressBookFeeder.cpp" line="252"/>
         <location filename="../src/contacts/ldap/LDAPAddressBookFeeder.cpp" line="268"/>
         <location filename="../src/contacts/ldap/LDAPAddressBookFeeder.cpp" line="290"/>
         <source>LDAP error: %1</source>
-        <translation>LDAP- fel:%1</translation>
+        <translation>LDAP-fel: %1</translation>
     </message>
     <message>
         <location filename="../src/contacts/ldap/LDAPAddressBookFeeder.cpp" line="377"/>
         <source>Failed to initialize LDAP connection: %1</source>
-        <translation>Misslyckades initiera LDAP- anslutning:%1</translation>
+        <translation>Misslyckades initiera LDAP-anslutning: %1</translation>
     </message>
 </context>
 <context>
@@ -3801,7 +3801,7 @@
     <message>
         <location filename="../src/MSOAuthManager.cpp" line="70"/>
         <source>Failed to clear refresh token for Microsoft login: %1</source>
-        <translation>Misslyckades rensa uppdateringssymbolen för Microsoft- inloggning:%1</translation>
+        <translation>Kunde inte ta bort uppdateringstoken för Microsoft-inloggningen: %1</translation>
     </message>
     <message>
         <location filename="../src/MSOAuthManager.cpp" line="105"/>
@@ -3812,7 +3812,7 @@
         <location filename="../src/MSOAuthManager.cpp" line="148"/>
         <source>Login to the Microsoft account has been received by GOnnect. GOnnect will continue the authorization process now. You can close this page now.</source>
         <extracomment>This is text is displayed in the web browser after the user successfully logged in to the microsoft account.</extracomment>
-        <translation>Logga in på Microsoft-kontot har mottagits av GOnnect. GOnnect kommer att fortsätta behörighetsprocessen nu. Du kan stänga denna sida nu.</translation>
+        <translation>GOnnect har tagit emot inloggningen till Microsoft-kontot. GOnnect fortsätter nu med auktoriseringen. Du kan stänga den här sidan.</translation>
     </message>
     <message>
         <location filename="../src/MSOAuthManager.cpp" line="166"/>
@@ -3823,7 +3823,7 @@
         <location filename="../src/MSOAuthManager.cpp" line="188"/>
         <source>Login failed: %1
 %2</source>
-        <translation>Login failed: %1
+        <translation>Inloggningen misslyckades: %1
 %2</translation>
     </message>
     <message>
@@ -3864,7 +3864,7 @@
     <message>
         <location filename="../src/MSOAuthManager.cpp" line="295"/>
         <source>Failed to persist refresh token for Microsoft login: %1</source>
-        <translation>Misslyckades fortsätta uppdatera token för Microsoft- inloggning:%1</translation>
+        <translation>Kunde inte spara uppdateringstoken för Microsoft-inloggningen: %1</translation>
     </message>
 </context>
 <context>
@@ -3883,7 +3883,7 @@
     <message>
         <location filename="../src/Main.qml" line="31"/>
         <source>GOnnect provides quick access to functionality by providing a system tray. Your desktop environment does not provide one.</source>
-        <translation>GOnnect provides quick access to functionality by providing a system tray. Your desktop environment does not provide one.</translation>
+        <translation>GOnnect kan ge snabb åtkomst till funktioner via systemfältet. Din skrivbordsmiljö har inget systemfält.</translation>
     </message>
     <message>
         <location filename="../src/Main.qml" line="38"/>
@@ -3895,9 +3895,9 @@
         <source>GOnnect has detected a crash on its last run. If you want to help fixing the issue by providing information, press &apos;Continue&apos;. You can review and select the data to be sent to the developers.
 
 Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes on startup.</source>
-        <translation>GOnnect has detected a crash on its last run. If you want to help fixing the issue by providing information, press &apos;Continue&apos;. You can review and select the data to be sent to the developers.
+        <translation>GOnnect har upptäckt en krasch vid den senaste körningen. Om du vill hjälpa till att åtgärda problemet genom att lämna information trycker du på &apos;Fortsätt&apos;. Du kan granska och välja vilka data som ska skickas till utvecklarna.
 
-Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes on startup.</translation>
+Tryck annars på &apos;Ignorera&apos;, så slutar GOnnect att söka efter krascher vid start.</translation>
     </message>
     <message>
         <location filename="../src/Main.qml" line="40"/>
@@ -3917,7 +3917,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/Main.qml" line="50"/>
         <source>GOnnect is under testing for your operating system and is not yet officially released. There is no feature parity with the Linux version yet, and there may be bugs that we didn&apos;t find yet. You&apos;re welcome with reporting these issues on github. Happy testing!</source>
-        <translation>GOnnect is under testing for your operating system and is not yet officially released. There is no feature parity with the Linux version yet, and there may be bugs that we didn&apos;t find yet. You&apos;re welcome with reporting these issues on github. Happy testing!</translation>
+        <translation>GOnnect testas för närvarande för ditt operativsystem och är ännu inte officiellt släppt. Alla funktioner i Linux-versionen finns inte ännu, och det kan finnas fel som vi inte har hittat. Rapportera gärna sådana problem på GitHub. Lycka till med testningen!</translation>
     </message>
     <message>
         <location filename="../src/Main.qml" line="80"/>
@@ -3927,12 +3927,12 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/Main.qml" line="108"/>
         <source>Please enter the password for %1:</source>
-        <translation>Ange lösenordet för%1:</translation>
+        <translation>Ange lösenordet för %1:</translation>
     </message>
     <message>
         <location filename="../src/Main.qml" line="145"/>
         <source>Please enter the recovery key for %1:</source>
-        <translation>Ange återställningsnyckeln för%1:</translation>
+        <translation>Ange återställningsnyckeln för %1:</translation>
     </message>
     <message>
         <location filename="../src/Main.qml" line="160"/>
@@ -3957,7 +3957,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/Main.qml" line="184"/>
         <source>SIP registration failed with status %1: %2</source>
-        <translation>SIP- registrering misslyckades med status%1:%2</translation>
+        <translation>SIP-registrering misslyckades med status %1: %2</translation>
     </message>
     <message>
         <location filename="../src/Main.qml" line="247"/>
@@ -3967,7 +3967,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/Main.qml" line="253"/>
         <source>Fatal Error</source>
-        <translation>Dödligt fel</translation>
+        <translation>Allvarligt fel</translation>
     </message>
 </context>
 <context>
@@ -3975,17 +3975,17 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/MainTabBar.qml" line="220"/>
         <source>Tab %1, %2 unread</source>
-        <translation>Fliken%1,%2 oläst</translation>
+        <translation>Fliken %1, %2 oläst</translation>
     </message>
     <message>
         <location filename="../src/ui/components/MainTabBar.qml" line="221"/>
         <source>Tab %1</source>
-        <translation>Fliken%1</translation>
+        <translation>Fliken %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/MainTabBar.qml" line="260"/>
         <source>Options for %1</source>
-        <translation>Alternativ för%1</translation>
+        <translation>Alternativ för %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/MainTabBar.qml" line="396"/>
@@ -4170,7 +4170,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/PageCreationWindow.qml" line="180"/>
         <source>Cancel button to exit the page creation/update window</source>
-        <translation>Avbryt knappen för att avsluta fönstret för skapande/uppdatering av sidor</translation>
+        <translation>Avbryt-knapp för att lämna fönstret för att skapa/uppdatera sidor</translation>
     </message>
     <message>
         <location filename="../src/ui/PageCreationWindow.qml" line="187"/>
@@ -4185,7 +4185,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/PageCreationWindow.qml" line="195"/>
         <source>page</source>
-        <translation>för</translation>
+        <translation>sida</translation>
     </message>
     <message>
         <location filename="../src/ui/PageCreationWindow.qml" line="197"/>
@@ -4211,7 +4211,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/chat/PinnedChatMessagesList.qml" line="129"/>
         <source>Unpin</source>
-        <translation>Unpin (oavgjort)</translation>
+        <translation>Lossa</translation>
     </message>
 </context>
 <context>
@@ -4268,8 +4268,8 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
         <location filename="../src/ui/components/popups/PublicRoomSearch.qml" line="164"/>
         <source>%n member(s), topic: %1</source>
         <translation>
-            <numerusform>%n medlem, ämne:%1</numerusform>
-            <numerusform>%n members, topic: %1</numerusform>
+            <numerusform>%n medlem, ämne: %1</numerusform>
+            <numerusform>%n medlemmar, ämne: %1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -4277,7 +4277,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
         <source>%n member(s)</source>
         <translation>
             <numerusform>%n medlem</numerusform>
-            <numerusform>%n members</numerusform>
+            <numerusform>%n medlemmar</numerusform>
         </translation>
     </message>
     <message>
@@ -4308,8 +4308,8 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
         <source>There are %n active call(s).</source>
         <comment>calls</comment>
         <translation>
-            <numerusform>Det finns%n aktiva samtal.</numerusform>
-            <numerusform>There are %n active calls.</numerusform>
+            <numerusform>Det finns %n aktivt samtal.</numerusform>
+            <numerusform>Det finns %n aktiva samtal.</numerusform>
         </translation>
     </message>
     <message>
@@ -4368,7 +4368,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/sip/SIPCallRoutingHop.cpp" line="49"/>
         <source>Code %1</source>
-        <translation>Kod%1</translation>
+        <translation>Kod %1</translation>
     </message>
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="12"/>
@@ -4493,7 +4493,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="36"/>
         <source>Saint Barthelemy</source>
-        <translation>Heliga Barthelemi</translation>
+        <translation>S:t Barthélemy</translation>
     </message>
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="37"/>
@@ -4558,7 +4558,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="49"/>
         <source>Democratic Republic of the Congo</source>
-        <translation>Övriga upplysningar</translation>
+        <translation>Kongo-Kinshasa</translation>
     </message>
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="50"/>
@@ -4578,7 +4578,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="53"/>
         <source>Ivory Coast</source>
-        <translation>Vävnadskust</translation>
+        <translation>Elfenbenskusten</translation>
     </message>
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="54"/>
@@ -4623,7 +4623,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="62"/>
         <source>Curacao</source>
-        <translation>Ingefära</translation>
+        <translation>Curaçao</translation>
     </message>
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="63"/>
@@ -5293,7 +5293,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="196"/>
         <source>Reunion</source>
-        <translation>Återförening</translation>
+        <translation>Réunion</translation>
     </message>
     <message>
         <location filename="../src/contacts/PhoneCodeLookup.cpp" line="197"/>
@@ -5611,7 +5611,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/RTTDisplay.qml" line="47"/>
         <source>%1: %2</source>
-        <translation>%1:%2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../src/ui/components/RTTDisplay.qml" line="47"/>
@@ -5631,9 +5631,9 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
         <source>%n of %2 have read this message:
 %3</source>
         <translation>
-            <numerusform>%n of %2 have read this message:
+            <numerusform>%n av %2 har läst det här meddelandet:
 %3</numerusform>
-            <numerusform>%n of %2 have read this message:
+            <numerusform>%n av %2 har läst det här meddelandet:
 %3</numerusform>
         </translation>
     </message>
@@ -5654,17 +5654,17 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/sip/RingToneFactory.cpp" line="16"/>
         <source>ringTone</source>
-        <translation>ringTon</translation>
+        <translation>425,0,1000,4000,0</translation>
     </message>
     <message>
         <location filename="../src/sip/RingToneFactory.cpp" line="22"/>
         <source>busyTone</source>
-        <translation>upptagenTon</translation>
+        <translation>425,0,480,480,0</translation>
     </message>
     <message>
         <location filename="../src/sip/RingToneFactory.cpp" line="28"/>
         <source>congestionTone</source>
-        <translation>trängselTon</translation>
+        <translation>425,0,240,240,0</translation>
     </message>
     <message>
         <location filename="../src/sip/RingToneFactory.cpp" line="34"/>
@@ -5674,7 +5674,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/sip/RingToneFactory.cpp" line="40"/>
         <source>endTone</source>
-        <translation>EndTone</translation>
+        <translation>425,0,200,200,200,200,200,200,-1</translation>
     </message>
 </context>
 <context>
@@ -5695,47 +5695,47 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/sip/SIPAccount.cpp" line="95"/>
         <source>&apos;userUri&apos; is no valid SIP URI: %1</source>
-        <translation>&quot;userUri&quot; är ingen giltig SIP URI:%1</translation>
+        <translation>&apos;userUri&apos; är ingen giltig SIP-URI: %1</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPAccount.cpp" line="103"/>
         <source>&apos;userUri&apos; is required</source>
-        <translation>&quot;UserUri&quot; krävs</translation>
+        <translation>&apos;userUri&apos; krävs</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPAccount.cpp" line="113"/>
         <source>&apos;voiceMailUri&apos; is no valid SIP URI: %1</source>
-        <translation>&apos;voicePostUri&apos; är ingen giltig SIP URI:%1</translation>
+        <translation>&apos;voiceMailUri&apos; är ingen giltig SIP-URI: %1</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPAccount.cpp" line="128"/>
         <source>&apos;registrarUri&apos; is no valid SIP URI: %1</source>
-        <translation>&apos;RegistrarUri&apos; är ingen giltig SIP URI:%1</translation>
+        <translation>&apos;registrarUri&apos; är ingen giltig SIP-URI: %1</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPAccount.cpp" line="153"/>
         <source>&apos;registrarUri&apos; is required</source>
-        <translation>&quot;RegistrarUri&quot; krävs</translation>
+        <translation>&apos;registrarUri&apos; krävs</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPAccount.cpp" line="164"/>
         <source>&apos;proxies&apos; contains invalid SIP URI entry: %1</source>
-        <translation>&apos;Proxies&apos; innehåller ogiltig SIP- URI- post:%1</translation>
+        <translation>&apos;proxies&apos; innehåller en ogiltig SIP-URI: %1</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPAccount.cpp" line="514"/>
         <source>Failed to create %1: %2</source>
-        <translation>Misslyckades skapa%1:%2</translation>
+        <translation>Misslyckades skapa %1: %2</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPAccount.cpp" line="1095"/>
         <source>Failed to persist SIP credentials: %1</source>
-        <translation>Misslyckades behålla SIP- referenser:%1</translation>
+        <translation>Kunde inte spara SIP-inloggningsuppgifterna: %1</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPAccount.cpp" line="1336"/>
         <source>No usable SRTP crypto suite available for account %1</source>
-        <translation>Ingen användbar SRTP kryptosvit tillgänglig för konto%1</translation>
+        <translation>Ingen användbar SRTP kryptosvit tillgänglig för konto %1</translation>
     </message>
 </context>
 <context>
@@ -5761,7 +5761,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/sip/SIPCall.cpp" line="940"/>
         <source>Active call with %1</source>
-        <translation>Aktivt samtal med%1</translation>
+        <translation>Aktivt samtal med %1</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPCall.cpp" line="969"/>
@@ -5784,7 +5784,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/sip/SIPCallManager.cpp" line="211"/>
         <source>Via: %1</source>
-        <translation>Via:%1</translation>
+        <translation>Via: %1</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPCallManager.cpp" line="225"/>
@@ -5801,7 +5801,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/sip/SIPCallManager.cpp" line="864"/>
         <source>Missed call from %1</source>
-        <translation>Missade samtal från%1</translation>
+        <translation>Missat samtal från %1</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPCallManager.cpp" line="897"/>
@@ -5823,17 +5823,17 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
         <location filename="../src/sip/SIPTemplate.cpp" line="66"/>
         <location filename="../src/sip/SIPTemplate.cpp" line="72"/>
         <source>Failed to write to %1</source>
-        <translation>Misslyckades skriva till%1</translation>
+        <translation>Misslyckades skriva till %1</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPTemplate.cpp" line="91"/>
         <source>Failed to copy %1 to the config space</source>
-        <translation>Misslyckades kopiera%1 till inställningsutrymmet</translation>
+        <translation>Misslyckades kopiera %1 till inställningsutrymmet</translation>
     </message>
     <message>
         <location filename="../src/sip/SIPTemplate.cpp" line="96"/>
         <source>Source file %1 does not exist</source>
-        <translation>Källfilen%1 finns inte</translation>
+        <translation>Källfilen %1 finns inte</translation>
     </message>
 </context>
 <context>
@@ -5841,7 +5841,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/search/SearchCategoryItem.qml" line="20"/>
         <source>Search result category filter %1</source>
-        <translation>Sökresultatkategorifilter%1</translation>
+        <translation>Sökresultatkategorifilter %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/search/SearchCategoryItem.qml" line="21"/>
@@ -5859,7 +5859,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/search/SearchCategoryList.qml" line="43"/>
         <source>History</source>
-        <translation>Bakgrund</translation>
+        <translation>Historik</translation>
     </message>
     <message>
         <location filename="../src/ui/components/search/SearchCategoryList.qml" line="47"/>
@@ -5890,12 +5890,12 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/search/SearchResultCategory.qml" line="18"/>
         <source>Search result category %1</source>
-        <translation>Sökresultatkategori%1</translation>
+        <translation>Sökresultatkategori %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/search/SearchResultCategory.qml" line="19"/>
         <source>Divider for the individual search result items by category</source>
-        <translation>Utdelning för enskilda sökresultatposter per kategori</translation>
+        <translation>Avdelare för enskilda sökresultat efter kategori</translation>
     </message>
 </context>
 <context>
@@ -5921,12 +5921,12 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/search/SearchResultNumberItem.qml" line="58"/>
         <source>Selected favorite number %1</source>
-        <translation>Väljt favoritnummer%1</translation>
+        <translation>Valt favoritnummer %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/search/SearchResultNumberItem.qml" line="58"/>
         <source>Selected phone number %1</source>
-        <translation>Valt telefonnummer%1</translation>
+        <translation>Valt telefonnummer %1</translation>
     </message>
 </context>
 <context>
@@ -5985,7 +5985,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
         <location filename="../src/ui/components/popups/SearchResultPopup.qml" line="335"/>
         <source>in %1</source>
         <extracomment>Search submenu item under &quot;Create chatroom xyz&quot;; %1 will be replaced with chat provider&apos;s display name</extracomment>
-        <translation>i%1</translation>
+        <translation>i %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/SearchResultPopup.qml" line="359"/>
@@ -6000,7 +6000,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/popups/SearchResultPopup.qml" line="407"/>
         <source>History</source>
-        <translation>Bakgrund</translation>
+        <translation>Historik</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/SearchResultPopup.qml" line="538"/>
@@ -6011,8 +6011,8 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
         <location filename="../src/ui/components/popups/SearchResultPopup.qml" line="711"/>
         <source>%n more contact(s) found</source>
         <translation>
-            <numerusform>%n mer kontakt hittades</numerusform>
-            <numerusform>%n more contacts found</numerusform>
+            <numerusform>%n kontakt till hittades</numerusform>
+            <numerusform>%n kontakter till hittades</numerusform>
         </translation>
     </message>
     <message>
@@ -6029,7 +6029,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
         <location filename="../src/ui/components/popups/SearchResultPopup.qml" line="761"/>
         <source>%1, %2</source>
         <extracomment>%1 is placeholder for the name, %2 for the formatted date string</extracomment>
-        <translation>%1,%2</translation>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/SearchResultPopup.qml" line="763"/>
@@ -6077,7 +6077,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/SettingsPage.qml" line="221"/>
         <source>Disable USB headset mute state propagation</source>
-        <translation>Inaktivera USB-headset med ljuddämpande tillstånd</translation>
+        <translation>Inaktivera överföring av USB-headsetets ljudavstängningsläge</translation>
     </message>
     <message>
         <location filename="../src/ui/components/SettingsPage.qml" line="231"/>
@@ -6093,19 +6093,19 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/SettingsPage.qml" line="241"/>
         <source>Show dial window on USB headset pick up</source>
-        <translation>Visa fönstret på USB-headsetet plocka upp</translation>
+        <translation>Visa uppringningsfönstret när USB-headsetet lyfts</translation>
     </message>
     <message>
         <location filename="../src/ui/components/SettingsPage.qml" line="252"/>
         <source>History</source>
-        <translation>Bakgrund</translation>
+        <translation>Historik</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/ui/components/SettingsPage.qml" line="281"/>
         <source>day(s) of history</source>
         <translation>
-            <numerusform>Historiens dag</numerusform>
-            <numerusform>days of history</numerusform>
+            <numerusform>dag med historik</numerusform>
+            <numerusform>dagar med historik</numerusform>
         </translation>
     </message>
     <message>
@@ -6166,7 +6166,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/SettingsPage.qml" line="435"/>
         <source>Phoning</source>
-        <translation>Utplåning</translation>
+        <translation>Telefoni</translation>
     </message>
     <message>
         <location filename="../src/ui/components/SettingsPage.qml" line="444"/>
@@ -6197,7 +6197,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/SettingsPage.qml" line="565"/>
         <source>Prefererred identity selection</source>
-        <translation>Förutsedd identitetsval</translation>
+        <translation>Val av föredragen identitet</translation>
     </message>
     <message>
         <location filename="../src/ui/components/SettingsPage.qml" line="566"/>
@@ -6330,7 +6330,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/SettingsPage.qml" line="1093"/>
         <source>Notification tone</source>
-        <translation>Anmälanston</translation>
+        <translation>Aviseringsljud</translation>
     </message>
     <message>
         <location filename="../src/ui/components/SettingsPage.qml" line="1119"/>
@@ -6383,7 +6383,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/ShortcutsWindow.qml" line="34"/>
         <source>%1: %2</source>
-        <translation>%1:%2</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../src/ui/ShortcutsWindow.qml" line="86"/>
@@ -6398,7 +6398,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/ShortcutsWindow.qml" line="102"/>
         <source>Ctrl + F</source>
-        <translation>Ctrl + F Ladda ner</translation>
+        <translation>Ctrl + F</translation>
     </message>
     <message>
         <location filename="../src/ui/ShortcutsWindow.qml" line="103"/>
@@ -6423,7 +6423,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/ShortcutsWindow.qml" line="111"/>
         <source>Toggles audio mute</source>
-        <translation>Ändrar ljuddämpare</translation>
+        <translation>Stänger av eller slår på ljudet</translation>
     </message>
     <message>
         <location filename="../src/ui/ShortcutsWindow.qml" line="122"/>
@@ -6446,17 +6446,17 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/SipTemplateWizard.qml" line="32"/>
         <source>Error: %1</source>
-        <translation>Fel:%1</translation>
+        <translation>Fel: %1</translation>
     </message>
     <message>
         <location filename="../src/ui/SipTemplateWizard.qml" line="110"/>
         <source>SIP wizard notification</source>
-        <translation>Anmälan av SIP-guide</translation>
+        <translation>Meddelande från SIP-guiden</translation>
     </message>
     <message>
         <location filename="../src/ui/SipTemplateWizard.qml" line="122"/>
         <source>GOnnect cannot find a SIP configuration. To get started, pick one of the templates below and modify the resulting configuration file if required.</source>
-        <translation>GOnnect cannot find a SIP configuration. To get started, pick one of the templates below and modify the resulting configuration file if required.</translation>
+        <translation>GOnnect hittar ingen SIP-konfiguration. Kom igång genom att välja en av mallarna nedan och ändra vid behov den konfigurationsfil som skapas.</translation>
     </message>
     <message>
         <location filename="../src/ui/SipTemplateWizard.qml" line="131"/>
@@ -6579,7 +6579,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/StateManager.cpp" line="107"/>
         <source>Show dial window and focus search field</source>
-        <translation>Visa fönster och fokussökfält</translation>
+        <translation>Visa uppringningsfönstret och fokusera sökfältet</translation>
     </message>
     <message>
         <location filename="../src/StateManager.cpp" line="110"/>
@@ -6594,7 +6594,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/StateManager.cpp" line="115"/>
         <source>Toggle hold</source>
-        <translation>Växla håll</translation>
+        <translation>Växla parkering</translation>
     </message>
     <message>
         <location filename="../src/StateManager.cpp" line="193"/>
@@ -6612,12 +6612,12 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/popups/StreamingLightPopup.qml" line="77"/>
         <source>Unmute</source>
-        <translation>Ta bort</translation>
+        <translation>Slå på ljudet</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/StreamingLightPopup.qml" line="77"/>
         <source>Mute</source>
-        <translation>Tyst</translation>
+        <translation>Stäng av ljudet</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/StreamingLightPopup.qml" line="111"/>
@@ -6661,22 +6661,22 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/SystemTrayMenu.cpp" line="362"/>
         <source>End conference</source>
-        <translation>Slutkonferens</translation>
+        <translation>Avsluta konferensen</translation>
     </message>
     <message>
         <location filename="../src/ui/SystemTrayMenu.cpp" line="392"/>
         <source>Call with %1 has ended</source>
-        <translation>Samtal med%1 har avslutats</translation>
+        <translation>Samtal med %1 har avslutats</translation>
     </message>
     <message>
         <location filename="../src/ui/SystemTrayMenu.cpp" line="400"/>
         <source>Accept call with %1</source>
-        <translation>Acceptera samtal med%1</translation>
+        <translation>Acceptera samtal med %1</translation>
     </message>
     <message>
         <location filename="../src/ui/SystemTrayMenu.cpp" line="410"/>
         <source>Hang up call with %1</source>
-        <translation>Lägg på samtal med%1</translation>
+        <translation>Lägg på samtal med %1</translation>
     </message>
 </context>
 <context>
@@ -6689,7 +6689,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/templatefields/TemplateFieldFile.qml" line="27"/>
         <source>Enter the file path for %1</source>
-        <translation>Skriv in filsökvägen för%1</translation>
+        <translation>Skriv in filsökvägen för %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/templatefields/TemplateFieldFile.qml" line="32"/>
@@ -6704,7 +6704,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/templatefields/TemplateFieldFile.qml" line="40"/>
         <source>Select the file that should be used for %1</source>
-        <translation>Välj filen som ska användas för%1</translation>
+        <translation>Välj filen som ska användas för %1</translation>
     </message>
     <message>
         <location filename="../src/ui/components/templatefields/TemplateFieldFile.qml" line="45"/>
@@ -6740,7 +6740,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/popups/TextEditContextMenu.qml" line="42"/>
         <source>Cut</source>
-        <translation>Styckning</translation>
+        <translation>Klipp ut</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/TextEditContextMenu.qml" line="49"/>
@@ -6758,7 +6758,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/helper/TextFormatHelper.cpp" line="11"/>
         <source>0 B</source>
-        <translation>I tillämpliga fall.</translation>
+        <translation>0 B</translation>
     </message>
     <message>
         <location filename="../src/helper/TextFormatHelper.cpp" line="14"/>
@@ -6796,7 +6796,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/sip/Toggler.cpp" line="22"/>
         <source>Failed to toggle the state of %1.</source>
-        <translation>Misslyckades ändra tillståndet%1.</translation>
+        <translation>Kunde inte växla tillståndet för %1.</translation>
     </message>
 </context>
 <context>
@@ -6845,7 +6845,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/UsersList.qml" line="73"/>
         <source>?</source>
-        <translation>- Vad är det med dig?</translation>
+        <translation>?</translation>
     </message>
     <message>
         <location filename="../src/ui/components/UsersList.qml" line="99"/>
@@ -6889,7 +6889,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/controls/VideoPlayer.qml" line="116"/>
         <source>%1:%2 / %3:%4</source>
-        <translation>%1:%2 /%3:%4</translation>
+        <translation>%1:%2 / %3:%4</translation>
     </message>
 </context>
 <context>
@@ -6912,7 +6912,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
         <source>1 hour and %n minute(s)</source>
         <translation>
             <numerusform>1 timme och %n minut</numerusform>
-            <numerusform>1 hour and %n minutes</numerusform>
+            <numerusform>1 timme och %n minuter</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -7034,12 +7034,12 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="144"/>
         <source>Quick dial for your favorite contacts and conferences</source>
-        <translation>Snabb urtavla för dina favorit kontakter och konferenser</translation>
+        <translation>Snabbuppringning för dina favoritkontakter och favoritkonferenser</translation>
     </message>
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="149"/>
         <source>History</source>
-        <translation>Bakgrund</translation>
+        <translation>Historik</translation>
     </message>
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="150"/>
@@ -7074,7 +7074,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="248"/>
         <source>Title</source>
-        <translation>Avdelning</translation>
+        <translation>Titel</translation>
     </message>
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="249"/>
@@ -7104,7 +7104,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="307"/>
         <source>Input for widget setting %1</source>
-        <translation>Inmatning för komponentinställning%1</translation>
+        <translation>Inmatning för komponentinställning %1</translation>
     </message>
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="325"/>
@@ -7114,7 +7114,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="326"/>
         <source>Checkbox for widget setting %1</source>
-        <translation>Kryssruta för komponentinställning%1</translation>
+        <translation>Kryssruta för komponentinställning %1</translation>
     </message>
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="362"/>
@@ -7134,7 +7134,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="498"/>
         <source>Select chat room %1</source>
-        <translation>Välj chattrum%1</translation>
+        <translation>Välj chattrum %1</translation>
     </message>
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="509"/>
@@ -7149,7 +7149,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="523"/>
         <source>Widget setting %1</source>
-        <translation>Inställning av grafiska komponenter%1</translation>
+        <translation>Widgetinställning %1</translation>
     </message>
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="556"/>
@@ -7164,7 +7164,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="562"/>
         <source>Cancel button to exit widget selection selection without changes</source>
-        <translation>Avbryt knappen för att avsluta valet av grafiska komponenter utan ändringar</translation>
+        <translation>Avbryt-knapp för att lämna valet av widget utan ändringar</translation>
     </message>
     <message>
         <location filename="../src/ui/WidgetSelectionWindow.qml" line="568"/>
@@ -7182,7 +7182,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/WindowHeader.qml" line="27"/>
         <source>GOnnect window header</source>
-        <translation>GOnnect window header</translation>
+        <translation>GOnnect-fönsterrubrik</translation>
     </message>
     <message>
         <location filename="../src/ui/components/WindowHeader.qml" line="87"/>
@@ -7197,7 +7197,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/WindowHeader.qml" line="104"/>
         <source>Close GOnnect window</source>
-        <translation>Stäng fönstret förgonnect</translation>
+        <translation>Stäng GOnnect-fönstret</translation>
     </message>
 </context>
 <context>
@@ -7210,22 +7210,22 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/scripts/phoneNumberUtil.js" line="33"/>
         <source>Chat with %1</source>
-        <translation>Chatta med%1</translation>
+        <translation>Chatta med %1</translation>
     </message>
     <message>
         <location filename="../src/ui/scripts/phoneNumberUtil.js" line="38"/>
         <source>Phone (Commercial, %1)</source>
-        <translation>Telefon (handel,%1)</translation>
+        <translation>Telefon (arbete, %1)</translation>
     </message>
     <message>
         <location filename="../src/ui/scripts/phoneNumberUtil.js" line="41"/>
         <source>Phone (Mobile, %1)</source>
-        <translation>Telefon (Mobil,%1)</translation>
+        <translation>Telefon (Mobil, %1)</translation>
     </message>
     <message>
         <location filename="../src/ui/scripts/phoneNumberUtil.js" line="44"/>
         <source>Phone (Home, %1)</source>
-        <translation>Telefon (hem,%1)</translation>
+        <translation>Telefon (hem, %1)</translation>
     </message>
     <message>
         <location filename="../src/ui/scripts/phoneNumberUtil.js" line="47"/>
