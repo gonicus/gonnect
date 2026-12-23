@@ -490,7 +490,7 @@ Item {
                         ViewHelper.requestMeeting(delg.remoteUrl)
                     }
                 }
-                onTapped: (_, mouseButton) => {
+                onSingleTapped: (_, mouseButton) => {
                     if (mouseButton === Qt.LeftButton) {
                         const room = aggregatedRooms.bestMatchingChatRoom
                         if (!room) {

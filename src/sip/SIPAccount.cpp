@@ -82,7 +82,7 @@ void SIPAccount::initialize()
     } else if (net == "ipv6") {
         m_transportNet = TRANSPORT_NET::IPv6;
     } else {
-        qCCritical(lcSIPAccount) << "invalid transport [auto, ipv4, ipv6]:" << transport;
+        qCCritical(lcSIPAccount) << "invalid transport [auto, ipv4, ipv6]:" << net;
         Q_EMIT initialized(false);
         return;
     }
@@ -206,7 +206,7 @@ void SIPAccount::initialize()
 
     int rtpPortRange = m_settings.value("rtpPortRange", 0).toInt(&ok);
     if (!ok) {
-        qCCritical(lcSIPAccount) << "invalid value for 'rtpPortRange':" << rtpPort;
+        qCCritical(lcSIPAccount) << "invalid value for 'rtpPortRange':" << rtpPortRange;
         Q_EMIT initialized(false);
         return;
     }
@@ -873,6 +873,11 @@ SIPCall *SIPAccount::getCallById(const int callId)
     }
 
     return nullptr;
+}
+
+QString SIPAccount::ownNumber() const
+{
+    return PhoneNumberUtil::numberFromSipUrl(QString::fromStdString(m_accountConfig.idUri));
 }
 
 void SIPAccount::hangup(const int callId)

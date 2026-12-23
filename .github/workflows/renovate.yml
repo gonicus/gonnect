@@ -28,7 +28,7 @@ jobs:
     steps:
       - name: Get token
         id: get_token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         if: ${{ inputs.dryRun != true }}
         with:
           client-id: ${{ secrets.APP_ID }}
@@ -59,7 +59,7 @@ jobs:
             }
 
       - name: Self-hosted Renovate
-        uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
+        uses: renovatebot/github-action@6207c0d561960041bfbfef7521f6603c895b286a # v48.0.4
         with:
           docker-cmd-file: .github/renovate-entrypoint.sh
           docker-user: root
@@ -87,7 +87,7 @@ jobs:
     steps:
     - name: Get token
       id: get_token
-      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
       if: ${{ inputs.dryRun != true }}
       with:
         client-id: ${{ secrets.APP_ID }}
@@ -97,17 +97,115 @@ jobs:
       with:
         ref: ${{ matrix.branch }}
         persist-credentials: false
+        fetch-depth: 0
 
     - name: Cleanup Git LFS hooks for external data checker
       run: rm -f .git/hooks/post-checkout .git/hooks/post-commit .git/hooks/post-merge .git/hooks/pre-push
 
+    - name: Record base SHA
+      run: echo "BASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
     - uses: docker://ghcr.io/flathub-infra/flatpak-external-data-checker:latest
+      id: checker
+      continue-on-error: true
       env:
-        GIT_AUTHOR_NAME: Flatpak External Data Checker
-        GIT_COMMITTER_NAME: Flatpak External Data Checker
-        # Attribute commits to github-actions[bot].
-        GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-        GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-        GITHUB_TOKEN: "${{ steps.get_token.outputs.token || secrets.GITHUB_TOKEN }}"
+        EMAIL: "41898282+github-actions[bot]@users.noreply.github.com"
+        GITHUB_TOKEN: "dummy" # workaround to keep updater from creating a PR, we want the commits only
       with:
-        args: ${{ inputs.dryRun != true && '--update ' || '' }}--never-fork --pr-labels=dependencies resources/flatpak/de.gonicus.gonnect.yml
+        entrypoint: /bin/bash
+        args: -c "git config --global --add safe.directory /github/workspace && git config --global user.name 'github-actions[bot]' && git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com' && cd /github/workspace && /app/flatpak-external-data-checker --update resources/flatpak/de.gonicus.gonnect.yml; EXIT_CODE=$?; chown -R --reference=/github/workspace/.git/config /github/workspace; exit $EXIT_CODE"
+
+    - name: Warn if checker reported errors
+      if: steps.checker.outcome == 'failure'
+      run: |
+        echo "::warning::flatpak-external-data-checker finished with errors (e.g. broken URL or rejected submodule). Valid updates will still be processed."
+
+    - name: Rewrite all new commit messages & create PR
+      env:
+        GH_TOKEN: "${{ steps.get_token.outputs.token || secrets.GITHUB_TOKEN }}"
+        DRY_RUN: ${{ inputs.dryRun == true }}
+        COMMIT_PREFIX: "fix(deps):"
+      run: |
+        set -eo pipefail
+
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        gh auth setup-git
+
+        if [ "$DRY_RUN" = "true" ]; then
+          echo "=== DRY-RUN MODE ACTIVE: Nothing will be pushed and no PRs will be created ==="
+        fi
+
+        # Check if at least one new commit was created
+        if [ "$(git rev-parse HEAD)" != "$BASE_SHA" ]; then
+
+          # Loop through all new commit hashes in all local branches in chronological order
+          COMMITS=$(git rev-list --reverse --branches --not "$BASE_SHA")
+          for COMMIT in $COMMITS; do
+            git checkout -q "$BASE_SHA"
+
+            # Create a temporary branch for this single commit
+            git checkout -q -b temp-update
+            git cherry-pick "$COMMIT" > /dev/null
+
+            # Read original commit message and subject line
+            OLD_MSG=$(git log -1 --pretty=%B)
+            SUBJECT=$(git log -1 --pretty=%s)
+
+            # Strip existing prefix if present for module name detection
+            CLEAN_SUBJECT="${SUBJECT#${COMMIT_PREFIX} }"
+
+            # Extract module name for a stable branch name
+            if [[ "$CLEAN_SUBJECT" == *": "* ]]; then
+              RAW_NAME="${CLEAN_SUBJECT%%: *}"
+            else
+              RAW_NAME=$(echo "$CLEAN_SUBJECT" | sed -E 's/^Update[[:space:]]+//I; s/[[:space:]]+to[[:space:]]+.*$//I; s/[-_v]?[0-9]+(\.[0-9a-zA-Z_-]+)*(\.tar\.[a-z0-9]+|\.zip|\.deb|\.AppImage)?$//I')
+            fi
+
+            # Sanitize name for Git branch
+            SAFE_PKG_NAME=$(echo "$RAW_NAME" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9._]+/-/g; s/^-+|-+$//g' | cut -c1-50)
+            if [ -z "$SAFE_PKG_NAME" ]; then
+              SAFE_PKG_NAME="${COMMIT:0:7}"
+            fi
+
+            BRANCH_NAME="update-flatpak-deps/${SAFE_PKG_NAME}"
+            git branch -M "$BRANCH_NAME"
+
+            # Amend commit message only if prefix is not already present
+            if [[ "$OLD_MSG" != "${COMMIT_PREFIX} "* ]]; then
+              LOWER_MSG=$(echo "$OLD_MSG" | sed 's/./\L&/')
+              git commit --amend -m "${COMMIT_PREFIX} ${LOWER_MSG}" > /dev/null
+            fi
+
+            NEW_TITLE=$(git log -1 --pretty=%s)
+            EXISTING_PR=$(gh pr list --head "$BRANCH_NAME" --state open --json number --jq '.[0].number')
+
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "--------------------------------------------------"
+              echo "[DRY-RUN] Module/Package: $SAFE_PKG_NAME"
+              echo "[DRY-RUN] Target branch:  $BRANCH_NAME"
+              echo "[DRY-RUN] Commit title:   $NEW_TITLE"
+              if [ -z "$EXISTING_PR" ]; then
+                echo "[DRY-RUN] Action:         Would force-push & open NEW PR (base: ${{ github.ref_name }})"
+              else
+                echo "[DRY-RUN] Action:         Would force-push & update existing PR #$EXISTING_PR"
+              fi
+              echo "[DRY-RUN] Changed files:"
+              git show --stat --format="" HEAD
+            else
+              # Force-push branch (overwrites older versions of the same package)
+              git push --force origin "$BRANCH_NAME"
+
+              if [ -z "$EXISTING_PR" ]; then
+                gh pr create --fill --base "${{ github.ref_name }}" --head "$BRANCH_NAME"
+              else
+                gh pr edit "$EXISTING_PR" --title "$NEW_TITLE"
+                echo "Updated existing PR #$EXISTING_PR on branch $BRANCH_NAME."
+              fi
+            fi
+          done
+
+        else
+          echo "No updates found."
+        fi
+

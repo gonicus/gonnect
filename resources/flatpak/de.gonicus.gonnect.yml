@@ -89,8 +89,8 @@ modules:
       - install -Dm644 ../krb5.conf -t ${FLATPAK_DEST}/etc/
     sources:
       - type: archive
-        url: https://kerberos.org/dist/krb5/1.22/krb5-1.22.3.tar.gz
-        sha256: fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b
+        url: https://kerberos.org/dist/krb5/1.22/krb5-1.22.5.tar.gz
+        sha256: b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d
         x-checker-data:
           type: anitya
           project-id: 13287
@@ -304,7 +304,7 @@ modules:
     buildsystem: cmake-ninja
     sources:
       - type: git
-        url: https://invent.kde.org/frameworks/syntax-highlighting.git
+        url: https://github.com/KDE/syntax-highlighting.git
         tag: v6.33.0
         commit: 1e017a960bb58a5b67652e12e64c3d06fe177505
         x-checker-data:
@@ -333,8 +333,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/sqlcipher/sqlcipher.git
-        tag: v4.21.0
-        commit: 367f8d64f4252a7c1dd478a56ebe4b31c66b1867
+        tag: v4.22.0
+        commit: 9c847bda1c2a24f1fdec634399529253163766fc
         x-checker-data:
           type: git
           tag-pattern: ^v([0-9.]+)$
@@ -365,6 +365,35 @@ modules:
       - type: git
         url: https://github.com/getsentry/sentry-native.git
         tag: 0.16.8
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+
+  - name: nlohmann-json
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DJSON_BuildTests=OFF
+    sources:
+      - type: git
+        url: https://github.com/nlohmann/json.git
+        tag: v3.12.0
+        x-checker-data:
+          type: git
+          tag-pattern: ^v([0-9.]+)$
+
+  - name: json-schema-validator
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DJSON_VALIDATOR_BUILD_TESTS=OFF
+      - -DJSON_VALIDATOR_BUILD_EXAMPLES=OFF
+      - -DJSON_VALIDATOR_INSTALL=ON
+    sources:
+      - type: git
+        url: https://github.com/pboettch/json-schema-validator.git
+        tag: 2.4.1
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
 
   - name: gonnect
     buildsystem: cmake-ninja

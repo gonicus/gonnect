@@ -66,6 +66,7 @@ class GOnnectRecipe(ConanFile):
         self.requires("ksyntaxhighlighting/6.33.0")
         self.requires("icu/78.2")
         self.requires("ffmpeg/9.0.2")
+        self.requires("json-schema-validator/2.4.1")
 
         if self.settings.os != "Windows":
             self.requires("libuuid/1.0.3")
@@ -84,7 +85,7 @@ class GOnnectRecipe(ConanFile):
         self.requires("qtkeychain/0.18.0")
         self.requires("qcoro6/0.13.0")
         self.requires("libusb/1.0.30")
-        self.requires("sqlcipher/4.21.0")
+        self.requires("sqlcipher/4.22.0")
         self.requires("sentry-native/0.16.8")
 
     def build_requirements(self):
