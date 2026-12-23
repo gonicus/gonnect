@@ -120,7 +120,7 @@ class GOnnectRecipe(ConanFile):
                        "with_freetype", "with_openjpeg", "with_openh264", "with_opus",
                        "with_vorbis", "with_libx264", "with_libx265", "with_libvpx",
                        "with_libmp3lame", "with_libfdk_aac", "with_libwebp", "with_ssl",
-                       "with_libsvtav1", "with_libaom"]:
+                       "with_libsvtav1", "with_libaom", "with_libdav1d"]:
             setattr(self.options["ffmpeg/*"], option, False)
 
         if self.settings.os == "Linux":
