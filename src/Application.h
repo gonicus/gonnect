@@ -33,6 +33,7 @@ public:
 #endif
 
     bool isDebugRun() const { return m_isDebugRun; }
+    bool isStrictConfigMode() const { return m_strictConfig; }
     uint logLevel() const;
 
     static QString logFilePath();
@@ -72,4 +73,5 @@ private:
 
     bool m_initialized = false;
     bool m_isDebugRun = false;
+    bool m_strictConfig = false;
 };

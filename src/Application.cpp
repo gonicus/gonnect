@@ -50,6 +50,12 @@ int Application::s_sigtermFd[2];
 
 Application::Application(int &argc, char **argv) : QApplication(argc, argv)
 {
+    for (int i = 1; i < argc; ++i) {
+        if (qstrcmp(argv[i], "--strict") == 0) {
+            m_strictConfig = true;
+        }
+    }
+
     QString commitId = QString::fromStdString(getCommitHash());
     if (commitId.isEmpty()) {
         qCCritical(lcApplication) << "Constructing debug app, version" << getVersion();
