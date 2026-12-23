@@ -23,7 +23,6 @@ find_package(logfault CONFIG REQUIRED)
 find_package(cmark REQUIRED)
 find_package(KF6SyntaxHighlighting REQUIRED)
 find_package(ICU REQUIRED COMPONENTS uc i18n data)
-find_package(QCoro6 REQUIRED COMPONENTS Core Network DBus)
 find_package(Pj REQUIRED)
 find_package(nlohmann_json_schema_validator REQUIRED)
 find_package(sentry REQUIRED)
@@ -31,6 +30,7 @@ find_package(sentry REQUIRED)
 if(UNIX)
     include(FindPkgConfig)
     find_package(PkgConfig REQUIRED)
+    find_package(QCoro6 REQUIRED COMPONENTS Core Network DBus)
     pkg_check_modules(LIBUUID REQUIRED uuid IMPORTED_TARGET)
     pkg_check_modules(LIBUSB1 REQUIRED libusb-1.0 IMPORTED_TARGET)
     pkg_check_modules(LIBHIDAPI REQUIRED hidapi-hidraw IMPORTED_TARGET)
@@ -49,6 +49,7 @@ if(UNIX)
         find_package(sqlcipher REQUIRED)
         find_package(SnowballStem REQUIRED)
         list(APPEND PLATFORM_LIBRARIES
+            QCoro6::DBus
             sqlcipher::sqlcipher
             SnowballStem::libstemmer)
     endif()
@@ -60,6 +61,7 @@ else()
     find_package(wintoast REQUIRED)
     find_package(QHotkey REQUIRED)
     find_package(ffmpeg REQUIRED)
+    find_package(QCoro6 REQUIRED COMPONENTS Core Network)
 
     list(APPEND PLATFORM_LIBRARIES
         SnowballStem::libstemmer
@@ -1171,7 +1173,6 @@ target_link_libraries(gonnect
         ICU::data
         QCoro6::Core
         QCoro6::Network
-        QCoro6::DBus
         nlohmann_json_schema_validator::validator
         sentry::sentry
         ${AKONADI_CONTACT_FACTORY}
