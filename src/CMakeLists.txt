@@ -678,6 +678,11 @@ qt_add_qml_module(gonnect
         calendar/IDateEventFeeder.h
         calendar/IDateEventFeederFactory.h
 
+        ai/AiPlugin.h
+        ai/AiPlugin.cpp
+        ai/IAiPlugin.h
+        ai/ITranscriber.h
+
         chat/AllChatProvidersRoomProxyModel.h
         chat/AllChatProvidersRoomProxyModel.cpp
         chat/AllChatProvidersRoomSearchProxyModel.h
@@ -840,6 +845,10 @@ qt_add_qml_module(gonnect
         media/VideoDevice.h
         media/VideoManager.h
         media/VideoManager.cpp
+        media/transcription/TranscriptionWorker.h
+        media/transcription/TranscriptionWorker.cpp
+        media/transcription/CallTranscriber.h
+        media/transcription/CallTranscriber.cpp
 
         platform/Credentials.h
         platform/Credentials.cpp
@@ -1112,11 +1121,13 @@ target_include_directories(gonnect
     contacts
     conference
     presence
+    ai
     ui
     ui/chat
     usb
     usb/busylight
     media
+    media/transcription
     platform
     rtt
     webdav

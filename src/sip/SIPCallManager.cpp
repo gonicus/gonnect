@@ -21,6 +21,8 @@
 #include "SelectionState.h"
 #include "CallRoutingHelper.h"
 #include "CallRoutingHopInfo.h"
+#include "AudioManager.h"
+#include "CallTranscriber.h"
 
 Q_LOGGING_CATEGORY(lcSIPCallManager, "gonnect.sip.callmanager")
 
@@ -30,6 +32,12 @@ SIPCallManager::SIPCallManager(QObject *parent) : QObject(parent)
 {
     connect(this, &SIPCallManager::incomingCall, this, &SIPCallManager::onIncomingCall);
     connect(this, &SIPCallManager::incomingCall, this, &SIPCallManager::updateCallCount);
+
+    connect(this, &SIPCallManager::callsChanged, this, &SIPCallManager::updateCallTranscription);
+    connect(this, &SIPCallManager::establishedChanged, this,
+            &SIPCallManager::updateCallTranscription);
+    connect(this, &SIPCallManager::isHoldingChanged, this,
+            &SIPCallManager::updateCallTranscription);
 
     m_dtmfTimer.setInterval(PJSUA_CALL_SEND_DTMF_DURATION_DEFAULT + 10);
     m_dtmfTimer.callOnTimeout(this, &SIPCallManager::dispatchDtmfBuffer);
@@ -341,7 +349,24 @@ void SIPCallManager::initBridge()
         }
 
         m_bridgeConfigured = true;
+        m_callTranscriber = CallTranscriber::create(this);
     }
+}
+
+void SIPCallManager::updateCallTranscription()
+{
+    if (!m_callTranscriber) {
+        return;
+    }
+
+    const bool hasActiveCall =
+            std::any_of(m_calls.cbegin(), m_calls.cend(), [](const SIPCall *call) {
+                return call->isEstablished() && !call->isHolding();
+            });
+
+    m_callTranscriber->setActive(hasActiveCall,
+                                 hasActiveCall ? &AudioManager::instance().getCaptureDevMedia()
+                                               : nullptr);
 }
 
 QString SIPCallManager::call(const QString &accountId, const QString &number,
