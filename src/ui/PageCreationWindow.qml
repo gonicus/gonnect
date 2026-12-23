@@ -110,6 +110,12 @@ BaseWindow {
                 ListElement { iconId: "callStart" }
                 ListElement { iconId: "dialogMessages" }
                 ListElement { iconId: "emojiFoodSymbolic" }
+                ListElement { iconId: "cardView" }
+                ListElement { iconId: "compass" }
+                ListElement { iconId: "documentOpenFolder" }
+                ListElement { iconId: "documentShare" }
+                ListElement { iconId: "findLocation" }
+                ListElement { iconId: "mailMarkUnread" }
             }
 
             Accessible.name: qsTr("Page icon selection")
