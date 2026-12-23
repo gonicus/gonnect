@@ -1,0 +1,1618 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gonnect-project.org/config.schema.json",
+  "title": "GOnnect Configuration Schema",
+  "description": "Schema for the GOnnect application configuration.",
+  "type": "object",
+  "properties": {
+    "logging": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "description": "Log level from 0 (off) to 6 (verbose). Values of 4 and above also enable the debug output of GOnnect itself.\nThe SIP stack uses 1 if unset, the chat backend 2.",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 6,
+          "examples": [6]
+        },
+        "writeToFile": {
+          "type": "boolean",
+          "description": "Write the log output to a file in addition to the console.",
+          "default": false
+        }
+      }
+    },
+    "generic": {
+      "type": "object",
+      "properties": {
+        "autostart": {
+          "type": "boolean",
+          "description": "Request autostart after user login via DBus.",
+          "default": false
+        },
+        "nationalPrefix": {
+          "type": "string",
+          "pattern": "^\\+[1-9][0-9]{1,2}$",
+          "description": "If set, a prepending \"00\" of a phone number will be replaced with this prefix when searching for contacts. So if a client is used in Germany, a \"+49\" can be set to treat a phone number like \"0012345\" as \"+4912345\".\nThe prefix may not begin with 0.",
+          "default": "",
+          "examples": ["+49"]
+        },
+        "regionalPrefix": {
+          "type": "string",
+          "pattern": "^\\+[1-9][0-9]+$",
+          "description": "If set, a prepending \"0\" of a phone number will be replaced with this prefix when searching for contacts. So if a client is used in Cologne, a \"+49221\" can be set to treat a phone number like \"012345\" as \"+4922112345\".\nThe prefix may not begin with 0.",
+          "default": "",
+          "examples": ["+492932"]
+        },
+        "anonymousRegex": {
+          "type": "string",
+          "format": "regex",
+          "description": "If set, this regular expression tests a SIP url for being an anonymous participant. Such are displayed slightly different where a caller's name is displayed, e.g. in the history.",
+          "default": "",
+          "examples": ["^sip:anonymous@.*$"]
+        },
+        "showMainWindowOnStart": {
+          "type": "boolean",
+          "description": "Whether the GOnnect main window shall show up on startup or start minimized. [99-user.conf]",
+          "default": true
+        },
+        "useOwnWindowDecoration": {
+          "type": "string",
+          "description": "Whether an own window decoration or the default decoration of the system shall be used. [99-user.conf]\nPossible values:\u001Ftrue: use the custom window decoration\u001Ffalse: use the system window decoration\u001Fauto: try to auto detect what is best (e.g. custom decoration on Gnome and system decoration on KDE)",
+          "enum": ["true", "false", "auto"],
+          "default": "auto"
+        },
+        "busyOnBusy": {
+          "type": "boolean",
+          "description": "signal 486 Busy here when already on an active call",
+          "default": false,
+          "examples": [true]
+        },
+        "caFiles": {
+          "type": "array",
+          "description": "Optional comma separated list of paths to files containing CA certificates. These will be used for various network communication, such as Jitsi authentication. Some parts (like LDAP or SIP accounts) might have separate options for CA files due to their specific API setup.",
+          "items": {
+            "type": "string"
+          },
+          "examples": [["/path/to/CA.crt", "/another/path/to/CA_2.crt"]]
+        },
+        "clientCertificates": {
+          "type": "array",
+          "description": "Optional comma separated list of paths to files containing client certificates. These will be used for various network communication, especially useful for the integrated web widget. Only combined certificates (key and cert in one file) in PEM or PKCS#12 format accepted.",
+          "items": {
+            "type": "string"
+          },
+          "examples": [["/path/to/clientCert.pem"]]
+        },
+        "verifyServer": {
+          "type": "boolean",
+          "description": "Determines whether server certificates should be validated. For example, it may be necessary to disable validation for self-signed certificates. This general setting is used, for instance, for CalDAV connections. If a specific setting exists (e.g. for SIP connections), this setting does not apply.",
+          "default": true
+        },
+        "preferredIdentity": {
+          "type": "string",
+          "description": "If several preferred identities are configured (see below), this defines which one shall be used by default or how it shall be determined. [99-user.conf]\nPossible values:\u001Fdefault: Do nothing, i.e. the identity is not changed by the client at all\u001Fauto: Select the identity by matching their \"prefix\" configuration string\u001Fpreferred_identity_<n>: Use a specific identity as it is defined in the config",
+          "default": "auto",
+          "pattern": "^(default|auto|preferred_identity_[0-9]+)$"
+        },
+        "emergencyRegex": {
+          "type": "string",
+          "format": "regex",
+          "description": "Use special alerting when display name of the caller matches this regex",
+          "default": "",
+          "examples": ["^.*EMERGENCY.*$"]
+        },
+        "disableGlobalShortcuts": {
+          "type": "boolean",
+          "description": "If there are problems with registering global shortcuts you can set this value to true, so the GOnnect Flatpak won't try to register global shortcuts.\nFlatpak only",
+          "default": false
+        },
+        "feederPluginRetryCount": {
+          "type": "integer",
+          "description": "Defines the maximum number of times a calendar/contact plugin will attempt to fetch data before stopping and reporting a permanent failure.",
+          "default": 5,
+          "minimum": 0
+        },
+        "feederPluginRetryInterval": {
+          "type": "integer",
+          "description": "Specifies the delay (in milliseconds) before calendar/contact plugins attempt to fetch and process data again after a previously failed attempt.",
+          "default": 10000,
+          "minimum": 0
+        },
+        "showEmergencyButton": {
+          "type": "boolean",
+          "description": "Flag to generally show or hide the emergency button in the main bar. Note that it will be only visible if this flag is true (or unset) and emergency numbers are actually configured.",
+          "default": true
+        },
+        "headlessClientPath": {
+          "type": "string",
+          "description": "Path to the executable of a chat backend (i.e. gouda-matrix). Only used by builds that are not running as Flatpak (i.e. Windows). The Flatpak loads chat backends as plugins instead.",
+          "default": "",
+          "examples": ["C:/Program Files/gouda-matrix/gouda_matrix.exe"]
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the current user, e.g. used for conferences. If unset, the Flatpak asks the account portal for the user name and stores it here.",
+          "default": ""
+        },
+        "keepHistoryDays": {
+          "type": "integer",
+          "description": "Number of days call history entries are kept.",
+          "default": 90,
+          "minimum": 0
+        },
+        "networkTimeout": {
+          "type": "integer",
+          "description": "Network timeout in seconds, used for LDAP connections.",
+          "default": 5,
+          "minimum": 0
+        },
+        "jitsiChatAsNotifications": {
+          "type": "boolean",
+          "description": "Show chat messages of Jitsi Meet conferences as desktop notifications.",
+          "default": true
+        }
+      }
+    },
+    "sip": {
+      "type": "object",
+      "x-uncommented": true,
+      "properties": {
+        "compactHeader": {
+          "type": "boolean",
+          "description": "Encode SIP headers in their short forms to reduce size. By default, SIP headers in outgoing messages will be encoded in their full names. If this option is enabled, then SIP headers for outgoing messages will be encoded in their short forms, to reduce message size. Note that this does not affect the ability of PJSIP to parse incoming SIP messages, as the parser always supports parsing both the long and short version of the headers.",
+          "default": false
+        },
+        "noTcpSwitch": {
+          "type": "boolean",
+          "description": "Disable automatic switching from UDP to TCP if outgoing request is greater than 1300 bytes.",
+          "default": false
+        },
+        "preferredCodecs": {
+          "type": "array",
+          "description": "Comma separated list of codecs that should be presented to the server. In an ideal world, these settings don't matter, but this may be helpful to enforce certain codecs or resolve MTU/UDP/IPv6 problems, when the packet sizes grow too big. Besides settings 'compactHeader', announcing less codecs can help resolving this problem. Empty means: offer all codecs. The names are compared case-insensitively against the codecs registered in the SIP stack. A name without clock rate and channel count (e.g. \"opus\") matches all variants. Unknown codecs are ignored.\nPossible values:\u001Fspeex/16000/1\u001Fspeex/8000/1\u001Fspeex/32000/1\u001FiLBC/8000/1\u001FGSM/8000/1\u001FPCMU/8000/1\u001FPCMA/8000/1\u001FG722/16000/1\u001FAMR/8000/1\u001FAMR-WB/16000/1\u001Fopus/48000/2\u001FL16/44100/2\u001FL16/44100/1",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ua": {
+      "type": "object",
+      "description": "see https://docs.pjsip.org/en/latest/api/generated/pjsip/group/group__PJSUA2__UA.html for further details/context.",
+      "properties": {
+        "stunTryIpv6": {
+          "type": "boolean",
+          "description": "This specifies if the library should try to do an IPv6 resolution of the STUN servers if the IPv4 resolution fails. It can be useful in an IPv6-only environment, including on NAT64.",
+          "default": false
+        },
+        "stunIgnoreFailure": {
+          "type": "boolean",
+          "description": "This specifies if the library startup should ignore failure with the STUN servers. If this is set to PJ_FALSE, the library will refuse to start if it fails to resolve or contact any of the STUN servers.",
+          "default": false
+        },
+        "mwiUnsolicitedEnabled": {
+          "type": "boolean",
+          "description": "Handle unsolicited NOTIFY requests containing message waiting indication (MWI) info. Unsolicited MWI is incoming NOTIFY requests which are not requested by client with SUBSCRIBE request. If this is enabled, the library will respond 200/OK to the NOTIFY request and forward the request to Endpoint::onMwiInfo() callback.\nNote: the callback will not be invoked and 481/\"No account to handle\" response will be sent if this is enabled but no account is configured. See also AccountMwiConfig.enabled.",
+          "default": true
+        },
+        "enableUpnp": {
+          "type": "boolean",
+          "description": "Specify whether to enable UPnP.\nNote that this setting can be further customized in account configuration (pjsua_acc_config).",
+          "default": false
+        },
+        "upnpIfName": {
+          "type": "string",
+          "description": "Specify which interface to use for UPnP. If empty, UPnP will use the first suitable interface found.\nNote that this setting is only applicable if UPnP is enabled.",
+          "default": ""
+        },
+        "maxCalls": {
+          "type": "integer",
+          "description": "Maximum calls to support. The value specified here must be smaller than the compile time maximum settings PJSUA_MAX_CALLS, which by default is 32.",
+          "default": 4,
+          "minimum": 1
+        },
+        "natTypeInSdp": {
+          "type": "integer",
+          "description": "Support for adding and parsing NAT type in the SDP to assist troubleshooting.\nPossible values:\u001F0: no information will be added in SDP, and parsing is disabled.\u001F1: only the NAT type number is added.\u001F2: add both NAT type number and name.",
+          "default": 1,
+          "enum": [0, 1, 2]
+        },
+        "outboundProxies": {
+          "type": "array",
+          "description": "Specify the URL of outbound proxies to visit for all outgoing requests. The outbound proxies will be used for all accounts, and it will be used to build the route set for outgoing requests. The final route set for outgoing requests will consists of the outbound proxies and the proxy configured in the account.",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "examples": [["sip:proxy1.example.org;lr", "sip:proxy2.example.org;lr"]]
+        },
+        "stunServers": {
+          "type": "array",
+          "description": "Array of STUN servers to try. The library will try to resolve and contact each of the STUN server entry until it finds one that is usable. Each entry may be a domain name, host name, IP address, and it may contain an optional port number. For example:\n\"pjsip.org\" (domain name)\n\"sip.pjsip.org\" (host name)\n\"pjsip.org:33478\" (domain name and a non-standard port number)\n\"10.0.0.1:3478\" (IP address and port number)\nWhen nameserver is configured in the pjsua_config.nameserver field, if entry is not an IP address, it will be resolved with DNS SRV resolution first, and it will fallback to use DNS A resolution if this fails.\nPort number may be specified even if the entry is a domain name, in case the DNS SRV resolution should fallback to a non-standard port. When nameserver is not configured, entries will be resolved with pj_gethostbyname() if it's not an IP address. Port number may be specified if the server is not listening in standard STUN port.",
+          "items": {
+            "type": "string"
+          },
+          "examples": [["xxx", "yyy", "zzz"]]
+        },
+        "nameservers": {
+          "type": "array",
+          "description": "Array of (up to four) nameservers to be used by the SIP resolver subsystem. The order of the name server specifies the priority (first name server will be used first, unless it is not reachable).\nIf not set, the nameservers of the operating system are used.",
+          "items": {
+            "type": "string"
+          },
+          "examples": [["xxx", "yyy", "zzz"]]
+        }
+      }
+    },
+    "media": {
+      "type": "object",
+      "properties": {
+        "noVad": {
+          "type": "boolean",
+          "description": "Disable VAD (Voice Activity Detector)",
+          "default": false
+        },
+        "softwareClock": {
+          "type": "boolean",
+          "description": "Use a software clock to synchronize media streaming. May lead to better latency.",
+          "default": true
+        },
+        "clockRate": {
+          "type": "integer",
+          "description": "Clock rate to be applied to the conference bridge. If value is zero, default clock rate will be used (PJSUA_DEFAULT_CLOCK_RATE, which by default is 16KHz).",
+          "default": 16000,
+          "minimum": 0
+        },
+        "sndClockRate": {
+          "type": "integer",
+          "description": "Clock rate to be applied when opening the sound device. If value is zero, conference bridge clock rate will be used. If unset, the value of clockRate is used.",
+          "minimum": 0,
+          "examples": [16000]
+        },
+        "sndRecLatency": {
+          "type": "integer",
+          "description": "Audio capture buffer length, in milliseconds.",
+          "default": 100,
+          "minimum": 0
+        },
+        "sndPlayLatency": {
+          "type": "integer",
+          "description": "Audio playback buffer length, in milliseconds.",
+          "default": 140,
+          "minimum": 0
+        },
+        "quality": {
+          "type": "integer",
+          "description": "Media quality, 0-10, according to this table: 5-10: resampling use large filter, 3-4: resampling use small filter, 1-2: resampling use linear. The media quality also sets speex codec quality/complexity to the number.",
+          "default": 8,
+          "minimum": 0,
+          "maximum": 10
+        },
+        "audioFramePtime": {
+          "type": "integer",
+          "description": "Specify audio frame ptime. The value here will affect the samples per frame of both the sound device and the conference bridge. Specifying lower ptime will normally reduce the latency.",
+          "default": 20,
+          "minimum": 0
+        },
+        "jbInit": {
+          "type": "integer",
+          "description": "Jitter buffer initial prefetch delay in msec. The value must be between jbMinPre and jbMaxPre below. If the value is 0, prefetching will be disabled. -1 uses the default stream settings (currently 0).",
+          "default": -1,
+          "minimum": -1
+        },
+        "jbMinPre": {
+          "type": "integer",
+          "description": "Jitter buffer minimum prefetch delay in msec. -1 uses the default stream settings (currently codec ptime).",
+          "default": -1,
+          "minimum": -1
+        },
+        "jbMaxPre": {
+          "type": "integer",
+          "description": "Jitter buffer maximum prefetch delay in msec. -1 uses the default stream settings (currently 80% of jbMax).",
+          "default": -1,
+          "minimum": -1
+        },
+        "jbMax": {
+          "type": "integer",
+          "description": "Set maximum delay that can be accommodated by the jitter buffer msec. -1 uses the default stream settings (currently 500 msec).",
+          "default": -1,
+          "minimum": -1
+        },
+        "ecTailLen": {
+          "type": "integer",
+          "description": "Echo canceller tail length, in milliseconds. Setting this to zero will disable echo cancellation.",
+          "default": 200,
+          "minimum": 0
+        }
+      }
+    },
+    "jitsi": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The base URL to initiate Jitsi Meet session on",
+          "default": "",
+          "examples": ["https://meet.example.com"]
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name to display in the Jitsi Meet session, if no name of the current user is known. [99-user.conf]",
+          "default": ""
+        },
+        "preconfig": {
+          "type": "boolean",
+          "description": "Whether to show the Jitsi pre-join screen",
+          "default": false
+        },
+        "authorizationMode": {
+          "type": "string",
+          "description": "How to authorize against the Jitsi Meet server, if necessary.\nPossible values:\u001Fnone: do no authorization\u001Foidc+jwt: use OIDC provider to retrieve a token, with that retrieve a JWT from another service",
+          "enum": ["none", "oidc+jwt"],
+          "default": "none"
+        },
+        "clientIdentifier": {
+          "type": "string",
+          "description": "Information for OIDC authorization, if so configured via 'authorizationMode' setting\nMandatory if 'authorizationMode' includes 'oidc', ignored otherwise.",
+          "default": "",
+          "examples": ["huwieYahr7teirooshie8eiviaqu8phu"]
+        },
+        "authorizationUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the OIDC authorization endpoint, if so configured via 'authorizationMode' setting\nMandatory if 'authorizationMode' includes 'oidc', ignored otherwise.",
+          "default": "",
+          "examples": ["https://id.gonicus.de/realms/GONICUS.DE/protocol/openid-connect/auth"]
+        },
+        "baseUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the JWT server, if so configured via 'authorizationMode' setting\nMandatory if 'authorizationMode' includes 'jwt', ignored otherwise.",
+          "default": "",
+          "examples": ["https://meet.gonicus.de/auth/token"]
+        },
+        "muc": {
+          "type": "string",
+          "description": "Jitsi MUC which might be needed for dial in requests. If not set, the requests will be made with the conference name only.",
+          "default": "",
+          "examples": ["conference.meet.jit.si"]
+        },
+        "tokenUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL for the OIDC token endpoint, if so configured via 'authorizationMode' setting\nMandatory if 'authorizationMode' includes 'oidc', ignored otherwise.",
+          "default": "",
+          "examples": ["https://id.gonicus.de/realms/GONICUS.DE/protocol/openid-connect/token"]
+        },
+        "tileView": {
+          "type": "boolean",
+          "description": "Whether the tile view is active. Written by GOnnect when the view is toggled.",
+          "default": false
+        }
+      },
+      "if": {
+        "properties": {
+          "authorizationMode": {
+            "const": "oidc+jwt"
+          }
+        },
+        "required": ["authorizationMode"]
+      },
+      "then": {
+        "required": ["clientIdentifier", "authorizationUrl", "tokenUrl", "baseUrl"]
+      }
+    },
+    "teams": {
+      "type": "object",
+      "description": "Microsoft Teams integration.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL prefix used to detect Microsoft Teams meetings in calendar events.",
+          "default": "https://teams.microsoft.com/l/meetup-join"
+        }
+      }
+    },
+    "dialtones": {
+      "type": "object",
+      "description": "This section defines how different dial tones are produced by the ring tone generator.\nThere is rarely a need to change them, but it is possible in order to suit regional practices.\n\nThe format follows this structure:\nfrequency1, frequency2, [ interval1, interval2 ]+, loopIndex\n\nfrequency1 and frequency2 defines two frequencies in Hz, with 0 meaning \"off\".\nThen, one or more tuples of intervals (in ms) follow, each describing how long frequency1 (first value) and frequency2 (second value) shall be played.\nFinally, the last value (loopIndex) indicates from which tuple index it shall loop. A loopIndex of \"0\" means that nothing is repeated.\n\nExample:\n425,0,200,200,200,1000,200,200,200,1000,200,200,200,5000,4\n\nwill play the frequency 425 Hz followed by a pause (0 Hz) with these intervals:\n\n+---+-----------------+-----------------+\n| i | frequency1 [ms] | frequency2 [ms] |\n+---+-----------------+-----------------+\n| 0 |             200 |             200 |\n| 1 |             200 |            1000 |\n| 2 |             200 |             200 |\n| 3 |             200 |            1000 |\n| 4 |             200 |             200 |\n| 5 |             200 |            5000 |\n+---+-----------------+-----------------+\n\nWhen finished, it will infinitely play lines 4 and 5 again (loopIndex = 4).\nThe defaults may be adjusted by the translation of the current locale.\nValues must be quoted, otherwise the commas split them into a list.",
+      "properties": {
+        "ring": {
+          "type": "string",
+          "description": "Dial tone definition for ring.",
+          "default": "425,0,1000,4000,0",
+          "pattern": "^-?[0-9]+(,-?[0-9]+){3,}$"
+        },
+        "busy": {
+          "type": "string",
+          "description": "Dial tone definition for busy.",
+          "default": "425,0,480,480,0",
+          "pattern": "^-?[0-9]+(,-?[0-9]+){3,}$"
+        },
+        "congestion": {
+          "type": "string",
+          "description": "Dial tone definition for congestion.",
+          "default": "425,0,240,240,0",
+          "pattern": "^-?[0-9]+(,-?[0-9]+){3,}$"
+        },
+        "zip": {
+          "type": "string",
+          "description": "Dial tone definition for zip.",
+          "default": "425,0,200,200,200,1000,200,200,200,1000,200,200,200,5000,4",
+          "pattern": "^-?[0-9]+(,-?[0-9]+){3,}$"
+        },
+        "end": {
+          "type": "string",
+          "description": "Dial tone definition for the end of a call.",
+          "pattern": "^-?[0-9]+(,-?[0-9]+){3,}$",
+          "default": "425,0,200,200,200,200,200,200,-1"
+        }
+      }
+    },
+    "template": {
+      "type": "object",
+      "x-uncommented": true,
+      "description": "The template section allows using this file as template on first start with no configuration found.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-uncommented": true,
+          "description": "The template name. Localized variants can be added using the QSettings subkey syntax, e.g. name[de].",
+          "default": "",
+          "examples": ["Sample configuration"]
+        },
+        "plain": {
+          "type": "boolean",
+          "x-uncommented": true,
+          "description": "Whether this is a plain template configuration.",
+          "default": false
+        }
+      },
+      "patternProperties": {
+        "^name\\[[a-z]+\\]$": {
+          "type": "string",
+          "x-uncommented": true,
+          "x-uncommented-name": "name[de]",
+          "x-uncommented-example": "Beispielkonfiguration",
+          "description": "The localized template name.",
+          "default": "",
+          "examples": ["Sample configuration"]
+        }
+      }
+    },
+    "eds-contacts": {
+      "type": "object",
+      "description": "An EDS contacts block defines an Evolution Data Server source for the address book.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "If left unconfigured, the plugin will simply be enabled by default.",
+          "default": true
+        },
+        "avatarPrio": {
+          "type": "integer",
+          "description": "The priority for avatar images of this source. The avatar of the source with the highest\npriority wins; if no avatar exists there, the next lower prioritized source is used. A value\nof 0 disables avatars of this source. Same priority in various sources lead to indifferent results.",
+          "default": 50,
+          "minimum": 0
+        },
+        "displayName": {
+          "type": "string",
+          "description": "If set, contacts from this source will be shown separately in the search results, as defined by prio.",
+          "default": ""
+        },
+        "prio": {
+          "type": "integer",
+          "description": "If displayName is set, contacts from this source will be sorted in search results with the given priority. A higher value means a higher\npriority. Does nothing if displayName is not set.",
+          "default": 0,
+          "minimum": 0
+        },
+        "block": {
+          "type": "boolean",
+          "description": "If set to true, all contacts (their phone numbers resp.) are not visible via the address book search or anywhere else. Instead, they are treated\nas a blacklist for incoming calls. Such invites will automatically be declined.",
+          "default": false
+        },
+        "blockSipCode": {
+          "type": "integer",
+          "description": "The SIP status code to respond the invite when a blocked contact calls. Must be a valid SIP status code >= 400.\nThe default 603 means \"declined\".",
+          "default": 603,
+          "minimum": 400
+        }
+      }
+    },
+    "akonadi-contacts": {
+      "type": "object",
+      "description": "An Akonadi contacts block defines an Akonadi source for the address book.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "If left unconfigured, the plugin will simply be enabled by default.",
+          "default": true
+        },
+        "avatarPrio": {
+          "type": "integer",
+          "description": "The priority for avatar images of this source. The avatar of the source with the highest\npriority wins; if no avatar exists there, the next lower prioritized source is used. A value\nof 0 disables avatars of this source. Same priority in various sources lead to indifferent results.",
+          "default": 50,
+          "minimum": 0
+        },
+        "displayName": {
+          "type": "string",
+          "description": "If set, contacts from this source will be shown separately in the search results, as defined by prio.",
+          "default": ""
+        },
+        "prio": {
+          "type": "integer",
+          "description": "If displayName is set, contacts from this source will be sorted in search results with the given priority. A higher value means a higher\npriority. Does nothing if displayName is not set.",
+          "default": 0,
+          "minimum": 0
+        }
+      }
+    },
+    "eds-calendar": {
+      "type": "object",
+      "description": "An EDS calendar block defines an Evolution Data Server source for dates.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "If left unconfigured, the plugin will be enabled by default.",
+          "default": true
+        }
+      }
+    },
+    "akonadi-calendar": {
+      "type": "object",
+      "description": "An Akonadi calendar block defines an Akonadi source for dates.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "If left unconfigured, the plugin will be disabled by default.",
+          "default": false
+        }
+      }
+    },
+    "msoauth": {
+      "type": "object",
+      "description": "OAuth configuration for Microsoft 365, used by the msgraphcontacts and msgraphcalendar sources.",
+      "properties": {
+        "clientIdentifier": {
+          "type": "string",
+          "description": "Identifier of the app registered in the Microsoft Entra admin center. Defaults to the identifier GOnnect was built with."
+        },
+        "authorizationUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "OAuth authorization endpoint.",
+          "default": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize"
+        },
+        "tokenUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "OAuth token endpoint.",
+          "default": "https://login.microsoftonline.com/common/oauth2/v2.0/token"
+        }
+      }
+    },
+    "msgraphcontacts": {
+      "type": "object",
+      "description": "Microsoft 365 contacts as source for the address book. Requires the msoauth section.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this source is enabled.",
+          "default": true
+        },
+        "avatarPrio": {
+          "type": "integer",
+          "description": "The priority for avatar images of this source. The avatar of the source with the highest\npriority wins; if no avatar exists there, the next lower prioritized source is used. A value\nof 0 disables avatars of this source. Same priority in various sources lead to indifferent results.",
+          "default": 50,
+          "minimum": 0
+        }
+      }
+    },
+    "msgraphcalendar": {
+      "type": "object",
+      "description": "Microsoft 365 calendar as source for dates. Requires the msoauth section.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this source is enabled.",
+          "default": true
+        },
+        "interval": {
+          "type": "integer",
+          "description": "Specifies the duration between calendar requests, in milliseconds.",
+          "default": 900000,
+          "minimum": 0
+        }
+      }
+    },
+    "windows_shortcuts": {
+      "type": "object",
+      "description": "Pre-configure global keyboard shortcuts on windows using the keys\n * dial - shows the dialing window\n * redial - dials the last number again\n * hangup - hangs up the current call\n * toggle-hold - toggles the hold state for the call\nand the values as standard key sequences, detailed in the Qt documentation:\nhttps://doc.qt.io/qt-6/qkeysequence.html#details",
+      "properties": {
+        "dial": {
+          "type": "string",
+          "description": "Global keyboard shortcut to show the dialing window.",
+          "default": "CTRL+ALT+K",
+          "examples": ["Ctrl+Shift+D"]
+        },
+        "redial": {
+          "type": "string",
+          "description": "Global keyboard shortcut to dial the last number again.",
+          "default": "CTRL+ALT+R",
+          "examples": ["Ctrl+Shift+R"]
+        },
+        "hangup": {
+          "type": "string",
+          "description": "Global keyboard shortcut to hang up the current call.",
+          "default": "CTRL+ALT+E",
+          "examples": ["Ctrl+Shift+H"]
+        },
+        "toggle-hold": {
+          "type": "string",
+          "description": "Global keyboard shortcut to toggle the hold state for the call.",
+          "default": "CTRL+ALT+M",
+          "examples": ["Ctrl+Shift+M"]
+        }
+      }
+    },
+    "invite headers": {
+      "type": "object",
+      "description": "Developer mode: every key/value pair of this section is added as SIP header to outgoing INVITE requests.",
+      "properties": {},
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "workarounds": {
+      "type": "object",
+      "description": "Workarounds for known problems. The defaults can be preset at build time via the CMake options ENABLE_GOW_<n>.",
+      "properties": {
+        "GOW_001": {
+          "type": "boolean",
+          "description": "Enable hook off timer for headsets.",
+          "default": false
+        },
+        "GOW_002": {
+          "type": "boolean",
+          "description": "Disable web engine GPU support.",
+          "default": false
+        },
+        "GOW_003": {
+          "type": "boolean",
+          "description": "Disable web engine renderer accessibility support.",
+          "default": false
+        },
+        "GOW_004": {
+          "type": "boolean",
+          "description": "Disable web engine pipewire camera.",
+          "default": false
+        },
+        "GOW_005": {
+          "type": "boolean",
+          "description": "Disable new screensharing API.",
+          "default": false
+        },
+        "GOW_006": {
+          "type": "boolean",
+          "description": "Disable web engine GBM buffers.",
+          "default": false
+        }
+      }
+    }
+  },
+  "patternProperties": {
+    "^account\\d+$": {
+      "type": "object",
+      "x-uncommented": true,
+      "description": "see https://docs.pjsip.org/en/latest/api/generated/pjsip/group/group__PJSUA2__ACC.html for further details/context.",
+      "properties": {
+        "userUri": {
+          "type": "string",
+          "description": "The Address of Record or AOR, that is full SIP URL that identifies the account.\nThe value can take name address or URL format, and will look something like \"sip:account@serviceprovider\". [mandatory]",
+          "examples": ["sip:user@example.org"],
+          "pattern": "^sips?:[^@]+(@.+)?$"
+        },
+        "registrarUri": {
+          "type": "string",
+          "description": "This is the URL to be put in the request URI for the registration, and will look something like \"sip:serviceprovider\". [mandatory]",
+          "examples": ["sip:example.org"],
+          "pattern": "^sips?:[^@]+(@.+)?$"
+        },
+        "registrationTimeout": {
+          "type": "integer",
+          "description": "Registration timeout in seconds. In some usecases you might need to adjust this value (i.e. stateful firewall,\ninteresting server settings).\n0 uses the default of the SIP stack (300 seconds).",
+          "default": 0,
+          "minimum": 0
+        },
+        "proxies": {
+          "type": "array",
+          "description": "Comma separated list of proxy servers to visit for outgoing requests. Each entry is translated into one Route URI.",
+          "items": {
+            "type": "string",
+            "pattern": "^sips?:[^@]+(@.+)?$"
+          },
+          "examples": [["sip:proxy.example.org:5061;transport=tls;hide"]]
+        },
+        "srtpUse": {
+          "type": "string",
+          "description": "Specify whether secure media transport should be used for this account.\n disabled, optional and mandatory",
+          "enum": ["disabled", "optional", "mandatory"],
+          "default": "disabled",
+          "examples": ["mandatory"]
+        },
+        "srtpSecureSignaling": {
+          "type": "integer",
+          "description": "Specify whether SRTP requires secure signaling to be used. This option is only used when srtpUse option above is not disabled.\nPossible values:\u001F0: SRTP does not require secure signaling\u001F1: SRTP requires secure transport such as TLS\u001F2: SRTP requires secure end-to-end transport (SIPS)",
+          "minimum": 0,
+          "maximum": 2,
+          "default": 1,
+          "examples": [0]
+        },
+        "lockCodecEnabled": {
+          "type": "boolean",
+          "description": "If remote sends SDP answer containing more than one format or codec in the media line, send re-INVITE or UPDATE with just one codec to lock which codec to use.",
+          "default": false
+        },
+        "realTimeText": {
+          "type": "boolean",
+          "description": "Enable support for RTT (RFC 4103) in calls.",
+          "default": false
+        },
+        "rtpPort": {
+          "type": "integer",
+          "description": "UDP port number for RTP media to bind locally.\nIf the value is zero, the transport will be bound to any available port, and application can query the port by querying the transport info.",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "rtpPortRange": {
+          "type": "integer",
+          "description": "Specify the RTP port range for socket binding, relative to the start port number specified in rtpPort.\nNote that this setting is only applicable to media transport when the start port number is non zero. The port range needs to be a multiple\nof 2, because RTP and RTCP use alternating ports.\nMedia transport is configurable via account setting, i.e: pjsua_acc_config.rtp_cfg, please check the media transport config docs for more info.\nAvailable ports are in the range of [rtpPort, rtpPort + rtpPortRange].",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "randomizeRtpPorts": {
+          "type": "boolean",
+          "description": "Specify whether to randomly pick the starting port number from the range of [rtpPort, rtpPort + rtpPortRange]. This setting is\nused only if both rtpPort and rtpPortRange are non-zero.",
+          "default": false
+        },
+        "port": {
+          "type": "integer",
+          "description": "UDP port number to bind locally. This setting MUST be specified even when default port is desired.\nIf the value is zero, the transport will be bound to any available port, and application can query the port by querying the transport info.",
+          "default": 5061,
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "portRange": {
+          "type": "integer",
+          "description": "Specify the port range for socket binding, relative to the start port number specified in port.\nNote that this setting is only applicable to media transport when the start port number is non zero.\nMedia transport is configurable via account setting, i.e: pjsua_acc_config.rtp_cfg, please check the media transport config docs for more info.\nAvailable ports are in the range of [port, port + portRange].",
+          "default": 10,
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "randomizePorts": {
+          "type": "boolean",
+          "description": "Specify whether to randomly pick the SIP transport port from the range [port, port + portRange].",
+          "default": false
+        },
+        "publishEnabled": {
+          "type": "boolean",
+          "description": "Enable or disable SIP PUBLISH for publishing presence state.",
+          "default": true
+        },
+        "caListFile": {
+          "type": "string",
+          "description": "Certificate of Authority (CA) list file.",
+          "default": "",
+          "examples": ["/home/user/.cert/ca.crt"]
+        },
+        "certFile": {
+          "type": "string",
+          "description": "Public endpoint certificate file, which will be used as client-side certificate for outgoing TLS connection, and server-side certificate for incoming TLS connection.",
+          "default": "",
+          "examples": ["/home/user/.cert/default-combined.pem"]
+        },
+        "privateKeyFile": {
+          "type": "string",
+          "description": "Optional private key of the endpoint certificate to be used.",
+          "default": "",
+          "examples": ["/home/user/.cert/default-combined.pem"]
+        },
+        "verifyServer": {
+          "type": "boolean",
+          "description": "Specifies TLS transport behavior on the server TLS certificate verification result:\nIf verifyServer is disabled, TLS transport will just notify the application via pjsip_tp_state_callback with state PJSIP_TP_STATE_CONNECTED regardless TLS verification result.\nIf verifyServer is enabled, TLS transport will be shutdown and application will be notified with state PJSIP_TP_STATE_DISCONNECTED whenever there is any TLS verification error, otherwise PJSIP_TP_STATE_CONNECTED will be notified.\nIn any cases, application can inspect pjsip_tls_state_info in the callback to see the verification detail.",
+          "default": true
+        },
+        "contactRewriteUse": {
+          "type": "integer",
+          "description": "This option is used to update the transport address and the Contact header of REGISTER request.\nWhen this option is enabled, the library will keep track of the public IP address from the response of REGISTER request.\nOnce it detects that the address has changed, it will unregister current Contact, update the Contact with transport address learned from Via header,\nand register a new Contact to the registrar. This will also update the public name of UDP transport if STUN is configured.\nPossible values:\u001F0 (disabled).\u001F1 (enabled). Update except if both Contact and server's IP address are public but response contains private IP.\u001F2 (enabled). Update without exception.\nSee also contactRewriteMethod field.",
+          "enum": [0, 1, 2],
+          "default": 0
+        },
+        "contactRewriteMethod": {
+          "type": "string",
+          "description": "Specify how Contact update will be done with the registration, if contactRewriteUse is enabled.\nPossible values:\u001Falways-update\u001Fno-unreg\nIf unset, the SIP stack default is used, which combines both methods.",
+          "enum": ["always-update", "no-unreg"],
+          "examples": ["always-update"]
+        },
+        "contactUseSrcPort": {
+          "type": "boolean",
+          "description": "Specify if source TCP port should be used as the initial Contact address if TCP/TLS transport is used.\nNote that this feature will be automatically turned off when nameserver is configured because it may yield different destination address due to DNS SRV resolution.\nAlso some platforms are unable to report the local address of the TCP socket when it is still connecting. In these cases, this feature will also be turned off.",
+          "default": true
+        },
+        "sipStunUse": {
+          "type": "boolean",
+          "description": "Control the use of STUN for the SIP signaling. If unset, the global setting is used.",
+          "examples": [true]
+        },
+        "mediaStunUse": {
+          "type": "boolean",
+          "description": "Control the use of STUN for the media transports. If unset, the global setting is used.",
+          "examples": [true]
+        },
+        "sipUpnpUse": {
+          "type": "boolean",
+          "description": "Control the use of UPnP for the SIP signaling. If unset, the global setting is used.",
+          "examples": [false]
+        },
+        "nat64Opt": {
+          "type": "boolean",
+          "description": "Specify NAT64 options.",
+          "default": false
+        },
+        "iceEnabled": {
+          "type": "boolean",
+          "description": "Enable ICE for the media transport.",
+          "default": false
+        },
+        "iceAggressiveNomination": {
+          "type": "boolean",
+          "description": "Specify whether to use aggressive nomination.",
+          "default": true
+        },
+        "iceNoRtcp": {
+          "type": "boolean",
+          "description": "Disable RTCP component.",
+          "default": false
+        },
+        "iceAlwaysUpdate": {
+          "type": "boolean",
+          "description": "Always send re-INVITE/UPDATE after ICE negotiation regardless of whether the default ICE transport address is changed or not.\nWhen this is set to false, re-INVITE/UPDATE will be sent only when the default ICE transport address is changed.",
+          "default": true
+        },
+        "turnEnabled": {
+          "type": "boolean",
+          "description": "Enable TURN relay candidates for ICE. If unset, the SIP stack default is used.",
+          "examples": [true]
+        },
+        "viaRewriteUse": {
+          "type": "boolean",
+          "description": "This option is used to overwrite the \"sent-by\" field of the Via header for outgoing messages with the same interface address as the one in the REGISTER request,\nas long as the request uses the same transport instance as the previous REGISTER request.",
+          "default": true
+        },
+        "sdpNatRewriteUse": {
+          "type": "boolean",
+          "description": "This option controls whether the IP address in SDP should be replaced with the IP address found in Via header of the REGISTER response, ONLY when STUN and ICE are not used.\nIf the value is false (the original behavior), then the local IP address will be used. If true, and when STUN and ICE are disabled,\nthen the IP address found in registration response will be used.",
+          "default": false
+        },
+        "sipOutboundUse": {
+          "type": "boolean",
+          "description": "Control the use of SIP outbound feature. SIP outbound is described in RFC 5626 to enable proxies or registrar to send inbound requests back to UA\nusing the same connection initiated by the UA for its registration. This feature is highly useful in NAT-ed deployments, hence it is enabled by default.\nNote: currently SIP outbound can only be used with TCP and TLS transports.\nIf UDP is used for the registration, the SIP outbound feature will be silently ignored for the account.",
+          "default": true
+        },
+        "sipOutboundInstanceId": {
+          "type": "string",
+          "description": "Specify SIP outbound (RFC 5626) instance ID to be used by this account. If empty, an instance ID will be generated based on the hostname of this agent.\nIf application specifies this parameter, the value will look like \"<urn:uuid:00000000-0000-1000-8000-AABBCCDDEEFF>\" without the double-quotes.",
+          "default": ""
+        },
+        "sipOutboundRegId": {
+          "type": "string",
+          "description": "Specify SIP outbound (RFC 5626) registration ID. The default value is empty, which would cause the library to automatically generate a suitable value.",
+          "default": ""
+        },
+        "auth": {
+          "type": "string",
+          "description": "Points to the name of the desired auth section in the configuration - if any.",
+          "default": "",
+          "examples": ["auth0"]
+        },
+        "transport": {
+          "type": "string",
+          "description": "Configures the SIP transport.\nPossible values:\u001Ftcp\u001Fudp\u001Ftls",
+          "enum": ["tcp", "udp", "tls"],
+          "default": "tls"
+        },
+        "network": {
+          "type": "string",
+          "description": "Configures the IP version type that should be used. The value \"auto\" lets the application try to determine the best one by itself. Setting a specific IP version enforces it.\nPossible values:\u001Fauto\u001Fipv4\u001Fipv6",
+          "enum": ["auto", "ipv4", "ipv6"],
+          "default": "auto"
+        },
+        "negotiateCapabilities": {
+          "type": "boolean",
+          "description": "When a call to another SIP client is established, _GOnnect_ automatically tries to negotiate capabilities per instant messaging with its counterpart, like the possibility\nto upgrade the call to a Jitsi Meet session. However, some pbx setups disallow SIP messaging and on complex setups, it might be impossible for _GOnnect_ to check reliably\nwhether it is allowed or not. This flag can be used to disable the capability negotiation completely.",
+          "default": true
+        },
+        "useInstantMessagingWithoutCheck": {
+          "type": "boolean",
+          "description": "Use SIP instant messaging for the capability negotiation without checking whether the counterpart supports it.",
+          "default": false
+        },
+        "rtcpXrEnabled": {
+          "type": "boolean",
+          "description": "Enable RTCP XR reporting to have more detailed call quality information",
+          "default": false
+        },
+        "rtcpMuxEnabled": {
+          "type": "boolean",
+          "description": "Multiplex RTCP information into existing RTP stream.",
+          "default": false
+        },
+        "enableMwiConfig": {
+          "type": "boolean",
+          "description": "Enable the subscription to MWI events.",
+          "default": true
+        },
+        "voiceMailUri": {
+          "type": "string",
+          "description": "SIP URI to call for the ordinary voice mail box. There is a fallback to the \"Message-Account\" field of the\nMWI info message of the SIP server.",
+          "default": "",
+          "pattern": "^(sips?:[^@]+(@.+)?)?$"
+        },
+        "showRealTimeTextConsole": {
+          "type": "boolean",
+          "description": "Enable RTT functionality for all calls regardless of peer support. If enabled, the RTT console is always\nvisible in the call interface. Otherwise, the RTT console only appears after receiving an RTT message.\nCurrently only evaluated for account0.",
+          "default": false
+        },
+        "ciscoDeviceMac": {
+          "type": "string",
+          "description": "Cisco device MAC address of this device, 12 hex digits, no separators. Must match the SEP<MAC> device\nname on the CUCM as well as the common name of the endpoint certificate (CN format: <ProductID>-SEP<MAC>).\nPlease note that \"srtpUse\" may be downgraded if CUCM requests that by X-cisco-srtp-fallback.",
+          "default": "",
+          "examples": ["BADCAFE00001"],
+          "pattern": "^([0-9A-Fa-f]{12})?$"
+        },
+        "holdType": {
+          "type": "string",
+          "description": "Mechanism to use when going to \"hold\" state on a Cisco CUCM. Only evaluated if \"ciscoDeviceMac\" is set,\notherwise it is ignored and rfc3264 is used. Valid values are \"rfc3264\" (a=sendonly, a=recvonly,\na=inactive), the obsolete \"rfc2543\" (c=0.0.0.0) and \"cisco\" (hold/resume via remotecc).",
+          "enum": ["rfc3264", "rfc2543", "cisco"],
+          "default": "rfc3264"
+        }
+      },
+      "required": ["userUri", "registrarUri"]
+    },
+    "^auth\\d+$": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "description": "The authentication scheme (e.g. \"digest\").",
+          "default": "Digest"
+        },
+        "username": {
+          "type": "string",
+          "description": "Authentication user name",
+          "default": "",
+          "examples": ["user"]
+        },
+        "realm": {
+          "type": "string",
+          "description": "Realm on which this credential is to be used. Use \"*\" to make a credential that can be used to authenticate against any challenges.",
+          "default": "*"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of data that is contained in the \"data\" field. Use plain if the data contains plain text password, digest for a hashed digest.",
+          "default": "plain",
+          "enum": ["plain", "digest"]
+        },
+        "data": {
+          "type": "string",
+          "description": "The data, which can be a plain text password or a hashed digest.\nIf empty, the password is requested via a UI dialog and stored in the system keyring.",
+          "default": "",
+          "examples": ["secret"]
+        }
+      }
+    },
+    "^preferred_identity_\\d+$": {
+      "type": "object",
+      "description": "Preferred identities can be used to change how the client will be received at the callee.\nFor example, when calling a specific customer (with a given prefix), the callee receives not the actual phone number of the\ncaller, but another one, e.g. from a support hotline.\nWhich identity should be used as default, resp. how it should be determined is set via the option \"preferredIdentity\" in the generic section of this file (see above).\nThese identities can be configured via the UI or here (e.g. for provisioning).\n\nEach identity is a section, starting with \"preferred_identity_\" and followed by one or more digits.\nInvalid identities are skipped. [99-user.conf]",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the identity is enabled. If it is not, it cannot be selected neither manually nor automatically.",
+          "default": true
+        },
+        "automatic": {
+          "type": "boolean",
+          "description": "Whether the identity is respected when the option \"preferredIdentity\" is set to \"auto\", i.e. if set to false, this identity can only be selected manually.",
+          "default": true
+        },
+        "name": {
+          "type": "string",
+          "description": "A display name that is shown in the UI\nThis field is mandatory.",
+          "examples": ["Send number"],
+          "minLength": 1
+        },
+        "identity": {
+          "type": "string",
+          "description": "The phone number, that the callee shall receive when using this identity. It must start with \"+\" followed by digits.\nThis field is mandatory.",
+          "examples": ["+4929339114711"],
+          "pattern": "^\\+[0-9]+$"
+        },
+        "prefix": {
+          "type": "string",
+          "description": "The prefix to test against when this identity is considered for the \"auto\" mode of the option \"preferredIdentity\".\nWhen the called phone number (on outgoing calls) starts with this prefix, this identity will be chosen automatically.\nMultiple prefixes can be set when comma-separated.\nThis is only used when \"automatic\" is set to true.",
+          "default": "",
+          "examples": ["+492913641,+49123"]
+        }
+      },
+      "required": ["name", "identity"]
+    },
+    "^emergency_\\d+$": {
+      "type": "object",
+      "description": "An emergency block defines an emergency phone number.\nSuch will disappear in a special menu on the bottom right of the main window. When invoking such an emergency number, all ongoing calls will\nbe terminated and the number is being called.\n\nEach number/block must be \"emergency_\" followed by a unique number. The numbers are sorted by this index.",
+      "properties": {
+        "number": {
+          "type": "string",
+          "description": "The number to call.\nThis field is mandatory.",
+          "examples": ["112"],
+          "minLength": 1
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The name of the button that calls this number.\nThis field is mandatory.",
+          "examples": ["Firefighters / Medical"],
+          "minLength": 1
+        }
+      },
+      "required": ["number", "displayName"]
+    },
+    "^ldap\\d+$": {
+      "type": "object",
+      "description": "An LDAP block defines one LDAP source for the address book.\n\nEach block must have the name \"ldap\", followed by one or more digits.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this LDAP source is enabled.",
+          "default": true
+        },
+        "displayName": {
+          "type": "string",
+          "description": "If set, contacts from this source will be shown separately in the search results, as defined by prio.",
+          "default": "",
+          "examples": ["My Address book"]
+        },
+        "prio": {
+          "type": "integer",
+          "description": "If displayName is set, contacts from this source will be sorted in search results with the given priority. A higher value means a higher\npriority. Does nothing if displayName is not set.",
+          "default": 0,
+          "examples": [50],
+          "minimum": 0
+        },
+        "avatarPrio": {
+          "type": "integer",
+          "description": "The priority for avatar images of this source. The avatar of the source with the highest\npriority wins; if no avatar exists there, the next lower prioritized source is used. A value\nof 0 disables avatars of this source. Same priority in various sources lead to indifferent results.",
+          "default": 50,
+          "minimum": 0
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the LDAP service\nThis field is mandatory.",
+          "examples": ["ldap://ldap.intranet.example.org"]
+        },
+        "base": {
+          "type": "string",
+          "description": "The LDAP base for the search\nThis field is mandatory.",
+          "examples": ["dc=example,dc=org"]
+        },
+        "filter": {
+          "type": "string",
+          "description": "The LDAP filter for the search\nThis field is mandatory.",
+          "examples": ["(&(objectClass=inetOrgPerson)(!(loginShell=/bin/false)))"]
+        },
+        "bindMethod": {
+          "type": "string",
+          "description": "The method used for LDAP bind\nPossible values:\u001Fnone: Do not use any LDAP bind. This is useful if the authentication is handled by the os config.\u001Fsimple: LDAP simple bind. In this case a dn must be set. The password will be requested via a GUI dialog and stored encrypted.\u001Fgssapi: LDAP SASL bind per GSSAPI. Which other options (see below) must be set depends on the server configuration.",
+          "enum": ["none", "simple", "gssapi"],
+          "default": "none"
+        },
+        "useSSL": {
+          "type": "boolean",
+          "description": "Whether to use SSL/TLS for the LDAP bind",
+          "default": false
+        },
+        "caFile": {
+          "type": "string",
+          "description": "Path to a file containing the CA certificate(s) used to verify the LDAP server.",
+          "default": ""
+        },
+        "bindDn": {
+          "type": "string",
+          "description": "The dn used for LDAP simple bind\nThis is the dn used for LDAP bind when the property \"bindMethod\" is set to \"simple\". It is ignored when \"bindMethod\" is \"none\" or not set.\nWhen using with a SASL bind mechanism, the bindDn will be used, but the LDAP server will most likely ignore it.",
+          "default": "",
+          "examples": ["cn=manager, o=university of michigan, c=us"]
+        },
+        "baseNumber": {
+          "type": "string",
+          "description": "A phone number prefix which is stripped from each phone number read from the LDAP source.\nThis is useful to strip a company's own number and just take the \"internal number\".\nExample: Given baseNumber=\"+492933911\", the number \"+492933911678\" will appear as \"678\" in the address book.",
+          "default": "",
+          "examples": ["+492933911"]
+        },
+        "sipStatusSubscriptableAttributes": {
+          "type": "array",
+          "description": "If the SIP environment the client is used in does support subscribing to buddy states (i.e. if a contact is available, busy, etc.), the phone number\nfound for this LDAP attribute will be used for that subscription.\nThis is a performance optimization: when numbers saved under a specific attribute can and will never be subscriptable for SIP states (e.g. \"mobile\"),\nthe client does not need to try. While not an excessive overhead, it might affect performance on slow systems and a large number of subscriptions.\nMultiple values must be comma-separated, e.g. \"telephoneNumber,mobile\". When custom attribute names are configured below, the values listed here\nmust match those configured names exactly.",
+          "items": {
+            "type": "string"
+          },
+          "examples": [["telephoneNumber"]]
+        },
+        "attrName": {
+          "type": "string",
+          "description": "Map the semantic contact roles to the LDAP attribute names actually used by\nthe directory. Defaults match the standard inetOrgPerson schema and need only\nbe overridden for servers that publish phone book entries under custom names\n(e.g. Grandstream UCM uses CallerIDName / AccountNumber / MobileNumber / ...).\nSetting a key to the empty string disables that role for this source.\nComparison against the directory is ASCII-case-insensitive (per RFC 4512).\n\nAttribute holding the contact's display name.",
+          "default": "cn"
+        },
+        "attrUid": {
+          "type": "string",
+          "description": "Attribute holding a stable per-contact identifier (used for change detection).",
+          "default": "uid"
+        },
+        "attrCompany": {
+          "type": "string",
+          "description": "Attribute holding the contact's organization / company.",
+          "default": "o"
+        },
+        "attrEmail": {
+          "type": "string",
+          "description": "Attribute holding the contact's primary email address.",
+          "default": "mail"
+        },
+        "attrCommercial": {
+          "type": "string",
+          "description": "Attribute holding the commercial / office phone number.",
+          "default": "telephoneNumber"
+        },
+        "attrMobile": {
+          "type": "string",
+          "description": "Attribute holding the mobile phone number.",
+          "default": "mobile"
+        },
+        "attrHome": {
+          "type": "string",
+          "description": "Attribute holding the home phone number.",
+          "default": "homePhone"
+        },
+        "attrAvatar": {
+          "type": "string",
+          "description": "Attribute holding the binary contact photo. Set empty to skip avatar lookup.",
+          "default": "jpegPhoto"
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "Number of entries requested per page when searching the LDAP directory.",
+          "default": 500,
+          "minimum": 1
+        },
+        "realm": {
+          "type": "string",
+          "description": "Realm as it might be required for SASL LDAP bind",
+          "default": "",
+          "examples": ["myldap.org"]
+        },
+        "authcid": {
+          "type": "string",
+          "description": "Authcid as it might be required for SASL LDAP bind",
+          "default": "",
+          "examples": ["foo@myldap.org"]
+        },
+        "authzid": {
+          "type": "string",
+          "description": "Authzid as it might be required for SASL LDAP bind",
+          "default": "",
+          "examples": ["bar@myldap.org"]
+        },
+        "block": {
+          "type": "boolean",
+          "description": "If set to true, all contacts (their phone numbers resp.) are not visible via the address book search or anywhere else. Instead, they are treated\nas a blacklist for incoming calls. Such invites will automatically be declined.",
+          "default": false,
+          "examples": [true]
+        },
+        "blockSipCode": {
+          "type": "integer",
+          "description": "The SIP status code to respond the invite when a blocked contact calls. Must be a valid SIP status code >= 400.\nThe default 603 means \"declined\".",
+          "default": 603,
+          "minimum": 400
+        }
+      },
+      "required": ["url", "base", "filter"],
+      "if": {
+        "properties": {
+          "bindMethod": {
+            "const": "simple"
+          }
+        },
+        "required": ["bindMethod"]
+      },
+      "then": {
+        "required": ["bindDn"]
+      }
+    },
+    "^carddav\\d+$": {
+      "type": "object",
+      "description": "A CardDAV block defines a CardDAV source for the address book.\nThe password for the authentication will be requested in a UI dialog on next start of the app. It will then be saved encrypted for further usage in\nthe config file named \"keychain\". Delete the appropriate part there to enforce a new password request.\nThe contacts will be loaded asynchronously on app start. Depending on quantity and server speed, it might take a few minutes until all contacts\nare loaded.\n\nEach block (= CardDAV source) must have the name \"carddav\", followed by one or more digits.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this CardDAV source is enabled.",
+          "default": true,
+          "examples": [true]
+        },
+        "displayName": {
+          "type": "string",
+          "description": "If set, contacts from this source will be shown separately in the search results, as defined by prio.",
+          "default": "",
+          "examples": ["My Address book"]
+        },
+        "prio": {
+          "type": "integer",
+          "description": "If displayName is set, contacts from this source will be sorted in search results with the given priority. A higher value means a higher\npriority. Does nothing if displayName is not set.",
+          "default": 0,
+          "examples": [50],
+          "minimum": 0
+        },
+        "avatarPrio": {
+          "type": "integer",
+          "description": "The priority for avatar images of this source. The avatar of the source with the highest\npriority wins; if no avatar exists there, the next lower prioritized source is used. A value\nof 0 disables avatars of this source. Same priority in various sources lead to indifferent results.",
+          "default": 50,
+          "minimum": 0
+        },
+        "multigetBatchSize": {
+          "type": "integer",
+          "description": "How many hrefs are requested per addressbook-multiget REPORT batch when fetching contact data.",
+          "default": 100,
+          "minimum": 1
+        },
+        "baseNumber": {
+          "type": "string",
+          "description": "A phone number prefix which is stripped from each phone number read from the CardDAV source.\nThis is useful to strip a company's own number and just take the \"internal number\".\nExample: Given baseNumber=\"+492933911\", the number \"+492933911678\" will appear as \"678\" in the address book.",
+          "default": "",
+          "examples": ["+492933911"]
+        },
+        "host": {
+          "type": "string",
+          "description": "The host is the main host address of the remote server, without any port, protocol or path data.\nThis field is mandatory.",
+          "examples": ["cloud.mycompany.com"]
+        },
+        "path": {
+          "type": "string",
+          "description": "The path relative to the host where to find the resource.\nThis field is mandatory.",
+          "examples": ["/remote.php/dav/addressbooks/users/john/contacts/"]
+        },
+        "user": {
+          "type": "string",
+          "description": "The user name required for the authentication.\nThis field is mandatory.",
+          "examples": ["john"]
+        },
+        "port": {
+          "type": "integer",
+          "description": "The server port.\nDefaults to 443 if useSSL is true, 80 if false.",
+          "minimum": 0,
+          "maximum": 65535,
+          "examples": [443]
+        },
+        "useSSL": {
+          "type": "boolean",
+          "description": "Whether to use SSL (https) or not (http).",
+          "default": false
+        },
+        "sipStatusSubscriptableAttributes": {
+          "type": "array",
+          "description": "Comma-separated list of vCard TEL TYPE parameter values that indicate a phone\nnumber is eligible for SIP buddy status subscription. When a contact's TEL\nentry carries one of these TYPE values (e.g. \"voice\", \"cell\"), the number\nwill be used for presence subscription. This mirrors the\nsipStatusSubscriptableAttributes option in LDAP sources, adapted for vCard's\nTYPE parameter mechanism.\nMultiple values must be comma-separated, e.g. \"voice,cell\".",
+          "items": {
+            "type": "string"
+          },
+          "examples": [["voice", "cell"]]
+        },
+        "block": {
+          "type": "boolean",
+          "description": "If set to true, all contacts (their phone numbers resp.) are not visible via the address book search or anywhere else. Instead, they are treated\nas a blacklist for incoming calls. Such invites will automatically be declined.",
+          "default": false,
+          "examples": [true]
+        },
+        "blockSipCode": {
+          "type": "integer",
+          "description": "The SIP status code to respond the invite when a blocked contact calls. Must be a valid SIP status code >= 400.\nThe default 603 means \"declined\".",
+          "default": 603,
+          "minimum": 400
+        }
+      },
+      "required": ["host", "path", "user"]
+    },
+    "^csv\\d+$": {
+      "type": "object",
+      "description": "A CSV block defines a CSV file as source for the address book.\n\nEach block must have the name \"csv\", followed by one or more digits.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this CSV source is enabled.",
+          "default": true
+        },
+        "path": {
+          "type": "string",
+          "description": "Path to the CSV file.\nThis field is mandatory."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "If set, contacts from this source will be shown separately in the search results, as defined by prio.",
+          "default": ""
+        },
+        "prio": {
+          "type": "integer",
+          "description": "If displayName is set, contacts from this source will be sorted in search results with the given priority. A higher value means a higher\npriority. Does nothing if displayName is not set.",
+          "default": 0,
+          "minimum": 0
+        },
+        "avatarPrio": {
+          "type": "integer",
+          "description": "The priority for avatar images of this source. The avatar of the source with the highest\npriority wins; if no avatar exists there, the next lower prioritized source is used. A value\nof 0 disables avatars of this source. Same priority in various sources lead to indifferent results.",
+          "default": 50,
+          "minimum": 0
+        },
+        "block": {
+          "type": "boolean",
+          "description": "If set to true, all contacts (their phone numbers resp.) are not visible via the address book search or anywhere else. Instead, they are treated\nas a blacklist for incoming calls. Such invites will automatically be declined.",
+          "default": false
+        },
+        "blockSipCode": {
+          "type": "integer",
+          "description": "The SIP status code to respond the invite when a blocked contact calls. Must be a valid SIP status code >= 400.\nThe default 603 means \"declined\".",
+          "default": 603,
+          "minimum": 400
+        }
+      },
+      "required": ["path"]
+    },
+    "^chat\\d+$": {
+      "type": "object",
+      "description": "A chat block defines a chat account, which is served by a chat backend (i.e. gouda-matrix). Additional\naccounts can be added with ascending numbers (chat1, chat2, ...).\nThe Flatpak requires the backend plugin to be installed, i.e.:\n  flatpak install flathub de.gonicus.gonnect.plugin.Matrix//3\nOther builds need 'headlessClientPath' in the 'generic' section.",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "The name to display for this chat account",
+          "default": "GOnnect",
+          "examples": ["Matrix"]
+        },
+        "backendUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the chat server, i.e. the Matrix homeserver\nThis field is mandatory.",
+          "examples": ["https://matrix.example.org"]
+        },
+        "userId": {
+          "type": "string",
+          "description": "The user ID to log in with, i.e. the Matrix ID.\nAttention: A value starting with \"@\" must be written with a double \"@@\", because a single\nleading \"@\" has a special meaning in the configuration file format (Qt settings). So the\nMatrix ID \"@jdoe:example.org\" has to be configured as \"@@jdoe:example.org\".\nThis field is mandatory.",
+          "examples": ["@jdoe:example.org"]
+        },
+        "loginFlow": {
+          "type": "string",
+          "description": "How to log in to the chat server. [mandatory]\nPossible values:\u001FCredentials: user ID and password. GOnnect asks for the password and stores it in the system keyring.\u001FSSO: single sign-on via the browser.",
+          "enum": ["Credentials", "SSO"],
+          "examples": ["Credentials"]
+        },
+        "identityProviderId": {
+          "type": "string",
+          "description": "ID of the identity provider to use for single sign-on, if the server offers several.\nOnly used with loginFlow=SSO.",
+          "default": "",
+          "examples": ["oidc-example"]
+        },
+        "idConvRegexpString": {
+          "type": "string",
+          "format": "regex",
+          "description": "Conversion of chat user IDs to e-mail addresses, used to link chat users with contacts from the\naddress sources. The regular expression is applied to the chat user ID, matches are replaced by\nthe replacement string (see idConvReplacementString). Both settings are required for the conversion to take place.",
+          "default": "",
+          "examples": ["\\@(.*):example.org"]
+        },
+        "idConvReplacementString": {
+          "type": "string",
+          "description": "Replacement string for the conversion of chat user IDs to e-mail addresses (see idConvRegexpString).\nBoth settings are required for the conversion to take place.",
+          "default": "",
+          "examples": ["\\1@example.org"]
+        },
+        "verifyServer": {
+          "type": "boolean",
+          "description": "Determines whether the server certificate of the chat server should be validated.",
+          "default": true
+        },
+        "avatarPrio": {
+          "type": "integer",
+          "description": "The priority for avatar images of this source. The avatar of the source with the highest\npriority wins; if no avatar exists there, the next lower prioritized source is used. A value\nof 0 disables avatars of this source. Same priority in various sources lead to indifferent results.",
+          "default": 50,
+          "minimum": 0
+        }
+      },
+      "required": ["backendUrl", "userId", "loginFlow"]
+    },
+    "^caldav\\d+$": {
+      "type": "object",
+      "description": "A CalDAV block defines a CalDAV source for dates.\nThe password for the authentication will be requested in a UI dialog on next start of the app. It will then be saved encrypted for further usage in\nthe config file named \"keychain\". Delete the appropriate part there to enforce a new password request.\nThe dates will be loaded asynchronously on app start.\n\nEach block (= CalDAV source) must have the name \"caldav\", followed by one or more digits.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable this block by setting this value to true",
+          "default": false,
+          "examples": [true]
+        },
+        "host": {
+          "type": "string",
+          "description": "The main host address of the remote server, without any port, protocol or path data.\nThis field is mandatory.",
+          "examples": ["caldav.myserver.org"]
+        },
+        "path": {
+          "type": "string",
+          "description": "The path relative to the host where to find the resource.\nThis field is mandatory.",
+          "examples": ["/caldav/schedules"]
+        },
+        "user": {
+          "type": "string",
+          "description": "The user name required for the authentication.\nThis field is mandatory.",
+          "examples": ["johndoe_1337"]
+        },
+        "port": {
+          "type": "integer",
+          "description": "The port for the resource.\nThis field is mandatory.",
+          "examples": [8443],
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "useSSL": {
+          "type": "boolean",
+          "description": "Whether to use SSL (https) or not (http).",
+          "default": true
+        },
+        "interval": {
+          "type": "integer",
+          "description": "Specifies the duration between requests made to the CalDAV server, in milliseconds.",
+          "default": 300000,
+          "minimum": 0
+        },
+        "multigetBatchSize": {
+          "type": "integer",
+          "description": "How many hrefs are requested per calendar-multiget REPORT batch when fetching event data.",
+          "default": 100,
+          "minimum": 1
+        }
+      },
+      "required": ["host", "path", "user", "port"]
+    },
+    "^toggler_\\d+$": {
+      "type": "object",
+      "description": "Togglers can be used to change the state of a configuration in your PBX by sending a special sequence.\nThe section name starts with \"toggler_\" postfixed with a number.",
+      "properties": {
+        "account": {
+          "type": "string",
+          "description": "The SIP account to use to send the toggle sequence. Usually \"account0\"\nThis field is mandatory.",
+          "examples": ["account0"],
+          "pattern": "^account[0-9]+$"
+        },
+        "label": {
+          "type": "string",
+          "description": "The text, which is shown in the UI\nThis field is mandatory.",
+          "examples": ["Transfer call if no SIP client is connected (CFNC)"]
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the toggler (currently not used)",
+          "default": ""
+        },
+        "subscribe": {
+          "type": "string",
+          "description": "A sequence or SIP-URI to subscribe for the toggler state\nThis field is mandatory.",
+          "examples": ["*2%CFG[generic/number]%@example.org"]
+        },
+        "toggle": {
+          "type": "string",
+          "description": "A sequence or SIP-URI to dial to toggle the state\nThis field is mandatory.",
+          "examples": ["*2@example.org"]
+        },
+        "display": {
+          "type": "array",
+          "description": "Comma separated list of places where the toggler shall be shown:\nmenu - The toggler is shown in the hamburger menu\ntray - The toggler is shown as entry in the tray menu\nstatusbar - The toggler is shown in the status bar of the main window\nsettings-phoning - the toggler is shown on the settings page in the phoning section",
+          "items": {
+            "type": "string",
+            "enum": ["menu", "tray", "statusbar", "settings-phoning"]
+          },
+          "default": [],
+          "examples": [["statusbar"]]
+        }
+      },
+      "required": ["account", "label", "subscribe", "toggle"]
+    },
+    "^pre_search_replacer\\d+$": {
+      "type": "object",
+      "description": "Replaces parts of the search input before searching. Each block must have the name\n\"pre_search_replacer\", followed by one or more digits.",
+      "properties": {
+        "in": {
+          "type": "string",
+          "format": "regex",
+          "description": "Regular expression that is matched against the search input.\nThis field is mandatory."
+        },
+        "out": {
+          "type": "string",
+          "description": "Replacement for the matches; may reference capture groups like \\1.\nThis field is mandatory."
+        }
+      },
+      "required": ["in", "out"]
+    },
+    "^audio\\d+$": {
+      "type": "object",
+      "properties": {
+        "ringtone": {
+          "type": "string",
+          "description": "Path to ringtone soundfile - format needs to be supported by Qt Multimedia",
+          "default": ""
+        },
+        "ringtoneVolume": {
+          "type": "number",
+          "description": "Volume for ringtone",
+          "default": 90,
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ringtoneName": {
+          "type": "string",
+          "description": "Display name of the selected ringtone.",
+          "default": ""
+        },
+        "ringtonePause": {
+          "type": "integer",
+          "description": "Pause between two rings in milliseconds.",
+          "default": 2500,
+          "minimum": 0
+        },
+        "preferExternalRinger": {
+          "type": "boolean",
+          "description": "Prefer an external ringer device (e.g. of a headset) for ringing.",
+          "default": false
+        },
+        "notificationTone": {
+          "type": "string",
+          "description": "Path to the notification sound file.",
+          "default": ""
+        },
+        "notificationToneName": {
+          "type": "string",
+          "description": "Display name of the selected notification tone.",
+          "default": ""
+        },
+        "notificationVolume": {
+          "type": "number",
+          "description": "Volume for notification tones",
+          "default": 90,
+          "minimum": 0,
+          "maximum": 100
+        },
+        "playback": {
+          "type": "string",
+          "description": "Identifier of the playback device.",
+          "default": ""
+        },
+        "capture": {
+          "type": "string",
+          "description": "Identifier of the capture device.",
+          "default": ""
+        },
+        "ringing": {
+          "type": "string",
+          "description": "Identifier of the device used for ringing.",
+          "default": ""
+        }
+      },
+      "description": "Audio settings per audio profile. The section name is \"audio\" followed by the profile number. [99-user.conf]"
+    }
+  }
+}

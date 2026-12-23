@@ -304,7 +304,7 @@ modules:
     buildsystem: cmake-ninja
     sources:
       - type: git
-        url: https://invent.kde.org/frameworks/syntax-highlighting.git
+        url: https://github.com/KDE/syntax-highlighting.git
         tag: v6.33.0
         commit: 1e017a960bb58a5b67652e12e64c3d06fe177505
         x-checker-data:
@@ -365,6 +365,35 @@ modules:
       - type: git
         url: https://github.com/getsentry/sentry-native.git
         tag: 0.16.8
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+
+  - name: nlohmann-json
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DJSON_BuildTests=OFF
+    sources:
+      - type: git
+        url: https://github.com/nlohmann/json.git
+        tag: v3.12.0
+        x-checker-data:
+          type: git
+          tag-pattern: ^v([0-9.]+)$
+
+  - name: json-schema-validator
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DJSON_VALIDATOR_BUILD_TESTS=OFF
+      - -DJSON_VALIDATOR_BUILD_EXAMPLES=OFF
+      - -DJSON_VALIDATOR_INSTALL=ON
+    sources:
+      - type: git
+        url: https://github.com/pboettch/json-schema-validator.git
+        tag: 2.4.1
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
 
   - name: gonnect
     buildsystem: cmake-ninja

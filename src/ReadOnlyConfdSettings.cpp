@@ -13,7 +13,9 @@ static constexpr const char *NULL_DEVICE_NAME = "nul";
 static constexpr const char *NULL_DEVICE_NAME = "/dev/null";
 #endif
 
+#include "Application.h"
 #include "ReadOnlyConfdSettings.h"
+#include "ConfigValidator.h"
 
 Q_LOGGING_CATEGORY(lcReadOnlySettings, "gonnect.app.settings")
 
@@ -114,7 +116,7 @@ QStringList scanConfd()
     return entries;
 }
 
-QVariantMap buildEntries(const QStringList &files)
+QVariantMap buildEntries(const QStringList &files, QMap<QString, QString> &sourceMap)
 {
 #ifdef Q_OS_LINUX
     const auto groupList = getUserGroups();
@@ -156,6 +158,8 @@ QVariantMap buildEntries(const QStringList &files)
             } else {
                 resolved.insert(key, settingsValue);
             }
+
+            sourceMap.insert(key, file);
         }
     }
 
@@ -181,8 +185,17 @@ QVariantMap mergedEntries()
     const QMutexLocker locker(&cache->mutex);
 
     if (!cache->valid) {
-        const auto files = scanConfd();
-        cache->entries = buildEntries(files);
+        QMap<QString, QString> sourceMap;
+        cache->entries = buildEntries(scanConfd(), sourceMap);
+
+#ifndef APP_TESTS
+        if (!ConfigValidator::instance().validateConfig(cache->entries, sourceMap).isEmpty()) {
+            if (static_cast<Application *>(Application::instance())->isStrictConfigMode()) {
+                qCFatal(lcReadOnlySettings) << "strict settings validation failed - aborting";
+            }
+        }
+#endif
+
         cache->valid = true;
     }
 
@@ -232,4 +245,12 @@ QString ReadOnlyConfdSettings::hashForSettingsGroup(const QString &group)
     endGroup();
 
     return QCryptographicHash::hash(groupSettingsStr.toUtf8(), QCryptographicHash::Md5).toHex();
+}
+
+bool ReadOnlyConfdSettings::validate()
+{
+    QMap<QString, QString> sourceMap;
+    const auto entries = buildEntries(scanConfd(), sourceMap);
+
+    return ConfigValidator::instance().validateConfig(entries, sourceMap).isEmpty();
 }

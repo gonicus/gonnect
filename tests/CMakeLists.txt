@@ -3,7 +3,8 @@ set(CMAKE_AUTORCC ON)
 
 include(FindPkgConfig)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Quick Test Concurrent)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick Test Concurrent Widgets)
+find_package(nlohmann_json_schema_validator REQUIRED)
 
 add_definitions(-DAPP_TESTS)
 enable_testing(true)
@@ -23,6 +24,8 @@ qt_add_executable(contactsTest
     ${PROJECT_SOURCE_DIR}/src/contacts/PhoneNumberUtil.h
     ${PROJECT_SOURCE_DIR}/src/contacts/FuzzyCompare.cpp
     ${PROJECT_SOURCE_DIR}/src/contacts/FuzzyCompare.h
+    ${PROJECT_SOURCE_DIR}/src/ConfigValidator.h
+    ${PROJECT_SOURCE_DIR}/src/ConfigValidator.cpp
     ${PROJECT_SOURCE_DIR}/src/ReadOnlyConfdSettings.h
     ${PROJECT_SOURCE_DIR}/src/ReadOnlyConfdSettings.cpp
 )
@@ -40,8 +43,10 @@ target_link_libraries(contactsTest
     PRIVATE
         Qt6::Core
         Qt6::Quick
+        Qt6::Widgets
         Qt6::Test
         Qt6::Concurrent
+        nlohmann_json_schema_validator::validator
 )
 
 qt_add_executable(callRoutingTest
