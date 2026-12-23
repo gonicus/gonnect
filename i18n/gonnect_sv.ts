@@ -6,7 +6,7 @@
     <message>
         <location filename="../src/ui/AboutWindow.qml" line="12"/>
         <source>About</source>
-        <translation>Om vad?</translation>
+        <translation>Om</translation>
     </message>
     <message>
         <location filename="../src/ui/AboutWindow.qml" line="36"/>
@@ -645,7 +645,7 @@
         <location filename="../src/ui/components/CallButtonBar.qml" line="238"/>
         <location filename="../src/ui/components/CallButtonBar.qml" line="348"/>
         <source>MOS</source>
-        <translation>MOSEN</translation>
+        <translation>MOS</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="252"/>
@@ -2368,7 +2368,7 @@
         <location filename="../src/ui/components/DateEventsList.qml" line="41"/>
         <location filename="../src/ui/components/DateEventsList.qml" line="44"/>
         <source>yyyy/MM/dd</source>
-        <translation>Datum för utfärdande av tillståndet</translation>
+        <translation>yyyy-MM-dd</translation>
     </message>
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="44"/>
@@ -2378,7 +2378,7 @@
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="46"/>
         <source>dddd - yyyy/MM/dd</source>
-        <translation>Dddd – åååå/MM/dd</translation>
+        <translation>dddd - yyyy-MM-dd</translation>
     </message>
     <message>
         <location filename="../src/ui/components/DateEventsList.qml" line="112"/>
@@ -2716,7 +2716,7 @@
     <message>
         <location filename="../src/ui/components/pages/Emergency.qml" line="86"/>
         <source>Tap to call emergency contact: %1 (%2)</source>
-        <translation>Knacka på för att ringa nödkontakt:%1 (%2)</translation>
+        <translation>Tryck för att ringa nödkontakten: %1 (%2)</translation>
     </message>
 </context>
 <context>
@@ -2729,7 +2729,7 @@
     <message>
         <location filename="../src/ui/EmergencyCallIncomingWindow.qml" line="31"/>
         <source>Incoming emergency call from %1</source>
-        <translation>Inkommande nödsamtal från%1</translation>
+        <translation>Inkommande nödsamtal från %1</translation>
     </message>
     <message>
         <location filename="../src/ui/EmergencyCallIncomingWindow.qml" line="100"/>
@@ -2969,7 +2969,7 @@
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="232"/>
         <source>SAS symbol</source>
-        <translation>SAS- symbol</translation>
+        <translation>SAS-symbol</translation>
     </message>
     <message>
         <location filename="../src/ui/EnumTranslation.cpp" line="244"/>
@@ -3200,7 +3200,7 @@
     <message>
         <location filename="../src/usb/HeadsetDevice.cpp" line="711"/>
         <source>MMM dd</source>
-        <translation>MMM DD</translation>
+        <translation>dd MMM</translation>
     </message>
 </context>
 <context>
@@ -3560,13 +3560,13 @@
         <location filename="../src/chat/IpcDispatcher.cpp" line="998"/>
         <source>An IPC error ocurred (%1, %2 (code %3):
 %4</source>
-        <translation>An IPC error ocurred (%1, %2 (code %3):
+        <translation>Ett IPC-fel inträffade (%1, %2 (kod %3):
 %4</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="1003"/>
         <source>An IPC error ocurred (%1, %2 (code %3)</source>
-        <translation>Ett IPC-fel ocurred (%1,%2 (kod%3)</translation>
+        <translation>Ett IPC-fel inträffade (%1, %2 (kod %3)</translation>
     </message>
     <message>
         <location filename="../src/chat/IpcDispatcher.cpp" line="2346"/>
@@ -3873,7 +3873,7 @@
         <location filename="../src/Main.qml" line="20"/>
         <source>QT_LAYOUT_DIRECTION</source>
         <comment>QGuiApplication</comment>
-        <translation>QT_LAYOUT_DIREKTION</translation>
+        <translation>LTR</translation>
     </message>
     <message>
         <location filename="../src/Main.qml" line="30"/>
@@ -6034,7 +6034,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/popups/SearchResultPopup.qml" line="763"/>
         <source>dd.MM.yy hh:mm</source>
-        <translation>DD.MM.yy hh:mm</translation>
+        <translation>dd.MM.yy hh:mm</translation>
     </message>
 </context>
 <context>
@@ -6651,7 +6651,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/SystemTrayMenu.cpp" line="221"/>
         <source>About</source>
-        <translation>Om vad?</translation>
+        <translation>Om</translation>
     </message>
     <message>
         <location filename="../src/ui/SystemTrayMenu.cpp" line="224"/>
@@ -6722,7 +6722,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/ui/components/templatefields/TemplateFieldText.qml" line="16"/>
         <source>Enter the desired value for %1</source>
-        <translation>Ange önskat värde för%1</translation>
+        <translation>Ange önskat värde för %1</translation>
     </message>
 </context>
 <context>
@@ -6773,17 +6773,17 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
     <message>
         <location filename="../src/helper/TextFormatHelper.cpp" line="14"/>
         <source>MB</source>
-        <translation>Mbit/m</translation>
+        <translation>MB</translation>
     </message>
     <message>
         <location filename="../src/helper/TextFormatHelper.cpp" line="14"/>
         <source>GB</source>
-        <translation>Gbyte</translation>
+        <translation>GB</translation>
     </message>
     <message>
         <location filename="../src/helper/TextFormatHelper.cpp" line="14"/>
         <source>TB</source>
-        <translation>Tbc</translation>
+        <translation>TB</translation>
     </message>
     <message>
         <location filename="../src/helper/TextFormatHelper.cpp" line="14"/>
@@ -6927,7 +6927,7 @@ Otherwise, press &apos;Ignore&apos; and GOnnect will stop checking for crashes o
         <location filename="../src/ui/ViewHelper.cpp" line="286"/>
         <source>QT_CULTURAL_SPHERE</source>
         <comment>QGuiApplication</comment>
-        <translation>QT_KULTURAL_SPHERE</translation>
+        <translation>QT_CULTURAL_SPHERE</translation>
     </message>
 </context>
 <context>
