@@ -8,6 +8,7 @@
 #include "CrossSigningSecret.h"
 #include "ChatRoomProxyModel.h"
 #include "ChatMessageContentUserStateChange.h"
+#include "ConferenceTileProxyModel.h"
 
 class EnumTranslation : public QObject
 {
@@ -32,6 +33,8 @@ public:
     crossSigningMethod(const CrossSigningSecret::CrossSigningMethod method) const;
 
     Q_INVOKABLE QString chatRoomSortStrategy(const ChatRoomProxyModel::SortStrategy strategy) const;
+    Q_INVOKABLE QString
+    conferenceTileSortStrategy(const ConferenceTileProxyModel::SortStrategy strategy) const;
 
     Q_INVOKABLE QString userStateChange(const ChatMessageContentUserStateChange::State state,
                                         const QString &name) const;

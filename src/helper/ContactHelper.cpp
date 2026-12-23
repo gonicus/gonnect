@@ -10,3 +10,11 @@ Contact *ContactHelper::lookupByChatUser(const ChatUser *chatUser) const
     }
     return AddressBook::instance().lookupByChatUser(chatUser);
 }
+
+Contact *ContactHelper::lookupByEmail(const QString &email) const
+{
+    if (email.isEmpty()) {
+        return nullptr;
+    }
+    return AddressBook::instance().lookupByEmail(email);
+}
