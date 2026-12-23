@@ -304,7 +304,7 @@ modules:
     buildsystem: cmake-ninja
     sources:
       - type: git
-        url: https://invent.kde.org/frameworks/syntax-highlighting.git
+        url: https://github.com/KDE/syntax-highlighting.git
         tag: v6.33.0
         commit: 1e017a960bb58a5b67652e12e64c3d06fe177505
         x-checker-data:
