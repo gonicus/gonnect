@@ -74,7 +74,7 @@ Popup {
     Button {
         id: muteButton
         highlighted: true
-        text: control.isVideoMuted ? qsTr("Use camera") : qsTr("Mute camera")
+        text: control.isVideoMuted ? qsTr("Enable camera") : qsTr("Disable camera")
         anchors {
             bottom: parent.bottom
             left: parent.left
