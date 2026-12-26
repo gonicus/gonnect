@@ -323,7 +323,8 @@ modules:
       - "--disable-tcl"
       - "--disable-shared"
     build-options:
-      cflags: "-DSQLITE_HAS_CODEC -fvisibility=hidden -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown"
+      cflags: "-DSQLITE_HAS_CODEC -fvisibility=hidden -DSQLITE_EXTRA_INIT=sqlcipher_extra_init
+        -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown"
       ldflags: "-lcrypto"
     post-install:
       - install -d /app/include/sqlcipher
@@ -364,7 +365,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/getsentry/sentry-native.git
-        tag: 0.16.8
+        tag: 0.17.8
+        commit: 3a75314cf1549faf24ba34e63162687469d57b69
         x-checker-data:
           type: git
           tag-pattern: ^([0-9.]+)$
@@ -377,6 +379,7 @@ modules:
       - type: git
         url: https://github.com/nlohmann/json.git
         tag: v3.12.0
+        commit: 55f93686c01528224f448c19128836e7df245f72
         x-checker-data:
           type: git
           tag-pattern: ^v([0-9.]+)$
@@ -391,13 +394,14 @@ modules:
       - type: git
         url: https://github.com/pboettch/json-schema-validator.git
         tag: 2.4.1
+        commit: 9abddfa905bb4889cc4ae55f87adcaa71dd3bc23
         x-checker-data:
           type: git
           tag-pattern: ^([0-9.]+)$
 
   - name: gonnect
     buildsystem: cmake-ninja
-    build-options:                                                
+    build-options:
       cxxflags: "-I/app/include/sqlcipher"
     config-opts:
       - -DCMAKE_MODULE_PATH=/app/lib/${FLATPAK_ARCH}-linux-gnu/cmake/Qt6
