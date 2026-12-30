@@ -1,6 +1,5 @@
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
-#include <QtWebEngineQuick>
 #include <QtProtobuf>
 #include "Application.h"
 #include "GlobalInfo.h"
@@ -162,7 +161,7 @@ int main(int argc, char *argv[])
                        "%{if-fatal}\033[31m%{backtrace depth=3}%{endif}\033[0m %{message}");
     setup_unix_signal_handlers();
 
-    QtWebEngineQuick::initialize();
+    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 
 #ifdef Q_OS_LINUX
     qDBusRegisterMetaType<QList<QVariantMap>>();
