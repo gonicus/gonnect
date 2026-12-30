@@ -1,6 +1,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QtProtobuf>
+#include <QFontDatabase>
 #include "Application.h"
 #include "GlobalInfo.h"
 #include "PersonCoinProvider.h"
