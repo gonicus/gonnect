@@ -29,6 +29,7 @@
 #ifdef Q_OS_WINDOWS
 #  include "windows/WindowsEventLogHandler.h"
 #  include "windows/WindowsInhibitHelper.h"
+#  include <QSessionManager>
 #endif
 
 #ifdef Q_OS_LINUX
