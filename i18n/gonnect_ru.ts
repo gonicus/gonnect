@@ -16,7 +16,7 @@
     <message>
         <location filename="../src/ui/AboutWindow.qml" line="74"/>
         <source>GOnnect version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>GOnnect версия %1</translation>
     </message>
     <message>
         <location filename="../src/ui/AboutWindow.qml" line="79"/>
@@ -73,7 +73,7 @@
         <location filename="../src/ui/components/ActivitiesList.qml" line="26"/>
         <location filename="../src/ui/components/ActivitiesList.qml" line="30"/>
         <source>No activities matching the filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Никаких действий, соответствующих фильтру</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="27"/>
@@ -84,17 +84,17 @@
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="42"/>
         <source>Activities</source>
-        <translation type="unfinished">Деятельность</translation>
+        <translation>Деятельность</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="43"/>
         <source>List of recent calls, meetings and chat messages</source>
-        <translation type="unfinished"></translation>
+        <translation>Список недавних звонков, встреч и сообщений</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="82"/>
         <source>Activities item section</source>
-        <translation type="unfinished"></translation>
+        <translation>Раздел выбора элемента активности</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesList.qml" line="83"/>
@@ -181,7 +181,7 @@
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="83"/>
         <source>Jitsi Meet</source>
-        <translation type="unfinished"></translation>
+        <translation>Jitsi Meet</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="84"/>
@@ -191,27 +191,27 @@
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="89"/>
         <source>Activity type picker</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбор типа активности</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="90"/>
         <source>Select the activity type to filter by</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите тип активности, по которому нужно выполнить фильтрацию</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="108"/>
         <source>Currently selected activity type</source>
-        <translation type="unfinished"></translation>
+        <translation>Текущий выбранный тип активности</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="117"/>
         <source>Hide activities search</source>
-        <translation type="unfinished"></translation>
+        <translation>Скрыть поиск активности</translation>
     </message>
     <message>
         <location filename="../src/ui/components/ActivitiesWidget.qml" line="117"/>
         <source>Show activities search</source>
-        <translation type="unfinished"></translation>
+        <translation>Показать поиск активности</translation>
     </message>
 </context>
 <context>
@@ -253,7 +253,7 @@
     <message>
         <location filename="../src/ui/AudioEnvWindow.qml" line="35"/>
         <source>No known audio environment detected</source>
-        <translation type="unfinished"></translation>
+        <translation>Не обнаружена известная аудиосреда</translation>
     </message>
     <message>
         <location filename="../src/ui/AudioEnvWindow.qml" line="40"/>
@@ -371,7 +371,7 @@
     <message>
         <location filename="../src/ui/components/controls/AudioFileSelector.qml" line="41"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Пользовательский</translation>
     </message>
     <message>
         <location filename="../src/ui/components/controls/AudioFileSelector.qml" line="95"/>
@@ -434,12 +434,12 @@
         <location filename="../src/AuthManager.cpp" line="68"/>
         <location filename="../src/AuthManager.cpp" line="221"/>
         <source>Jitsi Meet login is not possible: the authorization is not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Войти в Jitsi Meet невозможно: аутентификация не настроена</translation>
     </message>
     <message>
         <location filename="../src/AuthManager.cpp" line="124"/>
         <source>Unable to open browser for Jitsi Meet login.</source>
-        <translation type="unfinished"></translation>
+        <translation>Невозможно открыть браузер для Jitsi Meet login.</translation>
     </message>
     <message>
         <location filename="../src/AuthManager.cpp" line="169"/>
@@ -449,7 +449,7 @@
     <message>
         <location filename="../src/AuthManager.cpp" line="236"/>
         <source>Jitsi Meet login failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось войти в Jitsi Meet: %1</translation>
     </message>
 </context>
 <context>
@@ -470,7 +470,7 @@
     <message>
         <location filename="../src/ui/components/pages/BasePage.qml" line="117"/>
         <source>Editable dashboard page</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактируемая страница панели управления</translation>
     </message>
     <message>
         <location filename="../src/ui/components/pages/BasePage.qml" line="122"/>
@@ -557,7 +557,7 @@
     <message>
         <location filename="../src/calendar/caldav/CalDAVEventFeeder.cpp" line="114"/>
         <source>CalDAV source %1 repeatedly failed to sync - giving up</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось синхронизировать источник CalDAV %1 после нескольких попыток. Прекращаю попытки</translation>
     </message>
 </context>
 <context>
@@ -754,37 +754,37 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="525"/>
         <source>Favorite</source>
-        <translation type="unfinished"></translation>
+        <translation>Избранное</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="558"/>
         <source>Microphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Микрофон</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="568"/>
         <source>Unmute microphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Включить микрофон</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="568"/>
         <source>Mute microphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Отключить микрофон</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="584"/>
         <source>Switch camera off</source>
-        <translation type="unfinished"></translation>
+        <translation>Выключить камеру</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="584"/>
         <source>Switch camera on</source>
-        <translation type="unfinished"></translation>
+        <translation>Включить камеру</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="585"/>
         <source>Enable or disable your camera</source>
-        <translation type="unfinished"></translation>
+        <translation>Включить или выключить камеру</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="590"/>
@@ -794,17 +794,17 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="604"/>
         <source>Stop sharing the screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Остановить демонстрацию экрана</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="604"/>
         <source>Share the screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Поделиться экраном</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="605"/>
         <source>Enable or disable screen sharing</source>
-        <translation type="unfinished"></translation>
+        <translation>Включить или остановить демонстрацию экрана</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="611"/>
@@ -824,12 +824,12 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="638"/>
         <source>More call options</source>
-        <translation type="unfinished"></translation>
+        <translation>Дополнительные параметры звонка</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="639"/>
         <source>Open sub menu with more call options</source>
-        <translation type="unfinished"></translation>
+        <translation>Открыть подменю с дополнительными параметрами звонка</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="648"/>
@@ -844,7 +844,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="656"/>
         <source>Accept incoming call</source>
-        <translation type="unfinished"></translation>
+        <translation>Принять входящий вызов</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="663"/>
@@ -854,7 +854,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="663"/>
         <source>Reject</source>
-        <translation type="unfinished">Отклонить</translation>
+        <translation>Отклонить</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="670"/>
@@ -864,7 +864,7 @@
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="671"/>
         <source>End active call</source>
-        <translation type="unfinished"></translation>
+        <translation>Завершить текущий вызов</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallButtonBar.qml" line="574"/>
@@ -978,12 +978,12 @@
     <message>
         <location filename="../src/ui/components/CallItem.qml" line="64"/>
         <source>%1, %2</source>
-        <translation type="unfinished">% 1, % 2</translation>
+        <translation>% 1, % 2</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallItem.qml" line="65"/>
         <source>Call %1 - company %2, location %3/%4</source>
-        <translation type="unfinished"></translation>
+        <translation>Вызов %1 — компания %2, местоположение %3/%4</translation>
     </message>
     <message>
         <location filename="../src/ui/components/CallItem.qml" line="179"/>
@@ -1020,12 +1020,12 @@
     <message>
         <location filename="../src/ui/components/popups/CallMoreMenu.qml" line="11"/>
         <source>Microphone...</source>
-        <translation type="unfinished"></translation>
+        <translation>Микрофон...</translation>
     </message>
     <message>
         <location filename="../src/ui/components/popups/CallMoreMenu.qml" line="26"/>
         <source>Output...</source>
-        <translation type="unfinished"></translation>
+        <translation>Выход...</translation>
     </message>
 </context>
 <context>
@@ -1091,7 +1091,7 @@
     <message>
         <location filename="../src/contacts/carddav/CardDAVAddressBookFeeder.cpp" line="136"/>
         <source>CardDAV source %1 repeatedly failed to sync - giving up</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось синхронизировать источник CardDAV %1 после нескольких попыток. Прекращаю попытки</translation>
     </message>
 </context>
 <context>
@@ -1124,7 +1124,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="78"/>
         <source>Subthread (in &quot;%1&quot;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветка (в &quot;%1&quot;)</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="80"/>
@@ -1144,7 +1144,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="137"/>
         <source>Favorite</source>
-        <translation type="unfinished"></translation>
+        <translation>Избранное</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="145"/>
@@ -1164,7 +1164,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="176"/>
         <source>Leave</source>
-        <translation type="unfinished"></translation>
+        <translation>Покинуть</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="184"/>
@@ -1185,7 +1185,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="237"/>
         <source>Start phone call</source>
-        <translation type="unfinished"></translation>
+        <translation>Начать телефонный звонок</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="242"/>
@@ -1195,12 +1195,12 @@
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="258"/>
         <source>Hang up phone call</source>
-        <translation type="unfinished"></translation>
+        <translation>Закончить телефонный звонок</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="264"/>
         <source>Close thread</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрыть ветку</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="283"/>
@@ -1210,7 +1210,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatButtonBar.qml" line="328"/>
         <source>Call %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Позвонить %1</translation>
     </message>
 </context>
 <context>
@@ -1372,7 +1372,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatMessageList.qml" line="275"/>
         <source>Loading messages...</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузка сообщений...</translation>
     </message>
 </context>
 <context>
@@ -1380,17 +1380,17 @@
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItem.qml" line="126"/>
         <source>%1, %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, %2: %3</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItem.qml" line="200"/>
         <source>New messages</source>
-        <translation type="unfinished"></translation>
+        <translation>Новые сообщения</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItem.qml" line="361"/>
         <source>This message has been edited afterwards.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это сообщение было изменено.</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItem.qml" line="517"/>
@@ -1445,7 +1445,7 @@
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItem.qml" line="632"/>
         <source>Reply in thread...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ответить в ветке...</translation>
     </message>
     <message>
         <location filename="../src/ui/components/chat/ChatMessageListItem.qml" line="639"/>
