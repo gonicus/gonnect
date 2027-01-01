@@ -52,7 +52,6 @@ void PluginManager::init()
 
             const auto keys = settings.childKeys();
             GONNECT_ASSERT_KEY("type")
-            GONNECT_ASSERT_KEY("executable")
             GONNECT_ASSERT_KEY("version")
 
             auto pluginInfo = new PluginInfo;
@@ -60,6 +59,10 @@ void PluginManager::init()
                     QDir::cleanPath(QString("%1/bin/%2")
                                             .arg(dirEntry.absolutePath(),
                                                  settings.value("executable", "").toString()));
+            pluginInfo->libPath =
+                    QDir::cleanPath(QString("%1/lib/%2")
+                                            .arg(dirEntry.absolutePath(),
+                                                 settings.value("library", "").toString()));
             pluginInfo->version = settings.value("version", "").toString();
             pluginInfo->type = settings.value("type", "").toString();
             pluginInfo->displayName = settings.value("displayName", group).toString();
@@ -85,6 +88,13 @@ void PluginManager::init()
     pluginInfo->version = "0.1.0";
     pluginInfo->type = "chat-ipc";
     m_pluginInfos.append(pluginInfo);
+
+    auto aiInfo = new PluginInfo;
+    aiInfo->libPath = settings.value("generic/aiPluginPath", "").toString();
+    aiInfo->displayName = "gonnect-ai";
+    aiInfo->version = "1";
+    aiInfo->type = "ai";
+    m_pluginInfos.append(aiInfo);
 #endif
 
     m_isInitialized = true;

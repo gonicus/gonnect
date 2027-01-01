@@ -12,6 +12,7 @@
 #include "AppSettings.h"
 #include "DateEventFeederManager.h"
 #include "BackgroundManager.h"
+#include "AiPlugin.h"
 #include "SentryController.h"
 #include <QLoggingCategory>
 #include <QTranslator>

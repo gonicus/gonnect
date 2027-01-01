@@ -11,6 +11,7 @@
 class Contact;
 class DtmfGenerator;
 class SIPCall;
+class CallTranscriber;
 
 class SIPCallManager : public QObject
 {
@@ -151,6 +152,7 @@ private:
     SIPCallManager(QObject *parent = nullptr);
 
     void onIncomingCall(SIPCall *call);
+    void updateCallTranscription();
 
     AppSettings m_settings;
     DtmfGenerator *m_dtmfGen = nullptr;
@@ -172,6 +174,8 @@ private:
     bool m_hasEstablishedCalls = false;
     bool m_earlyCallState = false;
     bool m_bridgeConfigured = false;
+
+    CallTranscriber *m_callTranscriber = nullptr;
 };
 
 class SIPCallManagerWrapper

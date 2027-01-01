@@ -19,7 +19,13 @@ bool Sniffer::initialize()
         return false;
     }
 
-    createPort(m_call->getInfo().callIdString, m_pj_fmt);
+    try {
+        createPort(m_call->getInfo().callIdString, m_pj_fmt);
+    } catch (const pj::Error &err) {
+        qCCritical(lcSniffer) << "failed to create sniffer port:"
+                              << QString::fromStdString(err.info());
+        return false;
+    }
 
     return true;
 }
@@ -69,5 +75,7 @@ void Sniffer::onFrameRequested(pj::MediaFrame &frame)
 
 void Sniffer::onFrameReceived(pj::MediaFrame &frame)
 {
-    updateAudioLevel(reinterpret_cast<char *>(frame.buf.data()), frame.size);
+    if (frame.type == PJMEDIA_FRAME_TYPE_AUDIO) {
+        updateAudioLevel(reinterpret_cast<char *>(frame.buf.data()), frame.size);
+    }
 }

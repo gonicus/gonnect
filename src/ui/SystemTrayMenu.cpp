@@ -173,6 +173,7 @@ void SystemTrayMenu::updateConferences()
 {
     for (QAction *action : std::as_const(m_activeConferencesActions)) {
         m_trayIconMenu->removeAction(action);
+        action->deleteLater();
     }
     m_activeConferencesActions.clear();
 
@@ -354,6 +355,7 @@ void SystemTrayMenu::updateCalls()
     // Update actions
     for (QAction *action : std::as_const(m_activeCallsActions)) {
         m_trayIconMenu->removeAction(action);
+        action->deleteLater();
     }
     m_activeCallsActions.clear();
 
@@ -435,6 +437,7 @@ void SystemTrayMenu::updateFavorites()
 {
     for (QAction *action : std::as_const(m_favoriteActions)) {
         m_trayIconMenu->removeAction(action);
+        action->deleteLater();
     }
     m_favoriteActions.clear();
 
@@ -466,6 +469,7 @@ void SystemTrayMenu::updateMostCalled()
 {
     for (QAction *action : std::as_const(m_mostCalledActions)) {
         m_trayIconMenu->removeAction(action);
+        action->deleteLater();
     }
     m_mostCalledActions.clear();
 
@@ -497,6 +501,7 @@ void SystemTrayMenu::updateTogglers()
 {
     for (QAction *action : std::as_const(m_togglerActions)) {
         m_trayIconMenu->removeAction(action);
+        action->deleteLater();
     }
     m_togglerActions.clear();
 
