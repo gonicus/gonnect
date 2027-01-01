@@ -21,7 +21,6 @@
 #include <QQmlContext>
 #include <QDesktopServices>
 #include <QTimer>
-#include <QtWebEngineQuick>
 
 #ifdef Q_OS_MACOS
 #  define LOGFAULT_WITH_OS_LOG
@@ -31,6 +30,7 @@
 #ifdef Q_OS_WINDOWS
 #  include "windows/WindowsEventLogHandler.h"
 #  include "windows/WindowsInhibitHelper.h"
+#  include <QSessionManager>
 #endif
 
 #ifdef Q_OS_LINUX
