@@ -17,6 +17,7 @@ public:
     }
 
     Q_INVOKABLE Contact *lookupByChatUser(const ChatUser *chatUser) const;
+    Q_INVOKABLE Contact *lookupByEmail(const QString &email) const;
 
 private:
     explicit ContactHelper(QObject *parent = nullptr);

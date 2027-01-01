@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import QtCore
 import QtQuick
 import QtQuick.Controls.Material
 import QtWebEngine
@@ -9,6 +10,44 @@ import base
 Item {
     id: control
 
+    signal preparationCanceled
+
+    readonly property int phase: {
+        if (confConn.isInConference) {
+            if (confConn.isWaitingInLobby) {
+                return ConferencePhase.WaitingInLobby
+            }
+            return ConferencePhase.InConference
+        }
+        if (internal.pendingStart !== null) {
+            return ConferencePhase.Preparing
+        }
+        if (authConn.enabled) {
+            return ConferencePhase.Authenticating
+        }
+        if (internal.isWebViewLoaded) {
+            return ConferencePhase.Leaving
+        }
+        return ConferencePhase.Idle
+    }
+
+    Settings {
+        id: joinSettings
+        location: ViewHelper.userConfigPath
+        category: "jitsi"
+
+        property bool isVideoActiveOnJoin: true
+    }
+
+    Settings {
+        id: viewSettings
+        location: ViewHelper.userConfigPath
+        category: "conference"
+
+        property int tileSortStrategy: ConferenceTileProxyModel.SortStrategy.Alphabetical
+        property int viewMode: ConferenceVideoView.ViewMode.Grid
+    }
+
     QtObject {
         id: internal
 
@@ -16,6 +55,106 @@ Item {
         property bool shareFullScreen
         property bool chatAutoOpened
         property bool isWebViewLoaded: false
+        property var pendingStart: null
+
+        readonly property bool isPreparing: control.phase === ConferencePhase.Preparing
+        readonly property bool showLobbyScreen: [ ConferencePhase.Preparing,
+                                                  ConferencePhase.WaitingInLobby
+                                                ].includes(control.phase)
+        readonly property bool showConferenceView: [ ConferencePhase.Preparing,
+                                                     ConferencePhase.WaitingInLobby,
+                                                     ConferencePhase.InConference,
+                                                     ConferencePhase.Leaving
+                                                   ].includes(control.phase)
+        readonly property bool isLobbyScreenWanted: confConn.isLibJitsiMeetEnabled
+                                                    && ![ ConferencePhase.WaitingInLobby,
+                                                          ConferencePhase.InConference
+                                                        ].includes(control.phase)
+                                                    && ((GlobalCallState.globalCallState & ICallState.State.Migrating) === 0)
+
+        function continueStart(meetingId : string, displayName : string, startFlags : int, callHistoryItem : variant, contact : variant) {
+            upgradeRoomsAggregator.setWrappedContact(contact)
+            confConn.setCallHistoryItem(callHistoryItem)
+
+            if (!AuthManager.isJitsiAuthRequired || AuthManager.isJitsiRoomAuthenticated(meetingId)) {
+                if (startFlags & IConferenceConnector.StartFlag.WindowShareActive) {
+                    internal.shareFullScreen = false
+                } else if (startFlags & IConferenceConnector.StartFlag.ScreenShareActive) {
+                    internal.shareFullScreen = true
+                }
+                confConn.joinConference(meetingId, displayName, startFlags)
+            } else {
+                authConn.enabled = true
+                authConn.displayName = displayName
+                authConn.startFlags = startFlags
+                AuthManager.authenticateJitsiRoom(meetingId)
+            }
+        }
+
+        function joinPending(isVideoActive : bool, isAudioActive : bool) {
+            const pending = internal.pendingStart
+            const mediaFlags = IConferenceConnector.StartFlag.VideoActive | IConferenceConnector.StartFlag.AudioActive
+            const videoFlag = isVideoActive ? IConferenceConnector.StartFlag.VideoActive : 0
+            const audioFlag = isAudioActive ? IConferenceConnector.StartFlag.AudioActive : 0
+            const startFlags = (pending.startFlags & ~mediaFlags) | videoFlag | audioFlag
+
+            joinSettings.isVideoActiveOnJoin = isVideoActive
+
+            internal.continueStart(pending.meetingId,
+                                   pending.displayName,
+                                   startFlags,
+                                   pending.callHistoryItem,
+                                   pending.contact)
+            internal.pendingStart = null
+        }
+
+        function leave() {
+            if (internal.isPreparing) {
+                internal.pendingStart = null
+                control.preparationCanceled()
+            } else {
+                confConn.leaveConference()
+            }
+        }
+
+        function selectFirstDesktopSource(request, isScreen : bool) {
+            const model = isScreen ? request.screensModel : request.windowsModel
+            let isDone = false
+
+            const finish = () => {
+                isDone = true
+                model.rowsInserted.disconnect(trySelect)
+            }
+
+            const trySelect = () => {
+                if (isDone || model.rowCount() === 0) {
+                    return
+                }
+                finish()
+                if (isScreen) {
+                    request.selectScreen(model.index(0, 0))
+                } else {
+                    request.selectWindow(model.index(0, 0))
+                }
+            }
+
+            model.rowsInserted.connect(trySelect)
+            trySelect()
+
+            internal.desktopSourceTimeout.triggered.connect(function onTimeout() {
+                internal.desktopSourceTimeout.triggered.disconnect(onTimeout)
+                if (!isDone) {
+                    console.warn(category, "No desktop source listed - cancelling screen sharing")
+                    finish()
+                    request.cancel()
+                }
+            })
+            internal.desktopSourceTimeout.restart()
+        }
+
+        readonly property Timer desktopSourceTimeout: Timer {
+            interval: 60 * 1000
+        }
     }
 
     LoggingCategory {
@@ -48,23 +187,20 @@ Item {
 
     function startConference(meetingId : string, displayName : string, startFlags : int, callHistoryItem : variant, contact : variant) {
         internal.chatAutoOpened = false
-        upgradeRoomsAggregator.setWrappedContact(contact)
 
-        confConn.setCallHistoryItem(callHistoryItem)
-
-        if (!AuthManager.isJitsiAuthRequired || AuthManager.isJitsiRoomAuthenticated(meetingId)) {
-            if (startFlags & IConferenceConnector.StartFlag.WindowShareActive) {
-                internal.shareFullScreen = false
-            } else if (startFlags & IConferenceConnector.StartFlag.ScreenShareActive) {
-                internal.shareFullScreen = true
-            }
-            confConn.joinConference(meetingId, displayName, startFlags)
-        } else {
-            authConn.enabled = true
-            authConn.displayName = displayName
-            authConn.startFlags = startFlags
-            AuthManager.authenticateJitsiRoom(meetingId)
+        if (internal.isLobbyScreenWanted) {
+            const videoFlag = joinSettings.isVideoActiveOnJoin ? IConferenceConnector.StartFlag.VideoActive : 0
+            internal.pendingStart = {
+                meetingId,
+                displayName,
+                startFlags: (startFlags & ~IConferenceConnector.StartFlag.VideoActive) | videoFlag,
+                callHistoryItem,
+                contact }
+            VideoManager.acquireCameras()
+            return
         }
+
+        internal.continueStart(meetingId, displayName, startFlags, callHistoryItem, contact)
     }
 
     Connections {
@@ -119,7 +255,7 @@ Item {
             if (!AuthManager.isAuthManagerInitialized) {
                 return undefined
             }
-            if (internal.isWebViewLoaded && CertificateProfile.profile) {
+            if (internal.showConferenceView && CertificateProfile.profile) {
                 if ([ VideoManager.CameraAccessState.Unknown, VideoManager.CameraAccessState.Pending ].includes(VideoManager.cameraAccessState)) {
                     return waitingForCameraAccessComponent
                 }
@@ -195,7 +331,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     onClicked: () => {
                         authButton.enabled = false
-                        control.startConference(roomTextField.text.trim())
+                        control.startConference(roomTextField.text.trim(), "", IConferenceConnector.StartFlag.AudioActive)
                     }
 
                     Component.onCompleted: () => {
@@ -258,7 +394,7 @@ Item {
                     text: 'Join Room'
                     anchors.horizontalCenter: parent.horizontalCenter
 
-                    onClicked: () => control.startConference(roomTextField2.text.trim())
+                    onClicked: () => control.startConference(roomTextField2.text.trim(), "", IConferenceConnector.StartFlag.AudioActive)
 
                     Accessible.id: "conference.room.join"
                 }
@@ -351,12 +487,15 @@ Item {
                 ConferenceButtonBar {
                     id: topBar
                     height: topBar.implicitHeight
-                    enabled: confConn.isInConference
+                    phase: control.phase
                     isOnHold: confConn.isOnHold
                     isMuted: confConn.isAudioMuted
                     isVideoMuted: confConn.isVideoMuted
                     isSharingScreen: confConn.isSharingScreen
                     isTileView: confConn.isTileView
+                    isNativeVideoView: confConn.isNativeVideoEnabled
+                    viewMode: (nativeVideoLoader.item as ConferenceVideoView)?.effectiveViewMode ?? viewSettings.viewMode
+                    tileSortStrategy: viewSettings.tileSortStrategy
                     isHandRaised: confConn.isHandRaised
                     iConferenceConnector: confConn
                     anchors {
@@ -373,6 +512,15 @@ Item {
                         confConn.setSharingScreen(value)
                     }
                     onSetTileView: (value) => confConn.setTileView(value)
+                    onSetViewMode: mode => {
+                                       viewSettings.viewMode = mode
+
+                                       const videoView = nativeVideoLoader.item as ConferenceVideoView
+                                       if (videoView) {
+                                           videoView.isStageForced = false
+                                       }
+                                   }
+                    onSetTileSortStrategy: strategy => viewSettings.tileSortStrategy = strategy
                     onSetRaiseHand: (value) => confConn.setHandRaised(value)
 
                     onShowVirtualBackgroundDialog: () => confConn.showVirtualBackgroundDialog()
@@ -385,20 +533,13 @@ Item {
                     }
                     onOpenKnockedParticipantDialog: (id, name) => jitsiViewItem.enqueueKnock(id, name)
 
-                    onHangup: () => confConn.leaveConference()
+                    onHangup: () => internal.leave()
                     onFinishForAll: () => confConn.terminateConference()
                 }
 
-                WebEngineView {
-                    id: jitsiView
-                    settings {
-                        localStorageEnabled: true
-                        screenCaptureEnabled: true
-                    }
-                    profile: CertificateProfile.profile
-                    webChannel: WebChannel {
-                        registeredObjects: [ confConn ]
-                    }
+                Loader {
+                    id: jitsiViewLoader
+                    active: internal.isWebViewLoaded
                     anchors {
                         top: topBar.bottom
                         bottom: parent.bottom
@@ -406,91 +547,188 @@ Item {
                         right: parent.right
                     }
 
-                    onJavaScriptConsoleMessage: (level, message, line, source) => {
-                        // Prevent writing JWT to log
-                        const sourceWithoutQuery = source.split("?")[0]
-                        if (level >= 2) {
-                            console.error(category, message + ": " + sourceWithoutQuery + " +" + line)
-                        } else if (level === 1) {
-                            console.warn(category, message + ": " + sourceWithoutQuery + " +" + line)
-                        } else {
-                            console.log(category, message + ": " + sourceWithoutQuery + " +" + line)
+                    sourceComponent: WebEngineView {
+                        id: jitsiView
+                        // Web view must be kept for native video, but invisible
+                        opacity: confConn.isNativeVideoEnabled ? 0 : 1
+                        enabled: !confConn.isNativeVideoEnabled
+                        settings {
+                            localStorageEnabled: true
+                            screenCaptureEnabled: true
+                            playbackRequiresUserGesture: false  // lib-jitis-meet page: remote audio starts automatically
                         }
-                    }
-
-                    onPermissionRequested: (permission) => {
-                        console.debug(category, "Permission requested:", permission.permissionType)
-
-                        const isCameraRequest = permission.permissionType === WebEnginePermission.PermissionType.MediaVideoCapture
-                                             || permission.permissionType === WebEnginePermission.PermissionType.MediaAudioVideoCapture
-
-                        if (isCameraRequest && VideoManager.isCameraAccessDenied) {
-                            console.warn(category, "Denying camera permission request in WebEngine because it is denied by VideoManager")
-                            permission.deny()
-                        } else {
-                            permission.grant()
+                        profile: CertificateProfile.profile
+                        webChannel: WebChannel {
+                            registeredObjects: [ confConn ]
                         }
-                    }
 
-                    onSelectClientCertificate: selection => {
-                                                   console.log("WebViewWidget client certificate requested, have", selection.certificates.length)
+                        Component.onCompleted:
+                            () => {
+                                const script = WebEngine.script()
+                                script.name = "gonnectCamera"
+                                script.sourceUrl = "qrc:/webengine/gonnectCamera.js"
+                                script.injectionPoint = WebEngineScript.DocumentCreation
+                                script.worldId = WebEngineScript.MainWorld
+                                script.runsOnSubFrames = true
+                                jitsiView.userScripts.insert(script)
 
-                                                   if (selection.certificates.length > 0) {
-                                                       selection.select(selection.certificates[0])
-                                                   }
-                                               }
-
-                    onLoadingChanged: (info) => {
-                        if (info.status === WebEngineView.LoadSucceededStatus) {
-                            jitsiView.runJavaScript(confConn.jitsiJavascriptInternal())
-                        } else if (info.status === WebEngineView.LoadFailedStatus) {
-                            console.error(category, `failed to load HTML: ${info.errorString} (domain: ${info.errorDomain}, code: ${info.errorCode})`)
-                        }
-                    }
-
-                    function loadJitsiSite() {
-                        if (CertHelper.clientCertsInitialized) {
-                            jitsiView.loadHtml(confConn.jitsiHtmlInternal(), GlobalInfo.jitsiUrl())
-                        }
-                    }
-
-                    Connections {
-                        target: CertHelper
-                        function onClientCertsInitializedChanged() {
-                            jitsiView.loadJitsiSite()
-                        }
-                    }
-
-                    Connections {
-                        target: jitsiView
-                        enabled: GlobalInfo.useNewScreenSharingAPI()
-
-                        function onDesktopMediaRequested(request) {
-
-                            if (Qt.platform.os === "linux") {
-                                if (internal.shareFullScreen) {
-                                    request.selectScreen(request.screensModel.index(0, 0))
-                                } else {
-                                    request.selectWindow(request.windowsModel.index(0, 0))
+                                const remoteVideoSource = confConn.remoteVideoScriptInternal()
+                                if (remoteVideoSource !== "") {
+                                    const remoteVideoScript = WebEngine.script()
+                                    remoteVideoScript.name = "gonnectRemoteVideo"
+                                    remoteVideoScript.sourceCode = remoteVideoSource
+                                    remoteVideoScript.injectionPoint = WebEngineScript.DocumentCreation
+                                    remoteVideoScript.worldId = WebEngineScript.MainWorld
+                                    remoteVideoScript.runsOnSubFrames = true
+                                    jitsiView.userScripts.insert(remoteVideoScript)
                                 }
+
+                                jitsiView.loadJitsiSite()
+                            }
+
+                        onJavaScriptConsoleMessage: (level, message, line, source) => {
+                            // Prevent writing JWT to log
+                            const sourceWithoutQuery = source.split("?")[0]
+                            if (level >= 2) {
+                                console.error(category, message + ": " + sourceWithoutQuery + " +" + line)
+                            } else if (level === 1) {
+                                console.warn(category, message + ": " + sourceWithoutQuery + " +" + line)
                             } else {
-                                ViewHelper.topDrawer.loader.sourceComponent = desktopMediaSelectionComponent
-                                ViewHelper.topDrawer.loader.item.isScreenSelection = internal.shareFullScreen
-                                ViewHelper.topDrawer.loader.item.request = request
+                                console.log(category, message + ": " + sourceWithoutQuery + " +" + line)
                             }
                         }
+
+                        onPermissionRequested: (permission) => {
+                            console.debug(category, "Permission requested:", permission.permissionType)
+
+                            const isCameraRequest = permission.permissionType === WebEnginePermission.PermissionType.MediaVideoCapture
+                                                 || permission.permissionType === WebEnginePermission.PermissionType.MediaAudioVideoCapture
+
+                            if (isCameraRequest) {
+                                // Camera frames received from GOnnect - browser must never open camera
+                                console.warn(category, "Denying camera permission request in WebEngine")
+                                permission.deny()
+                            } else {
+                                permission.grant()
+                            }
+                        }
+
+                        onSelectClientCertificate: selection => {
+                                                       console.log("WebViewWidget client certificate requested, have", selection.certificates.length)
+
+                                                       if (selection.certificates.length > 0) {
+                                                           selection.select(selection.certificates[0])
+                                                       }
+                                                   }
+
+                        onLoadingChanged: (info) => {
+                            if (info.status === WebEngineView.LoadSucceededStatus) {
+                                if (!confConn.isLibJitsiMeetEnabled) {
+                                    jitsiView.runJavaScript(confConn.jitsiJavascriptInternal())
+                                }
+                            } else if (info.status === WebEngineView.LoadFailedStatus) {
+                                console.error(category, `failed to load HTML: ${info.errorString} (domain: ${info.errorDomain}, code: ${info.errorCode})`)
+                            }
+                        }
+
+                        function loadJitsiSite() {
+                            if (CertHelper.clientCertsInitialized) {
+                                const html = confConn.isLibJitsiMeetEnabled
+                                             ? confConn.sessionHtmlInternal()
+                                             : confConn.jitsiHtmlInternal()
+                                jitsiView.loadHtml(html, GlobalInfo.jitsiUrl())
+                            }
+                        }
+
+                        Connections {
+                            target: CertHelper
+                            function onClientCertsInitializedChanged() {
+                                jitsiView.loadJitsiSite()
+                            }
+                        }
+
+                        Connections {
+                            target: jitsiView
+                            enabled: GlobalInfo.useNewScreenSharingAPI()
+
+                            function onDesktopMediaRequested(request) {
+                                if (Qt.platform.os === "linux") {
+                                    internal.selectFirstDesktopSource(request, internal.shareFullScreen)
+                                } else {
+                                    ViewHelper.topDrawer.loader.sourceComponent = desktopMediaSelectionComponent
+                                    ViewHelper.topDrawer.loader.item.isScreenSelection = internal.shareFullScreen
+                                    ViewHelper.topDrawer.loader.item.request = request
+                                }
+                            }
+                        }
+
+                        Connections {
+                            target: confConn
+                            function onIsPasswordRequiredChanged() {
+                                if (confConn.isPasswordRequired) {
+                                    ViewHelper.topDrawer.loader.sourceComponent = passwordItemComponent
+                                } else {
+                                    ViewHelper.topDrawer.loader.sourceComponent = undefined
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Loader {
+                    id: nativeVideoLoader
+                    active: confConn.isNativeVideoEnabled && !lobbyLoader.active
+                    anchors {
+                        top: topBar.bottom
+                        bottom: parent.bottom
+                        left: parent.left
+                        right: parent.right
+                        margins: Theme.d
                     }
 
-                    Connections {
-                        target: confConn
-                        function onIsPasswordRequiredChanged() {
-                            if (confConn.isPasswordRequired) {
-                                ViewHelper.topDrawer.loader.sourceComponent = passwordItemComponent
-                            } else {
-                                ViewHelper.topDrawer.loader.sourceComponent = undefined
-                            }
-                        }
+                    sourceComponent: ConferenceVideoView {
+                        conferenceConnector: confConn
+                        viewMode: viewSettings.viewMode
+                        sortStrategy: viewSettings.tileSortStrategy
+                        onSetViewMode: mode => viewSettings.viewMode = mode
                     }
+                }
+
+                Loader {
+                    id: lobbyLoader
+                    active: internal.showLobbyScreen
+                    anchors {
+                        top: topBar.bottom
+                        bottom: parent.bottom
+                        left: parent.left
+                        right: parent.right
+                        margins: Theme.d
+                    }
+
+                    sourceComponent: Prejoin {
+                        isWaitingInLobby: control.phase === ConferencePhase.WaitingInLobby
+                        isVideoActive: internal.isPreparing
+                                       && (internal.pendingStart.startFlags & IConferenceConnector.StartFlag.VideoActive) !== 0
+                        isAudioActive: internal.isPreparing
+                                       && (internal.pendingStart.startFlags & IConferenceConnector.StartFlag.AudioActive) !== 0
+                        onJoinRequested: (isVideoActive, isAudioActive) => internal.joinPending(isVideoActive, isAudioActive)
+                    }
+                }
+
+                // TODO: correct design
+                Label {
+                    id: connectionInterruptedHint
+                    visible: confConn.isConnectionInterrupted && control.phase === ConferencePhase.InConference
+                    text: qsTr("Connection interrupted, trying to restore...")
+                    anchors {
+                        top: nativeVideoLoader.top
+                        horizontalCenter: nativeVideoLoader.horizontalCenter
+                        topMargin: Theme.d * 2
+                    }
+
+                    Accessible.id: "conference.connection.interrupted"
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: connectionInterruptedHint.text
                 }
 
                 Component {
@@ -650,7 +888,7 @@ Item {
                             states: [
                                 State {
                                     name: "PASSWORD_SET_BY_ME"
-                                    when: confConn.isPasswordRequired && confConn.roomPassword !== ""
+                                    when: confConn.isRoomLocked && confConn.roomPassword !== ""
 
                                     PropertyChanges {
                                         passwordField.visible: false
@@ -664,7 +902,7 @@ Item {
                                 },
                                 State {
                                     name: "PASSWORD_SET_BY_SOMEONE_ELSE"
-                                    when: confConn.isPasswordRequired && confConn.roomPassword === ""
+                                    when: confConn.isRoomLocked && confConn.roomPassword === ""
 
                                     PropertyChanges {
                                         passwordField.visible: false
@@ -886,10 +1124,6 @@ Item {
                             }
                         }
                     }
-                }
-
-                Component.onCompleted: () => {
-                    jitsiView.loadJitsiSite()
                 }
             }
         }

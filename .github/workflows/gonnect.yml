@@ -68,6 +68,7 @@ jobs:
       tests: ${{ github.event_name != 'workflow_dispatch' && steps.filter.outputs.tests }}
       resources: ${{ github.event_name != 'workflow_dispatch' && steps.filter.outputs.resources }}
       resources-windows: ${{ github.event_name != 'workflow_dispatch' && steps.filter.outputs.resources-windows }}
+      webengine: ${{ github.event_name != 'workflow_dispatch' && steps.filter.outputs.webengine }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -100,6 +101,9 @@ jobs:
               - 'i18n/**/*.ts'
             resources-windows:
               - 'resources/windows/**'
+            webengine:
+              - 'resources/webengine/**'
+              - 'eslint.config.mjs'
 
   build:
     runs-on: ubuntu-26.04
@@ -158,6 +162,19 @@ jobs:
           clang-format-version: '21'
           check-path: 'src'
           exclude-regex: '^src/platform/windows/EventLog.h$' # generated file
+
+  webengine-lint:
+    runs-on: ubuntu-26.04
+    name: "JavaScript Lint"
+    needs: changes
+    if: ${{ inputs.run_format || needs.changes.outputs.webengine == 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Run ESLint on web engine scripts
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund eslint@9.39.5 globals@15.15.0
+          npx --no-install eslint resources/webengine
+
 
   clang:
     runs-on: ubuntu-26.04
@@ -224,7 +241,7 @@ jobs:
         run: |
           # for Qt 6.12 we need the not yet released version 3.3.1
           pip install git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
-          aqt install-qt --outputdir ${{ github.workspace }}/Qt linux desktop ${{ steps.get-qt.outputs.qt-version }} linux_gcc_64 -m qtgrpc qtimageformats qtmultimedia qtnetworkauth qtwebchannel qtwebengine@6.140.0 qtpositioning
+          aqt install-qt --outputdir ${{ github.workspace }}/Qt linux desktop ${{ steps.get-qt.outputs.qt-version }} linux_gcc_64 -m qtgrpc qtimageformats qtmultimedia qtnetworkauth qtwebchannel qtwebsockets qtwebengine@6.140.1 qtpositioning
           echo "PATH=$PATH:${{ github.workspace }}/Qt/${{ steps.get-qt.outputs.qt-version }}/gcc_64/bin" >> $GITHUB_ENV
 
       - name: Prepare conan

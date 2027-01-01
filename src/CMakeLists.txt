@@ -15,6 +15,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     Widgets
     WebEngineCore
     WebEngineQuick
+    WebSockets
     Xml)
 
 find_package(logfault CONFIG REQUIRED)
@@ -22,7 +23,6 @@ find_package(logfault CONFIG REQUIRED)
 find_package(cmark REQUIRED)
 find_package(KF6SyntaxHighlighting REQUIRED)
 find_package(ICU REQUIRED COMPONENTS uc i18n data)
-find_package(QCoro6 REQUIRED COMPONENTS Core Network)
 find_package(Pj REQUIRED)
 find_package(nlohmann_json_schema_validator REQUIRED)
 find_package(sentry REQUIRED)
@@ -30,13 +30,16 @@ find_package(sentry REQUIRED)
 if(UNIX)
     include(FindPkgConfig)
     find_package(PkgConfig REQUIRED)
+    find_package(QCoro6 REQUIRED COMPONENTS Core Network DBus)
     pkg_check_modules(LIBUUID REQUIRED uuid IMPORTED_TARGET)
     pkg_check_modules(LIBUSB1 REQUIRED libusb-1.0 IMPORTED_TARGET)
     pkg_check_modules(LIBHIDAPI REQUIRED hidapi-hidraw IMPORTED_TARGET)
+    pkg_check_modules(LIBAV REQUIRED libavcodec libavutil libswscale IMPORTED_TARGET)
     list(APPEND PLATFORM_LIBRARIES
         PkgConfig::LIBUUID
         PkgConfig::LIBUSB1
-        PkgConfig::LIBHIDAPI)
+        PkgConfig::LIBHIDAPI
+        PkgConfig::LIBAV)
 
     if(FLATPAK)
         list(APPEND PLATFORM_LIBRARIES
@@ -46,6 +49,7 @@ if(UNIX)
         find_package(sqlcipher REQUIRED)
         find_package(SnowballStem REQUIRED)
         list(APPEND PLATFORM_LIBRARIES
+            QCoro6::DBus
             sqlcipher::sqlcipher
             SnowballStem::libstemmer)
     endif()
@@ -56,6 +60,8 @@ else()
     find_package(libusb REQUIRED)
     find_package(wintoast REQUIRED)
     find_package(QHotkey REQUIRED)
+    find_package(ffmpeg REQUIRED)
+    find_package(QCoro6 REQUIRED COMPONENTS Core Network)
 
     list(APPEND PLATFORM_LIBRARIES
         SnowballStem::libstemmer
@@ -65,6 +71,9 @@ else()
         wintoast::wintoast
         QHotkey
         runtimeobject
+        ffmpeg::avcodec
+        ffmpeg::avutil
+        ffmpeg::swscale
         cfgmgr32)
 endif()
 
@@ -250,8 +259,11 @@ if(FLATPAK)
         platform/linux/LinuxDesktopSearchProvider.cpp
         platform/linux/LinuxPlatformSession.h
         platform/linux/LinuxPlatformSession.cpp
-        platform/linux/PipeWireCameraDevices.h
-        platform/linux/PipeWireCameraDevices.cpp)
+        platform/linux/PipeWireCameraSource.h
+        platform/linux/PipeWireCameraSource.cpp
+        platform/linux/PipeWireFrameConverter.h
+        platform/linux/PipeWireFrameConverter.cpp
+    )
 
 elseif(LINUX)
     set(PLATFORM_SOURCES
@@ -282,7 +294,12 @@ elseif(LINUX)
         platform/linux/LinuxDesktopSearchProvider.h
         platform/linux/LinuxDesktopSearchProvider.cpp
         platform/linux/LinuxPlatformSession.h
-        platform/linux/LinuxPlatformSession.cpp)
+        platform/linux/LinuxPlatformSession.cpp
+        platform/linux/PipeWireCameraSource.h
+        platform/linux/PipeWireCameraSource.cpp
+        platform/linux/PipeWireFrameConverter.h
+        platform/linux/PipeWireFrameConverter.cpp
+    )
 
 elseif(APPLE)
     set(PLATFORM_SOURCES
@@ -387,6 +404,10 @@ qt_add_qml_module(gonnect
         ui/components/chat/ReactionButton.qml
         ui/components/chat/ReadMarker.qml
 
+        ui/components/conference/ConferencePhase.qml
+        ui/components/conference/LabeledDeviceSelector.qml
+        ui/components/conference/Prejoin.qml
+
         ui/components/controls/AudioFileSelector.qml
         ui/components/controls/AudioLevelButton.qml
         ui/components/controls/AudioPlayer.qml
@@ -396,6 +417,7 @@ qt_add_qml_module(gonnect
         ui/components/controls/BusyIndicator.qml
         ui/components/controls/Button.qml
         ui/components/controls/ButtonBarSeparator.qml
+        ui/components/controls/CameraSelector.qml
         ui/components/controls/CheckBox.qml
         ui/components/controls/ClipboardButton.qml
         ui/components/controls/ComboBox.qml
@@ -412,7 +434,9 @@ qt_add_qml_module(gonnect
         ui/components/controls/JoinRuleComboBox.qml
         ui/components/controls/Label.qml
         ui/components/controls/LabeledItem.qml
+        ui/components/controls/ListItemButton.qml
         ui/components/controls/MenuContactInfo.qml
+        ui/components/controls/MicrophoneSelector.qml
         ui/components/controls/SearchField.qml
         ui/components/controls/Switch.qml
         ui/components/controls/TabBar.qml
@@ -454,8 +478,10 @@ qt_add_qml_module(gonnect
         ui/components/popups/AudioDeviceMenu.qml
         ui/components/popups/BurgerMenu.qml
         ui/components/popups/CallMoreMenu.qml
+        ui/components/popups/CameraPreviewSelector.qml
         ui/components/popups/ChatUserSearch.qml
         ui/components/popups/ConferenceMoreMenu.qml
+        ui/components/popups/ConferenceViewMenu.qml
         ui/components/popups/CreateChatRoom.qml
         ui/components/popups/DesktopMediaSelection.qml
         ui/components/popups/DialInInfo.qml
@@ -509,6 +535,7 @@ qt_add_qml_module(gonnect
         ui/components/CallItem.qml
         ui/components/CallList.qml
         ui/components/CallSideBar.qml
+        ui/components/CameraErrorLabel.qml
         ui/components/Card.qml
         ui/components/CardHeading.qml
         ui/components/CardHeadingMoreMenuButton.qml
@@ -516,6 +543,8 @@ qt_add_qml_module(gonnect
         ui/components/CardShadow.qml
         ui/components/ChatSideBar.qml
         ui/components/ConferenceButtonBar.qml
+        ui/components/ConferenceVideoTile.qml
+        ui/components/ConferenceVideoView.qml
         ui/components/CustomWindowHeader.qml
         ui/components/ActivitiesList.qml
         ui/components/DateEventsList.qml
@@ -524,11 +553,15 @@ qt_add_qml_module(gonnect
         ui/components/IndicatorIcon.qml
         ui/components/MainTabBar.qml
         ui/components/PresenceStatusIndicator.qml
-        ui/components/UsersList.qml
+        ui/components/RaisedHandsList.qml
+        ui/components/RoundedVideoOutput.qml
         ui/components/RoomAvatar.qml
         ui/components/RTTDisplay.qml
         ui/components/SettingsPage.qml
+        ui/components/SmallLevelMeter.qml
         ui/components/TogglerList.qml
+        ui/components/UsersList.qml
+        ui/components/VerifiedIcon.qml
         ui/components/VerticalLevelMeter.qml
         ui/components/WindowHeader.qml
         # Dynamic UI
@@ -761,9 +794,29 @@ qt_add_qml_module(gonnect
 
         conference/ConferenceLinkedRoomsProxyModel.h
         conference/ConferenceLinkedRoomsProxyModel.cpp
+        conference/ConferenceStage.h
+        conference/ConferenceStage.cpp
+        conference/ConferenceTileModel.h
+        conference/ConferenceTileModel.cpp
+        conference/ConferenceTileProxyModel.h
+        conference/ConferenceTileProxyModel.cpp
         conference/ConferenceUser.h
         conference/ConferenceUser.cpp
+        conference/ConferenceVideoModel.h
+        conference/ConferenceVideoModel.cpp
+        conference/ConferenceVideoOutput.h
+        conference/ConferenceVideoOutput.cpp
+        conference/ConferenceVideoSource.h
+        conference/ConferenceVideoSource.cpp
         conference/IConferenceConnector.h
+        conference/JitsiSessionProtocol.h
+        conference/JitsiSessionProtocol.cpp
+        conference/JitsiVideoProtocol.h
+        conference/JitsiVideoProtocol.cpp
+        conference/JitsiVideoBridge.h
+        conference/JitsiVideoBridge.cpp
+        conference/JitsiVideoServer.h
+        conference/JitsiVideoServer.cpp
 
         contacts/AddressBook.cpp
         contacts/AddressBook.h
@@ -818,6 +871,8 @@ qt_add_qml_module(gonnect
         helper/FileContentHelper.cpp
         helper/GenericFavoriteHelper.h
         helper/GenericFavoriteHelper.cpp
+        helper/OriginHelper.h
+        helper/OriginHelper.cpp
         helper/SecretGenerator.h
         helper/SecretGenerator.cpp
         helper/SipFavoriteHelper.h
@@ -829,14 +884,39 @@ qt_add_qml_module(gonnect
         helper/VideoCallHelper.h
         helper/VideoCallHelper.cpp
 
+        media/AudioLevel.h
+        media/AudioLevel.cpp
+        media/AudioLevelMeter.h
+        media/AudioLevelMeter.cpp
         media/AudioManager.h
         media/AudioManager.cpp
         media/AudioPort.h
         media/AudioPort.cpp
         media/AudioProcessor.h
         media/AudioProcessor.cpp
+        media/CameraPreview.h
+        media/CameraPreview.cpp
+        media/CameraSource.h
+        media/CameraSource.cpp
+        media/EncodedFrame.h
+        media/FramePump.h
+        media/FramePump.cpp
+        media/KeyFrameGate.h
+        media/KeyFrameGate.cpp
+        media/LibAvLogging.h
+        media/LibAvLogging.cpp
+        media/LibAvPointers.h
+        media/PlanarVideoBuffer.h
+        media/PlanarVideoBuffer.cpp
+        media/QtCameraSource.h
+        media/QtCameraSource.cpp
         media/Sniffer.h
         media/Sniffer.cpp
+        media/TrackDecoder.h
+        media/TrackDecoder.cpp
+        media/VideoCodec.h
+        media/VideoDecoder.h
+        media/VideoDecoder.cpp
         media/VideoDevice.h
         media/VideoManager.h
         media/VideoManager.cpp
@@ -893,6 +973,10 @@ qt_add_qml_module(gonnect
         ui/CallRoutingHelper.h
         ui/CallRoutingHelper.cpp
         ui/CallRoutingHopInfo.h
+        ui/CameraFrameSerializer.h
+        ui/CameraFrameSerializer.cpp
+        ui/CameraFrameSchemeHandler.h
+        ui/CameraFrameSchemeHandler.cpp
         ui/ClipboardHelper.h
         ui/ClipboardHelper.cpp
         ui/DateEventsModel.h
@@ -933,12 +1017,16 @@ qt_add_qml_module(gonnect
         ui/JitsiConnector.cpp
         ui/JitsiMediaDevice.h
         ui/JitsiMediaDevice.cpp
+        ui/JitsiSession.h
+        ui/JitsiSession.cpp
         ui/MostCalledModel.h
         ui/MostCalledModel.cpp
         ui/NumberStatsModel.h
         ui/NumberStatsModel.cpp
         ui/NumberStatsProxyModel.h
         ui/NumberStatsProxyModel.cpp
+        ui/RaisedHandsProxyModel.h
+        ui/RaisedHandsProxyModel.cpp
         ui/RandomRoomNameGenerator.h
         ui/RandomRoomNameGenerator.cpp
         ui/UsersModel.h
@@ -1016,8 +1104,13 @@ qt_add_qml_module(gonnect
         webdav/WebDavSyncResult.h
 )
 
-set_source_files_properties(webdav/WebDavClient.cpp PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:GNU>:-Wno-subobject-linkage>")
-set_source_files_properties(AuthManager.cpp PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:GNU>:-Wno-subobject-linkage>")
+# Prevent false GCC errors with QCoro
+set_source_files_properties(
+    webdav/WebDavClient.cpp
+    dbus/portal/CameraPortal.cpp
+    media/VideoManager.cpp
+    AuthManager.cpp 
+    PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:GNU>:-Wno-subobject-linkage>")
 
 qt_add_protobuf(gonnect
     PROTO_FILES
@@ -1030,7 +1123,12 @@ if(LINUX)
         "-Wl,--exclude-libs,libcrypto.a"
         "-Wl,--exclude-libs,libssl.a"
         "-Wl,--exclude-libs,libldap.a"
-        "-Wl,--exclude-libs,liblber.a")
+        "-Wl,--exclude-libs,liblber.a"
+        "-Wl,--exclude-libs,libavcodec.a"
+        "-Wl,--exclude-libs,libavutil.a"
+        "-Wl,--exclude-libs,libswscale.a"
+        "-Wl,--exclude-libs,libdav1d.a"
+    )
 endif()
 
 qt_extract_metatypes(gonnect)
@@ -1061,6 +1159,7 @@ target_link_libraries(gonnect
         Qt6::Protobuf
         Qt6::WebEngineCore
         Qt6::WebEngineQuick
+        Qt6::WebSockets
         GOnnectVersion
         ${PLATFORM_LIBRARIES}
         Pj::pjsua2

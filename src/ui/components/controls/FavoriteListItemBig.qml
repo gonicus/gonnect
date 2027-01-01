@@ -239,69 +239,39 @@ Item {
         Repeater {
             id: buttonRowRepeater
             model: delg.addresses
-            delegate: Item {
+            delegate: ListItemButton {
                 id: addrDelg
-                width: addrDelg.height
                 anchors {
                     top: parent?.top
                     bottom: parent?.bottom
                 }
 
-                Accessible.role: Accessible.Button
-                Accessible.name: PhoneNumberUtil.tooltipText(addrDelg.modelData, delg.name)
+                iconPath: PhoneNumberUtil.iconSource(addrDelg.modelData)
+                toolTipText: PhoneNumberUtil.tooltipText(addrDelg.modelData, delg.name)
+
                 Accessible.description: addrDelg.modelData.addr
                 Accessible.onPressAction: () => PhoneNumberUtil.startMeetingOrCall(addrDelg.modelData)
 
-                ToolTip.visible: addrHoverHandler.hovered
-                ToolTip.text: PhoneNumberUtil.tooltipText(addrDelg.modelData, delg.name)
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: addrDelg.width / 2
-                    color: addrHoverHandler.hovered ? Theme.backgroundOffsetHoveredColor : 'transparent'
-                }
-
-                IconLabel {
-                    anchors.centerIn: parent
-                    icon {
-                        width: 24
-                        height: 24
-                        color: delg.enabled ? Theme.primaryTextColor : Theme.secondaryInactiveTextColor
-                        source: PhoneNumberUtil.iconSource(addrDelg.modelData)
-                    }
-                }
-
                 required property var modelData
 
-                TapHandler {
-                    gesturePolicy: TapHandler.WithinBounds
-                    grabPermissions: PointerHandler.ApprovesTakeOverByAnything
-                    exclusiveSignals: TapHandler.SingleTap
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: (_, mouseButton) => {
+                    if (mouseButton === Qt.RightButton) {
+                        switch (addrDelg.modelData.contactType) {
+                        case NumberStats.ContactType.JitsiMeetUrl:
+                            jitsiHistoryListContextMenuComponent.createObject(addrDelg, { addr: addrDelg.modelData }).popup()
+                            break
 
-                    onTapped: (_, mouseButton) => {
-                        if (mouseButton === Qt.RightButton) {
-                            switch (addrDelg.modelData.contactType) {
-                            case NumberStats.ContactType.JitsiMeetUrl:
-                                jitsiHistoryListContextMenuComponent.createObject(addrDelg, { addr: addrDelg.modelData }).popup()
-                                break
+                        case NumberStats.ContactType.ChatRoomId:
+                            chatRoomContextMenuComponent.createObject(addrDelg, { addr: addrDelg.modelData }).popup()
+                            break
 
-                            case NumberStats.ContactType.ChatRoomId:
-                                chatRoomContextMenuComponent.createObject(addrDelg, { addr: addrDelg.modelData }).popup()
-                                break
-
-                            case NumberStats.ContactType.PhoneNumber:
-                                historyListContextMenuComponent.createObject(addrDelg, { addr: addrDelg.modelData }).popup()
-                                break
-                            }
-                        } else {
-                            PhoneNumberUtil.startMeetingOrCall(addrDelg.modelData)
+                        case NumberStats.ContactType.PhoneNumber:
+                            historyListContextMenuComponent.createObject(addrDelg, { addr: addrDelg.modelData }).popup()
+                            break
                         }
+                    } else {
+                        PhoneNumberUtil.startMeetingOrCall(addrDelg.modelData)
                     }
-                }
-
-                HoverHandler {
-                    id: addrHoverHandler
                 }
             }
         }
