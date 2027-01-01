@@ -1,7 +1,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
-#include <QtWebEngineQuick>
 #include <QtProtobuf>
+#include <QFontDatabase>
 #include "Application.h"
 #include "CameraFrameSchemeHandler.h"
 #include "GlobalInfo.h"
@@ -167,7 +167,7 @@ int main(int argc, char *argv[])
     LibAvLogging::install();
 
     CameraFrameSchemeHandler::registerScheme();
-    QtWebEngineQuick::initialize();
+    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 
 #ifdef Q_OS_LINUX
     qDBusRegisterMetaType<QList<QVariantMap>>();
